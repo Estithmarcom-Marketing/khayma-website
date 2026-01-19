@@ -25,7 +25,7 @@ const LANGUAGES = [
   },
 ]
 
-export function LanguageSelector() {
+export function LanguageSelector({width}: {width?: string}) {
   const router = useRouter()
   const pathname = usePathname()
   const [isLoading, setIsLoading] = useState(false)
@@ -49,7 +49,7 @@ export function LanguageSelector() {
   return (
     <Select value={currentLocale} onValueChange={handleLanguageChange}>
       <SelectTrigger
-        className="border-none focus-visible:ring-0 text-[11px] text-[#666] shadow-none"
+        className={`border-none focus-visible:ring-0 text-[11px] text-[#666] shadow-none ${width === "full" ? "w-32" : "w-fit"}`}
         disabled={isLoading}
       >
         <SelectValue />

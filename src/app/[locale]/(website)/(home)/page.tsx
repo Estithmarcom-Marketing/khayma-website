@@ -10,8 +10,8 @@ export default async function HomePage({ params }: HomePageProps) {
   const { t } = getTranslator(locale)
 
   return (
-    <div>
-      this is home page
+    <div className="container mt-5!">
+      Home Page
     </div>
   )
 }

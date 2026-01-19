@@ -1,7 +1,7 @@
 import "@/app/globals.css"
 import React from "react"
 import { bukra } from "@/fonts/bukra"
-import NavBar from "./(website)/(home)/_components/nav-bar"
+import NavBar from "./(website)/_components/nav-bar"
 
 interface LocaleLayoutProps {
   children: React.ReactNode

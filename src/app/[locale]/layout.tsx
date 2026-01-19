@@ -1,5 +1,6 @@
 import "@/app/globals.css"
 import React from "react"
+import { bukra } from "@/fonts/bukra"
 
 interface LocaleLayoutProps {
   children: React.ReactNode
@@ -13,8 +14,8 @@ export default async function LocaleLayout({
   const { locale } = await params
 
   return (
-    <html lang={locale}>
-      <body className={`font-sans antialiased`}>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <body suppressHydrationWarning className={bukra.variable}>
         {children}
       </body>
     </html>

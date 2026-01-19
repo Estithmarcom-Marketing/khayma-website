@@ -1,4 +1,19 @@
 {
-  "hello": "مرحبا، أهلا وسهلا!",
-  "selectLanguage": "اختر اللغة"
+  "hello": "مرحبا",
+  "selectLanguage": "اختر اللغة",
+  "login.title": "تسجيل الدخول",
+  "login.phonePlaceholder": "الرجاء إدخال رقم هاتفك المحمول",
+  "login.continue": "متابعة",
+  "login.phoneRequired": "رقم الهاتف مطلوب",
+  "login.phoneMinLength": "رقم الهاتف يجب أن يكون 10 أرقام على الأقل",
+  "login.phoneMaxLength": "رقم الهاتف يجب ألا يتجاوز 15 رقم",
+  "login.phoneInvalid": "رقم الهاتف يجب أن يحتوي على أرقام فقط",
+  "login.back": "رجوع",
+  "login.otpSent": "أدخل الرمز المكون من 6 أرقام المرسل إلى",
+  "login.resendOtp": "إعادة إرسال الرمز",
+  "footer.privacy": "سياسة الخصوصية",
+  "footer.terms": "شروط الاستخدام",
+  "footer.help": "المساعدة",
+  "otpLength": "رمز التحقق يجب أن يكون 6 أرقام بالضبط",
+  "otpInvalid": "رمز التحقق يجب أن يحتوي على أرقام فقط"
 }

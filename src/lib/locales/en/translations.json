@@ -1,4 +1,19 @@
 {
-  "hello": "Hello, Welcome!",
-  "selectLanguage": "Select Language"
+  "hello": "Hello",
+  "selectLanguage": "Select Language",
+  "login.title": "Login",
+  "login.phonePlaceholder": "Please enter your mobile number",
+  "login.continue": "Continue",
+  "login.phoneRequired": "Phone number is required",
+  "login.phoneMinLength": "Phone number must be at least 10 digits",
+  "login.phoneMaxLength": "Phone number must not exceed 15 digits",
+  "login.phoneInvalid": "Phone number must contain only numbers",
+  "login.back": "Back",
+  "login.otpSent": "Enter the 6-digit code sent to",
+  "login.resendOtp": "Resend OTP",
+  "footer.privacy": "Privacy Policy",
+  "footer.terms": "Terms of Use",
+  "footer.help": "Help",
+  "otpLength": "OTP must be exactly 6 digits",
+  "otpInvalid": "OTP must contain only numbers"
 }

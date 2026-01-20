@@ -29,5 +29,9 @@
   "swiper.img1": "افضل جلسات بر",
   "swiper.img2": "تفصيل خيمة",
   "offers.img": "العروض",
-  "buttons.showall": "عرض الكل"
+  "buttons.showall": "عرض الكل",
+  "bestSelling.title": "المنتجات الأكثر مبيعا",
+  "product.sendNofification": "ارسال اشعار عند التوفر",
+  "product.addToCart": "اضف للسلة",
+  "product.sale": "خصم"
 }

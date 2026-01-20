@@ -1,13 +1,27 @@
-import ShowAll from "@/components/show-all-button";
-import SpecialHeader from "@/components/special-header";
+"use client"
 
-export default function MostSaled(){
-  return(
+import ShowAll from "@/components/show-all-button"
+import SingleProduct from "@/components/single-product"
+import SpecialHeader from "@/components/special-header"
+import { useLocale } from "@/hooks/use-locale"
+import { getTranslator } from "@/lib/i18n"
+
+export default function MostSaled() {
+  const locale = useLocale()
+  const { t } = getTranslator(locale)
+  return (
     <div>
       <header className="flex justify-between items-center">
-        <SpecialHeader title="المنتجات الأكثر مبيعا" size="large" />
+        <SpecialHeader title={t("bestSelling.title")} size="large" />
         <ShowAll link={`/`} />
       </header>
+      <section className="mt-10 special-grid">
+        <SingleProduct />
+        <SingleProduct />
+        <SingleProduct />
+        <SingleProduct />
+        <SingleProduct />
+      </section>
     </div>
   )
 }

@@ -9,6 +9,6 @@ export default function ShowAll({link}: {link: string}){
   const { t } = getTranslator(locale)
 
   return(
-    <Link className="py-2 px-4 bg-(--main-color) rounded-sm text-sm text-white font-bold" href={link}>{t("buttons.showall")}</Link>
+    <Link className="py-2 duration-300 hover:bg-(--main-hover-color) px-4 bg-(--main-color) rounded-sm text-sm text-white font-bold" href={link}>{t("buttons.showall")}</Link>
   )
 }

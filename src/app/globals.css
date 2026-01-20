@@ -126,6 +126,12 @@ body {
   margin: 0px auto;
 }
 
+.special-grid{
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

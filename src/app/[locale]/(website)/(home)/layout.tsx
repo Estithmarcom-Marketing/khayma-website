@@ -1,5 +1,6 @@
 import NavBar from "../_components/nav-bar"
 import { ClientLayoutHome } from "../_components/client-layout"
+import Footer from "../_components/footer"
 
 interface HomeLayoutProps {
   children: React.ReactNode
@@ -17,6 +18,7 @@ export default async function HomeLayout({
       <ClientLayoutHome>
         <NavBar />
         <main className="flex-1">{children}</main>
+        <Footer />
       </ClientLayoutHome>
     </>
   )

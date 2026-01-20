@@ -1,6 +1,7 @@
 {
   "hello": "مرحبا",
   "selectLanguage": "اختر اللغة",
+  "footer.desc": "في متجر الخيمة، نولي اهتماماً بالغاً بكل التفاصيل، بدءاً من اختيار المواد وصولاً إلى التصنيع والتوريد، لضمان حصولكم على منتج يدوم لسنوات. نسعى دائماً لتقديم خدمة موثوقة، وتنفيذ سريع، ومجموعة واسعة من الخيارات.",
   "search.placeholder": "ما الذي تبحث عنه",
   "sidebar.greeting": "اهلا, زائر",
   "sidebar.navigation": "التنقل",
@@ -35,6 +36,7 @@
   "featuredProducts.title": "المنتجات المميزة",
   "suggested.title": "مقترحة لك",
   "reviews.title": "اراء العملاء",
+  "faq.title": "الأسئلة الشائعة",
   "product.sendNofification": "ارسال اشعار عند التوفر",
   "product.outofstock": "نفذت الكمية",
   "product.addToCart": "اضف للسلة",

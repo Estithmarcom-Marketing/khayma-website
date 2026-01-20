@@ -1,6 +1,7 @@
 {
   "hello": "Hello",
   "selectLanguage": "Select Language",
+  "footer.desc": "At Al Khayma Store, we pay attention to every detail, from material selection to manufacturing and supply, to ensure you receive a product that lasts for years. We always strive to provide reliable service, fast execution, and a wide range of options.",
   "search.placeholder": "What are you looking for",
   "sidebar.greeting": "Hello, Guest",
   "sidebar.navigation": "Navigation",
@@ -35,6 +36,7 @@
   "featuredProducts.title": "Featured Products",
   "suggested.title": "Suggested for you",
   "reviews.title": "Customers Reviews",
+  "faq.title": "Frequently Asked Questions",
   "product.sendNofification": "Notify me",
   "product.outofstock": "Out of stock",
   "product.addToCart": "Add to cart",

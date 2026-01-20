@@ -28,7 +28,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           <li>
             <Link 
               className="text-[10px] text-[#666] hover:underline" 
-              href={`/${locale}/privacy`}
+              href={`/privacy`}
             >
               {t('footer.privacy')}
             </Link>
@@ -37,7 +37,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           <li>
             <Link 
               className="text-[10px] text-[#666] hover:underline" 
-              href={`/${locale}/terms`}
+              href={`/terms`}
             >
               {t('footer.terms')}
             </Link>
@@ -46,7 +46,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           <li>
             <Link 
               className="text-[10px] text-[#666] hover:underline" 
-              href={`/${locale}/help`}
+              href={`/help`}
             >
               {t('footer.help')}
             </Link>

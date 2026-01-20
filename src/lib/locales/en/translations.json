@@ -12,7 +12,7 @@
   "sidebar.help": "Help",
   "sidebar.login": "Login",
   "login.title": "Login",
-  "login.phonePlaceholder": "Please enter your mobile number",
+  "login.phonePlaceholder": "Phone number +966 5x xxx xxxx",
   "login.continue": "Continue",
   "login.phoneRequired": "Phone number is required",
   "login.phoneMinLength": "Phone number must be at least 10 digits",

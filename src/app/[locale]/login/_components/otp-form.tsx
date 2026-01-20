@@ -53,7 +53,7 @@ export default function OtpForm({ phone, onSuccess, onBack }: OtpFormProps) {
           {t("login.otpSent")} {phone}
         </p>
 
-        <div className="flex justify-center">
+        <div dir="ltr" className="flex justify-center">
           <InputOTP
             maxLength={6}
             value={otp}
@@ -100,7 +100,7 @@ export default function OtpForm({ phone, onSuccess, onBack }: OtpFormProps) {
           <button
             type="button"
             onClick={handleResendOTP}
-            className="text-[12px] text-center text-(--main-color) hover:underline"
+            className="text-[12px] cursor-pointer text-center text-(--main-color) hover:underline"
           >
             {t("login.resendOtp")}
           </button>

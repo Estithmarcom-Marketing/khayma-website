@@ -12,7 +12,7 @@
   "sidebar.help": "المساعدة",
   "sidebar.login": "تسجيل الدخول",
   "login.title": "تسجيل الدخول",
-  "login.phonePlaceholder": "الرجاء إدخال رقم هاتفك المحمول",
+  "login.phonePlaceholder": "رقم الهاتف +966 5x xxx xxxx",
   "login.continue": "متابعة",
   "login.phoneRequired": "رقم الهاتف مطلوب",
   "login.phoneMinLength": "رقم الهاتف يجب أن يكون 10 أرقام على الأقل",

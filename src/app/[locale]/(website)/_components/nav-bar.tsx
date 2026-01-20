@@ -6,7 +6,17 @@ import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
 import { LanguageSelector } from "@/components/language-selector"
 import logoImg from "@/assets/alkhimah-logo-1.png"
-import { Heart, ShoppingCart, User } from "lucide-react"
+import {
+  BadgeInfo,
+  EyeOff,
+  Heart,
+  Home,
+  ShoppingCart,
+  Store,
+  Tent,
+  TicketCheck,
+  User,
+} from "lucide-react"
 import SearchInput from "./search-input"
 import WebsiteSideBar from "./side-bar"
 
@@ -14,13 +24,46 @@ export default function NavBar() {
   const locale = useLocale()
   const { t } = getTranslator(locale)
 
+  const navigation = [
+    {
+      title: t("sidebar.home"),
+      url: "/",
+      icon: Home,
+    },
+    {
+      title: t("sidebar.shop"),
+      url: "/shop",
+      icon: Store,
+    },
+    {
+      title: t("sidebar.tentDetailing"),
+      url: "/",
+      icon: Tent,
+    },
+    {
+      title: t("sidebar.privacy"),
+      url: "/profile",
+      icon: EyeOff,
+    },
+    {
+      title: t("sidebar.terms"),
+      url: "/",
+      icon: TicketCheck,
+    },
+    {
+      title: t("sidebar.help"),
+      url: "/",
+      icon: BadgeInfo,
+    },
+  ]
+
   return (
     <>
       <nav className="bg-white py-1 border-b">
         <div className="container mx-auto px-4">
           <div className="flex items-center gap-5 justify-between h-16">
             <div className="sm:hidden min-w-[63.72px]">
-              <WebsiteSideBar />
+              <WebsiteSideBar navigation={navigation} />
             </div>
             <Link href={`/`} className="flex items-center">
               <Image
@@ -67,6 +110,19 @@ export default function NavBar() {
           <div className="block md:hidden w-full my-2">
             <SearchInput />
           </div>
+          <ul className="gap-6 hidden sm:flex flex-wrap py-2 items-center">
+            {navigation.map((item, index) => (
+              <li key={index}>
+                <Link
+                  className="text-[12px] flex items-center gap-2 text-[#666] hover:text-(--main-color) duration-300"
+                  href={item.url}
+                >
+                  <item.icon size={18} />
+                  <span>{item.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </nav>
     </>

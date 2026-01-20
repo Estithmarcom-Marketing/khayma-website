@@ -1,7 +1,7 @@
 import "@/app/globals.css"
 import React from "react"
 import { bukra } from "@/fonts/bukra"
-import NavBar from "./(website)/_components/nav-bar"
+import NextTopLoader from 'nextjs-toploader';
 
 interface LocaleLayoutProps {
   children: React.ReactNode
@@ -17,6 +17,7 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
       <body suppressHydrationWarning className={bukra.variable}>
+        <NextTopLoader color="#F87317" showSpinner={false} />
         {children}
       </body>
     </html>

@@ -25,7 +25,11 @@ const LANGUAGES = [
   },
 ]
 
-export function LanguageSelector({width}: {width?: string}) {
+interface LanguageSelectorProbs {
+  width?: "full" | "fit"
+}
+
+export function LanguageSelector({width}: LanguageSelectorProbs) {
   const router = useRouter()
   const pathname = usePathname()
   const [isLoading, setIsLoading] = useState(false)
@@ -49,7 +53,7 @@ export function LanguageSelector({width}: {width?: string}) {
   return (
     <Select value={currentLocale} onValueChange={handleLanguageChange}>
       <SelectTrigger
-        className={`border-none focus-visible:ring-0 text-[11px] text-[#666] shadow-none ${width === "full" ? "w-32" : "w-fit"}`}
+        className={`focus-visible:ring-0 text-[11px] bg-white text-[#666] shadow-none ${width === "full" ? "w-full" : "w-fit border-none"}`}
         disabled={isLoading}
       >
         <SelectValue />

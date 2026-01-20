@@ -2,8 +2,6 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { Home, EyeOff, TicketCheck, BadgeInfo, Store } from "lucide-react"
-
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
   Sidebar,
@@ -20,38 +18,13 @@ import {
 
 import { useLocale } from "@/hooks/use-locale"
 import { LanguageSelector } from "@/components/language-selector"
+import { getTranslator } from "@/lib/i18n"
+import { NavigationType } from "@/lib/types/navigation"
 
-export default function WebsiteSideBar() {
+export default function WebsiteSideBar({navigation}: {navigation: NavigationType[]}) {
   const locale = useLocale()
+  const { t } = getTranslator(locale)
   const [isOpen, setIsOpen] = useState(false)
-
-  const profileNavigation = [
-    {
-      title: "الرئيسية",
-      url: "/",
-      icon: Home,
-    },
-    {
-      title: "المتجر",
-      url: "/shop",
-      icon: Store,
-    },
-    {
-      title: "سياسة الخصوصية",
-      url: "/profile",
-      icon: EyeOff,
-    },
-    {
-      title: "شروط الاستخدام",
-      url: "/",
-      icon: TicketCheck,
-    },
-    {
-      title: "المساعدة",
-      url: "/",
-      icon: BadgeInfo,
-    },
-  ]
 
   return (
     <>
@@ -73,7 +46,8 @@ export default function WebsiteSideBar() {
             </Avatar>
 
             <div>
-              <p className="font-bold">اهلا, زائر</p>
+              <h1 className="font-bold">{t("sidebar.greeting")}</h1>
+              {/* <p className="text-sm text-[#666]">+966 11123 4567</p> */}
             </div>
           </div>
         </SidebarHeader>
@@ -81,12 +55,12 @@ export default function WebsiteSideBar() {
         <SidebarContent className="px-2">
           <SidebarGroup>
             <SidebarGroupLabel>
-              التنقل
+              {t("sidebar.navigation")}
             </SidebarGroupLabel>
 
             <SidebarGroupContent>
               <SidebarMenu>
-                {profileNavigation.map((item) => (
+                {navigation.map((item) => (
                   <SidebarMenuItem
                     key={item.title}
                     onClick={() => setIsOpen(false)}
@@ -103,8 +77,9 @@ export default function WebsiteSideBar() {
             </SidebarGroupContent>
           </SidebarGroup>
           <LanguageSelector width="full" />
-          <Link className="block bg-(--main-color) text-center font-bold text-white rounded-sm py-2" href={`/login`}>تسجيل الدخول</Link>
-
+          <Link className="block bg-(--main-color) text-center font-bold text-white rounded-sm py-2" href="/login">
+            {t("sidebar.login")}
+          </Link>
         </SidebarContent>
       </Sidebar>
     </>

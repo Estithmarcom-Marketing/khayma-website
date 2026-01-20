@@ -33,6 +33,7 @@
   "bestSelling.title": "المنتجات الأكثر مبيعا",
   "recentlyListed.title": "وصل حديثا",
   "product.sendNofification": "ارسال اشعار عند التوفر",
+  "product.outofstock": "نفذت الكمية",
   "product.addToCart": "اضف للسلة",
   "product.sale": "خصم"
 }

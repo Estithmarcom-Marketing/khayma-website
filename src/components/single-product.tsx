@@ -3,7 +3,7 @@
 import productImg from "@/assets/product.jpg"
 import Image from "next/image"
 import { Button } from "./ui/button"
-import { Heart } from "lucide-react"
+import { BellRing, Heart } from "lucide-react"
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
 
@@ -23,7 +23,7 @@ export default function SingleProduct() {
         </span>
       </div>
       <Button className="mt-4 h-12 w-full">{t("product.addToCart")}</Button>
-      {/* <Button className="mt-4 h-12 w-full bg-white text-(--main-color)">
+      {/* <Button className="mt-4 h-12 w-full hover:bg-(--main-color) hover:text-white bg-white text-(--main-color)">
         <BellRing size={18} /> {t("product.sendNofification")}
       </Button> */}
       <button
@@ -32,7 +32,7 @@ export default function SingleProduct() {
       >
         <Heart size={18} />
       </button>
-      {/* <span className="text-[10px] cursor-pointer absolute top-2 end-2 text-white rounded-full py-1 px-4 bg-red-600">Out of stock</span> */}
+      {/* <span className="text-[10px] absolute top-2 end-2 text-white rounded-full py-1 px-4 bg-red-600">{t("product.outofstock")}</span> */}
       <span className="text-[10px] cursor-pointer absolute top-2 end-2 text-white rounded-full py-1 px-4 bg-(--main-color)">
         20% {t("product.sale")}
       </span>

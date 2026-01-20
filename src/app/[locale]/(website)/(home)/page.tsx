@@ -22,7 +22,7 @@ export default async function HomePage({ params }: HomePageProps) {
   const { t } = getTranslator(locale)
 
   return (
-    <div className="container mt-5! space-y-10 min-h-2000">
+    <div className="container mt-5! space-y-10">
       <section>
         <BannersSwiper />
       </section>

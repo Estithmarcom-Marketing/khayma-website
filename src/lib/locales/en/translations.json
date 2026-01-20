@@ -25,5 +25,8 @@
   "footer.terms": "Terms of Use",
   "footer.help": "Help",
   "otpLength": "OTP must be exactly 6 digits",
-  "otpInvalid": "OTP must contain only numbers"
+  "otpInvalid": "OTP must contain only numbers",
+  "swiper.img1": "The best righteous sessions",
+  "swiper.img2": "Tent detailing",
+  "offers.img": "Offers"
 }

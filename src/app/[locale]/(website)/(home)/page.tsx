@@ -3,6 +3,7 @@ import { LocaleType } from "@/lib/types/locale"
 import BannersSwiper from "./_components/banners-swiper"
 import CategoriesMarquee from "./_components/categories-marquee"
 import OffersBanners from "./_components/offers-banner"
+import MostSaled from "./_components/most-saled"
 
 interface HomePageProps {
   params: Promise<{ locale: LocaleType }>
@@ -13,17 +14,21 @@ export default async function HomePage({ params }: HomePageProps) {
   const { t } = getTranslator(locale)
 
   return (
-    <div className="container mt-5! space-y-10">
+    <div className="container mt-5! space-y-10 min-h-2000">
       <section>
         <BannersSwiper />
       </section>
 
-      <section className="">
+      <section>
         <CategoriesMarquee />
       </section>
 
-      <section className="">
+      <section>
         <OffersBanners />
+      </section>
+
+      <section>
+        <MostSaled />
       </section>
     </div>
   )

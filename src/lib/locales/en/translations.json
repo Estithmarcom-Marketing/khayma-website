@@ -28,5 +28,6 @@
   "otpInvalid": "OTP must contain only numbers",
   "swiper.img1": "The best righteous sessions",
   "swiper.img2": "Tent detailing",
-  "offers.img": "Offers"
+  "offers.img": "Offers",
+  "buttons.showall": "Show all"
 }

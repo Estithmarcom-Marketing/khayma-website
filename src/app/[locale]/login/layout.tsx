@@ -1,17 +1,21 @@
 import { LanguageSelector } from "@/components/language-selector"
-import { getTranslator } from "@/lib/i18n"
-import { LocaleType } from "@/lib/types/locale"
+import { getTranslator, Locale } from "@/lib/i18n"
 import logoImg from "@/assets/alkhimah-logo-1.png"
 import Image from "next/image"
 import Link from "next/link"
 
 interface LocaleLayoutProps {
   children: React.ReactNode
-  params: Promise<{ locale: LocaleType }>
+  params: Promise<{ locale: string }>
+}
+
+function isValidLocale(locale: string): locale is Locale {
+  return locale === "ar" || locale === "en"
 }
 
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
-  const { locale } = await params
+  const { locale: rawLocale } = await params
+  const locale: Locale = isValidLocale(rawLocale) ? rawLocale : "ar"
   const { t } = getTranslator(locale)
 
   return (

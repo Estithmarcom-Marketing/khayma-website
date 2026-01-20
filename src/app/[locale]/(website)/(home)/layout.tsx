@@ -1,10 +1,9 @@
-import { LocaleType } from "@/lib/types/locale"
 import NavBar from "../_components/nav-bar"
 import { ClientLayoutHome } from "../_components/client-layout"
 
 interface HomeLayoutProps {
   children: React.ReactNode
-  params: Promise<{ locale: LocaleType }>
+  params: Promise<{ locale: string }>
 }
 
 export default async function HomeLayout({

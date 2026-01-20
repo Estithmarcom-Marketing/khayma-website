@@ -132,6 +132,12 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
 
+@media (max-width: 768px) {
+  .special-grid{
+    grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

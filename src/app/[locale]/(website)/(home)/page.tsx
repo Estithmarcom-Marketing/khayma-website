@@ -10,6 +10,7 @@ import FeaturedProducts from "./_components/featured-products"
 import PakistanBanners from "./_components/pakistan-banners"
 import SuggestedProducts from "./_components/suggested-products"
 import DeliveryBanner from "./_components/delivery-banner"
+import HomeReviews from "./_components/home-reviews"
 
 interface HomePageProps {
   params: Promise<{ locale: LocaleType }>
@@ -59,6 +60,10 @@ export default async function HomePage({ params }: HomePageProps) {
 
       <section>
         <DeliveryBanner />
+      </section>
+
+      <section>
+        <HomeReviews />
       </section>
     </div>
   )

@@ -22,8 +22,18 @@ export default function PakistanBanners() {
         />
       </Link>
       <div className="flex gap-2">
-        <Image src={pakistan3Img} alt={t("offers.img")} className="w-[calc(50%-4px)]" />
-        <Image src={pakistan2Img} alt={t("offers.img")} className="w-[calc(50%-4px)]"/>
+        <Link href={`/`} className="w-[calc(50%-4px)]">
+          <Image
+            src={pakistan3Img}
+            alt={t("offers.img")}
+          />
+        </Link>
+        <Link href={`/`} className="w-[calc(50%-4px)]">
+          <Image
+            src={pakistan2Img}
+            alt={t("offers.img")}
+          />
+        </Link>
       </div>
     </>
   )

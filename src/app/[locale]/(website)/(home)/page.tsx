@@ -8,6 +8,8 @@ import RecentlyListed from "./_components/recently-listed"
 import TabbyBanner from "./_components/tabby-banner"
 import FeaturedProducts from "./_components/featured-products"
 import PakistanBanners from "./_components/pakistan-banners"
+import SuggestedProducts from "./_components/suggested-products"
+import DeliveryBanner from "./_components/delivery-banner"
 
 interface HomePageProps {
   params: Promise<{ locale: LocaleType }>
@@ -44,11 +46,19 @@ export default async function HomePage({ params }: HomePageProps) {
       </section>
 
       <section>
-        <FeaturedProducts />
+        <SuggestedProducts />
       </section>
 
       <section>
         <PakistanBanners />
+      </section>
+
+      <section>
+        <FeaturedProducts />
+      </section>
+
+      <section>
+        <DeliveryBanner />
       </section>
     </div>
   )

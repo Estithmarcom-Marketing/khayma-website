@@ -15,7 +15,7 @@ export default function MostSaled() {
         <SpecialHeader title={t("bestSelling.title")} size="large" />
         <ShowAll link={`/`} />
       </header>
-      <section className="mt-10 special-grid">
+      <section className="py-10 special-grid">
         <SingleProduct />
         <SingleProduct />
         <SingleProduct />

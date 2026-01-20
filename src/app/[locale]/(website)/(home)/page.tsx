@@ -4,6 +4,7 @@ import BannersSwiper from "./_components/banners-swiper"
 import CategoriesMarquee from "./_components/categories-marquee"
 import OffersBanners from "./_components/offers-banner"
 import MostSaled from "./_components/most-saled"
+import RecentlyListed from "./_components/recently-listed"
 
 interface HomePageProps {
   params: Promise<{ locale: LocaleType }>
@@ -29,6 +30,10 @@ export default async function HomePage({ params }: HomePageProps) {
 
       <section>
         <MostSaled />
+      </section>
+
+      <section>
+        <RecentlyListed />
       </section>
     </div>
   )

@@ -110,7 +110,7 @@ export default function NavBar() {
           <div className="block md:hidden w-full my-2">
             <SearchInput />
           </div>
-          <ul className="gap-6 hidden sm:flex flex-wrap py-2 items-center">
+          <ul className="gap-6 hidden sm:flex flex-wrap py-3 items-center">
             {navigation.map((item, index) => (
               <li key={index}>
                 <Link

@@ -1,4 +1,5 @@
 {
+  "error": "حدث خطأ ما",
   "breadCrumb.home": "الرئيسية",
   "breadCrumb.shop": "المتجر",
   "hello": "مرحبا",
@@ -32,9 +33,12 @@
   "login.phoneMinLength": "رقم الهاتف يجب أن يكون 10 أرقام على الأقل",
   "login.phoneMaxLength": "رقم الهاتف يجب ألا يتجاوز 15 رقم",
   "login.phoneInvalid": "رقم الهاتف يجب أن يحتوي على أرقام فقط",
+  "login.otpSentToast": "تم إرسال رمز التحقق بنجاح",
   "login.back": "رجوع",
   "login.otpSent": "أدخل الرمز المكون من 6 أرقام المرسل إلى",
+  "login.success": "تم تسجيل الدخول بنجاح",
   "login.resendOtp": "إعادة إرسال الرمز",
+  "login.resendingOtp": "جارٍ إعادة الإرسال...",
   "footer.privacy": "سياسة الخصوصية",
   "footer.terms": "شروط الاستخدام",
   "footer.help": "المساعدة",

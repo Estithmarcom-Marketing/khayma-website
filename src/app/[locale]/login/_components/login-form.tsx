@@ -8,6 +8,12 @@ import { getTranslator } from "@/lib/i18n"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { LoginFormData, loginSchema } from "@/lib/schemas"
+import { useMutation } from "@tanstack/react-query"
+import { sendOtp } from "@/lib/apis/auth"
+import useAxios from "@/hooks/use-axios"
+import { useState } from "react"
+import { toast } from "sonner"
+import Spinner from "@/components/spinner"
 
 interface LoginFormProps {
   onSuccess: (phone: string) => void
@@ -15,13 +21,14 @@ interface LoginFormProps {
 
 export default function LoginForm({ onSuccess }: LoginFormProps) {
   const locale = useLocale()
+  const code = '+20'
   const { t } = getTranslator(locale)
-
+  const Axios = useAxios()
   const {
     register,
     handleSubmit,
     watch,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -31,13 +38,20 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
 
   const phone = watch("phone")
 
+  const sendOtpMutation = useMutation({
+    mutationFn: (phone: string) => sendOtp(Axios, phone),
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || t("error"))
+    },
+    onSuccess: (data, phone) => {
+      toast.success(t("login.otpSentToast"))
+      onSuccess(phone)
+    }
+  })
+
   const onSubmit = async (values: LoginFormData) => {
-    console.log("Phone submitted:", values.phone)
-    
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
-    onSuccess(values.phone)
+    const fullPhone = code + values.phone
+    sendOtpMutation.mutate(fullPhone)
   }
 
   return (
@@ -45,14 +59,17 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
       <div>
         <div className="relative">
           <Input
-            type="text"
+            type="number"
             inputMode="numeric"
-            className="h-12 pe-10"
+            className="h-12 pe-20"
             placeholder={t("login.phonePlaceholder")}
             {...register("phone")}
           />
           <div className="absolute end-4 top-1/2 -translate-y-1/2">
-            <Flag_AR size={20} />
+            <div className="flex gap-2 items-center">
+              <span className="font-bold text-sm text-[#666]">{code}</span>
+              <Flag_AR size={20} />
+            </div>
           </div>
         </div>
         {errors.phone && (
@@ -62,10 +79,10 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
         )}
         <Button
           type="submit"
-          className="w-full disabled:bg-[#EEEEEE] disabled:text-black disabled:border-[#EEEEEE] font-bold mt-4 h-12"
-          disabled={isSubmitting || !phone || phone.trim() === ""}
+          className="w-full disabled:cursor-not-allowed disabled:opacity-50 font-bold mt-4 h-12"
+          disabled={sendOtpMutation.isPending || !phone || phone.trim() === ""}
         >
-          {t("login.continue")}
+          {sendOtpMutation.isPending ? <Spinner /> : t("login.continue")}
         </Button>
       </div>
     </form>

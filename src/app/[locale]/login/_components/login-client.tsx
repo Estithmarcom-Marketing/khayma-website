@@ -13,10 +13,6 @@ export default function LoginClient() {
     setStep("otp")
   }
 
-  const handleOtpVerified = () => {
-    console.log("OTP verified successfully")
-  }
-
   const handleBackToPhone = () => {
     setStep("phone")
   }
@@ -27,7 +23,6 @@ export default function LoginClient() {
       {step === "otp" && (
         <OtpForm 
           phone={phone} 
-          onSuccess={handleOtpVerified}
           onBack={handleBackToPhone}
         />
       )}

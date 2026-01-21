@@ -32,8 +32,8 @@ export default function BannersSwiper() {
           pagination={{ clickable: true }}
           autoplay={{ delay: 5000, disableOnInteraction: false }}
         >
-          <SwiperSlide className="w-[65%]!">
-            <Link href="/shop" className="relative block h-132.5 w-full">
+          <SwiperSlide className="w-full xl:w-[65%]!">
+            <Link href="/shop" className="relative block h-50 sm:h-80 md:h-100 lg:h-132.5 w-full">
               <Image
                 src={swiper1}
                 fill
@@ -43,8 +43,8 @@ export default function BannersSwiper() {
             </Link>
           </SwiperSlide>
 
-          <SwiperSlide className="w-[35%]!">
-            <Link href="/shop" className="relative block h-132.5 w-full">
+          <SwiperSlide className="xl:w-[35%]!">
+            <Link href="/shop" className="relative block h-50 sm:h-80 md:h-100 lg:h-132.5 w-full">
               <Image
                 src={swiper2}
                 fill

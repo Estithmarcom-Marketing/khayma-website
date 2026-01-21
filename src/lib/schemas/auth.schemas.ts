@@ -11,9 +11,9 @@ export const loginSchema = z.object({
 })
 
 export const otpSchema = z.object({
-  otp: z
+  otp_code: z
     .string()
-    .length(6, "otpLength")
+    .length(4, "otpLength")
     .regex(/^[0-9]+$/, "otpInvalid"),
 })
 

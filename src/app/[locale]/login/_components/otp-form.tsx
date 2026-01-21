@@ -12,39 +12,69 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { OtpFormData, otpSchema } from "@/lib/schemas"
 import { ArrowLeft } from "lucide-react"
+import { useMutation } from "@tanstack/react-query"
+import { login, sendOtp } from "@/lib/apis/auth"
+import useAxios from "@/hooks/use-axios"
+import { toast } from "sonner"
+import { useRouter } from "next/navigation"
+import Spinner from "@/components/spinner"
 
 interface OtpFormProps {
   phone: string
-  onSuccess: () => void
   onBack: () => void
 }
 
-export default function OtpForm({ phone, onSuccess, onBack }: OtpFormProps) {
+export default function OtpForm({ phone, onBack }: OtpFormProps) {
   const locale = useLocale()
   const { t } = getTranslator(locale)
+  const Axios = useAxios()
+  const router = useRouter()
 
   const {
     setValue,
     handleSubmit,
     watch,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<OtpFormData>({
     resolver: zodResolver(otpSchema),
     defaultValues: {
-      otp: "",
+      otp_code: "",
     },
   })
 
-  const otp = watch("otp")
+  const otp = watch("otp_code")
+
+  const loginMutation = useMutation({
+    mutationFn: (values: { phone: string; otp_code: string }) => login(Axios, values),
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || t("error"))
+    },
+    onSuccess: () => {
+      toast.success(t("login.success"))
+      router.push(`/`)
+    }
+  })
+
+  const reSendOtpMutation = useMutation({
+      mutationFn: (phone: string) => sendOtp(Axios, phone),
+      onError: (err: any) => {
+        toast.error(err.response?.data?.message || t("error"))
+      },
+      onSuccess: () => {
+        toast.success(t("login.otpSentToast"))
+      }
+    })
 
   const onSubmit = async (values: OtpFormData) => {
-    console.log("OTP submitted:", values.otp)
-    console.log("Phone:", phone)
-
-    onSuccess()
+    loginMutation.mutate({
+      phone,
+      otp_code: values.otp_code
+    })
   }
 
-  const handleResendOTP = () => {}
+  const handleResendOTP = () => {
+    reSendOtpMutation.mutate(phone)
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 w-full">
@@ -57,31 +87,29 @@ export default function OtpForm({ phone, onSuccess, onBack }: OtpFormProps) {
           <InputOTP
             maxLength={6}
             value={otp}
-            onChange={(value) => setValue("otp", value)}
+            onChange={(value) => setValue("otp_code", value)}
           >
             <InputOTPGroup>
               <InputOTPSlot index={0} />
               <InputOTPSlot index={1} />
               <InputOTPSlot index={2} />
               <InputOTPSlot index={3} />
-              <InputOTPSlot index={4} />
-              <InputOTPSlot index={5} />
             </InputOTPGroup>
           </InputOTP>
         </div>
 
-        {errors.otp && (
+        {errors.otp_code && (
           <p className="text-[11px] text-red-500 mt-2 text-center">
-            {t(errors.otp.message as any)}
+            {t(errors.otp_code.message as any)}
           </p>
         )}
 
         <Button
           type="submit"
-          className="w-full disabled:bg-[#EEEEEE] disabled:text-black disabled:border-[#EEEEEE] font-bold mt-4 h-12"
-          disabled={isSubmitting || !otp || otp.length !== 6}
+          className="w-full disabled:cursor-not-allowed disabled:opacity-50 font-bold mt-4 h-12"
+          disabled={loginMutation.isPending || !otp || otp.length !== 4}
         >
-          {t("login.continue")}
+          {loginMutation.isPending ? <Spinner /> : t("login.continue")}
         </Button>
 
         <div className="flex justify-between items-center mt-2">
@@ -102,7 +130,7 @@ export default function OtpForm({ phone, onSuccess, onBack }: OtpFormProps) {
             onClick={handleResendOTP}
             className="text-[12px] cursor-pointer text-center text-(--main-color) hover:underline"
           >
-            {t("login.resendOtp")}
+            {reSendOtpMutation.isPending ? t("login.resendingOtp") : t("login.resendOtp")}
           </button>
         </div>
       </div>

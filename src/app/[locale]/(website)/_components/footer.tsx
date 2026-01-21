@@ -14,114 +14,129 @@ import {
 import Image from "next/image"
 import Link from "next/link"
 
+import mastercard from "@/assets/paying/mastercard.svg"
+import tabby from "@/assets/paying/tabby.svg"
+import tamara from "@/assets/paying/tamara.svg"
+import visa from "@/assets/paying/visa.svg"
+import applepay from "@/assets/paying/applepay.svg"
+import mada from "@/assets/paying/mada.svg"
+
 export default function Footer() {
   const locale = useLocale()
   const { t } = getTranslator(locale)
+  const year = new Date().getFullYear()
+
   return (
-    <div className="bg-[#F6F6F6] mt-10 py-10">
+    <div className="bg-[#F6F6F6] mt-10">
       <div className="container">
-        <ul className="flex flex-wrap gap-x-5 gap-y-10 flex-col lg:flex-row justify-between">
-          <li className="w-90 space-y-5">
-            <Image src={logoImg} alt={`لوجو الخيمة`} width={200} />
+        <ul className="flex flex-wrap border-b py-10 gap-x-5 gap-y-10 flex-col lg:flex-row justify-between">
+          
+          {/* Logo & Description */}
+          <li className="max-w-90 space-y-5">
+            <Image src={logoImg} alt={t("footer.logoAlt")} width={200} />
             <p className="text-[#666] text-[14px]">{t("footer.desc")}</p>
+
             <ul className="flex gap-2">
               <li>
-                <Link
-                  className="p-1 border border-black rounded-full block"
-                  href={`/`}
-                >
-                  <Facebook size={16} />
+                <Link className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block" href="/">
+                  <Facebook size={14} />
                 </Link>
               </li>
-
               <li>
-                <Link
-                  className="p-1 border border-black rounded-full block"
-                  href={`/`}
-                >
-                  <Twitter size={16} />
+                <Link className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block" href="/">
+                  <Twitter size={14} />
                 </Link>
               </li>
-
               <li>
-                <Link
-                  className="p-1 border border-black rounded-full block"
-                  href={`/`}
-                >
-                  <Instagram size={16} />
+                <Link className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block" href="/">
+                  <Instagram size={14} />
                 </Link>
               </li>
-
               <li>
-                <Link
-                  className="p-1 border border-black rounded-full block"
-                  href={`/`}
-                >
-                  <Linkedin size={16} />
+                <Link className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block" href="/">
+                  <Linkedin size={14} />
                 </Link>
               </li>
             </ul>
           </li>
 
+          {/* Shop */}
           <li>
-            <p className="font-bold mb-2">تسوق معنا</p>
+            <p className="font-bold mb-2">{t("footer.shop")}</p>
             <ul className="space-y-2">
-              <li className="flex flex-col">
-                <Link className="text-[#666] hover:underline" href={`/`}>
-                  حسابك
+              <li>
+                <Link className="text-[#666] hover:underline" href="/">
+                  {t("footer.account")}
                 </Link>
               </li>
               <li>
-                <Link className="text-[#666] hover:underline" href={`/`}>
-                  مشترياتك
+                <Link className="text-[#666] hover:underline" href="/">
+                  {t("footer.orders")}
                 </Link>
               </li>
             </ul>
           </li>
 
+          {/* Important Links */}
           <li>
-            <p className="font-bold mb-2">روابط مهمة</p>
+            <p className="font-bold mb-2">{t("footer.links")}</p>
             <ul className="space-y-2">
-              <li className="flex flex-col">
-                <Link className="text-[#666] hover:underline" href={`/`}>
-                  سياسة الخصوصية
+              <li>
+                <Link className="text-[#666] hover:underline" href="/">
+                  {t("footer.privacy")}
                 </Link>
               </li>
               <li>
-                <Link className="text-[#666] hover:underline" href={`/`}>
-                  سياسة الاسترجاع
+                <Link className="text-[#666] hover:underline" href="/">
+                  {t("footer.returnPolicy")}
                 </Link>
               </li>
               <li>
-                <Link className="text-[#666] hover:underline" href={`/`}>
-                  الرقم الضريبي
+                <Link className="text-[#666] hover:underline" href="/">
+                  {t("footer.taxNumber")}
                 </Link>
               </li>
             </ul>
           </li>
 
+          {/* Contact */}
           <li>
-            <p className="font-bold mb-2">تواصل معنا</p>
+            <p className="font-bold mb-2">{t("footer.contact")}</p>
             <ul className="space-y-2">
-              <li className="flex flex-col">
-                <Link
-                  className="text-[#666] hover:underline flex gap-2 items-center"
-                  href={`/`}
-                >
-                  <Phone size={18} /> <span>9897981242374</span>
+              <li>
+                <Link className="text-[#666] hover:underline flex gap-2 items-center" href="/">
+                  <Phone size={18} />
+                  <span>{t("footer.phone")}</span>
                 </Link>
               </li>
               <li>
                 <Link
                   className="text-[#666] hover:underline flex gap-2 items-center"
-                  href={`mailto:info@alkhima`}
+                  href="mailto:info@alkhima"
                 >
-                  <Mail size={18} /> <span>info@alkhima</span>
+                  <Mail size={18} />
+                  <span>{t("footer.email")}</span>
                 </Link>
               </li>
             </ul>
           </li>
         </ul>
+
+        {/* Bottom */}
+        <div className="py-5 flex flex-col sm:flex-row justify-between items-center">
+          <p className="text-[12px]">
+            {t("footer.rights")} <span className="font-bold text-(--main-color)">© {year}</span>
+          </p>
+
+          <ul className="flex gap-1 flex-wrap">
+            <Image src={mastercard} alt="Mastercard" width={30} />
+            <Image src={tabby} alt="Tabby" width={30} />
+            <Image src={tamara} alt="Tamara" width={30} />
+            <Image src={mada} alt="Mada" width={30} />
+            <Image src={visa} alt="Visa" width={30} />
+            <Image src={applepay} alt="Apple Pay" width={30} />
+          </ul>
+        </div>
       </div>
     </div>
   )

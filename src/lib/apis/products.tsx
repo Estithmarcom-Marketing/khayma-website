@@ -1,6 +1,7 @@
 import { fetcher } from "../fetch-server"
+import { ProductType } from "../types/product"
 
-export async function getRecentProducts() {
+export async function getRecentProducts(): Promise<ProductType[]> {
   const res = await fetcher<any>("/home/latest-products", {
     revalidate: 60,
     tags: ["recent-products"],
@@ -8,7 +9,7 @@ export async function getRecentProducts() {
   return res.data.products
 }
 
-export async function getFeaturedProducts() {
+export async function getFeaturedProducts(): Promise<ProductType[]> {
   const res = await fetcher<any>("/home/common-products", {
     revalidate: 60,
     tags: ["featured-products"],
@@ -16,7 +17,7 @@ export async function getFeaturedProducts() {
   return res.data.products
 }
 
-export async function getMostOrderedProducts() {
+export async function getMostOrderedProducts(): Promise<ProductType[]> {
   const res = await fetcher<any>("/home/most-ordered-products", {
     revalidate: 60,
     tags: ["mostOrdered-products"],

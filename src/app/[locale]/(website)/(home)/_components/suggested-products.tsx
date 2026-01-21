@@ -17,11 +17,11 @@ export default function SuggestedProducts() {
         <ShowAll link={`/`} />
       </header>
       <section className="py-10 special-grid">
-        <SingleProduct />
         <SingleProductSkeleton />
-        <SingleProduct />
-        <SingleProduct />
-        <SingleProduct />
+        <SingleProductSkeleton />
+        <SingleProductSkeleton />
+        <SingleProductSkeleton />
+        <SingleProductSkeleton />
       </section>
     </div>
   )

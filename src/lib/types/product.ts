@@ -1,0 +1,22 @@
+import { BrandType } from "./brand"
+import { CategoryType } from "./category"
+
+export interface ProductType {
+  id: number
+  name_ar: string
+  name_en: string
+  description_ar: string
+  description_en: string
+  created_at: string
+  updated_at: string
+  brand: BrandType
+  category: CategoryType
+  is_published: boolean
+  meta_title_ar: string
+  meta_title_en: string
+  meta_description_ar: string
+  meta_description_en: string
+  slug_ar: string
+  slug_en: string
+  images: string[]
+}

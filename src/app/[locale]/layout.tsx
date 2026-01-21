@@ -3,6 +3,7 @@ import React from "react"
 import { bukra } from "@/fonts/bukra"
 import NextTopLoader from 'nextjs-toploader'
 import ClientProviders from "@/components/client-providers"
+import "react-loading-skeleton/dist/skeleton.css"
 
 interface LocaleLayoutProps {
   children: React.ReactNode

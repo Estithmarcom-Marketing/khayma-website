@@ -6,9 +6,12 @@ import SpecialHeader from "@/components/special-header"
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
 
-export default function MostSaled() {
+export default function MostSaled({products}: {products?: any}) {
   const locale = useLocale()
   const { t } = getTranslator(locale)
+
+  console.log("most saled" + products);
+
   return (
     <div>
       <header className="flex gap-x-2 gap-y-10 flex-wrap justify-between items-center">

@@ -15,6 +15,7 @@ export default function SingleProduct() {
       <div className="w-full">
         <Image src={productImg} alt={`ttt`} className="w-full h-auto" />
       </div>
+      <span className="inline-block my-2 text-[8px] px-2 py-1 border rounded-full">القسم</span>
       <h6 className="mt-2 text-sm font-bold">شراع ازرق ضد الماء</h6>
       <div className="flex gap-2 mt-2 items-center">
         <p className="text-lg font-bold text-(--main-color)">10 ريال</p>

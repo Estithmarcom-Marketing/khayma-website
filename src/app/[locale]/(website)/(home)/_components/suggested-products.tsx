@@ -2,6 +2,7 @@
 
 import ShowAll from "@/components/show-all-button"
 import SingleProduct from "@/components/single-product"
+import SingleProductSkeleton from "@/components/single-product-skeleton"
 import SpecialHeader from "@/components/special-header"
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
@@ -17,7 +18,7 @@ export default function SuggestedProducts() {
       </header>
       <section className="py-10 special-grid">
         <SingleProduct />
-        <SingleProduct />
+        <SingleProductSkeleton />
         <SingleProduct />
         <SingleProduct />
         <SingleProduct />

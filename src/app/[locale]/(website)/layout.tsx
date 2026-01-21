@@ -1,6 +1,6 @@
-import NavBar from "../_components/nav-bar"
-import { ClientLayoutHome } from "../_components/client-layout"
-import Footer from "../_components/footer"
+import NavBar from "./_components/nav-bar"
+import { ClientLayoutHome } from "./_components/client-layout"
+import Footer from "./_components/footer"
 
 interface HomeLayoutProps {
   children: React.ReactNode

@@ -1,5 +1,4 @@
-import { getTranslator } from "@/lib/i18n"
-import { LocaleType } from "@/lib/types/locale"
+import { getTranslator, Locale } from "@/lib/i18n"
 import BannersSwiper from "./_components/banners-swiper"
 import CategoriesMarquee from "./_components/categories-marquee"
 import OffersBanners from "./_components/offers-banner"
@@ -14,7 +13,7 @@ import HomeReviews from "./_components/home-reviews"
 import FAQ from "./_components/faq"
 
 interface HomePageProps {
-  params: Promise<{ locale: LocaleType }>
+  params: Promise<{ locale: Locale }>
 }
 
 export default async function HomePage({ params }: HomePageProps) {

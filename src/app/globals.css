@@ -132,6 +132,12 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
 
+.swiper-pagination-bullet-active{
+  background-color: var(--main-color) !important;
+  width: 20px !important;
+  border-radius: 5px !important;
+}
+
 @media (max-width: 768px) {
   .special-grid{
     grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));

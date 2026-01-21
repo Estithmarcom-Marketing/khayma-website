@@ -6,18 +6,55 @@ import swiper2 from "@/assets/swiper2.jpg"
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
 import Link from "next/link"
+import { Swiper, SwiperSlide } from "swiper/react"
+import {
+  Navigation,
+  Pagination,
+  Scrollbar,
+  A11y,
+  Autoplay,
+} from "swiper/modules"
+import "swiper/css"
+import "swiper/css/navigation"
+import "swiper/css/pagination"
+import "swiper/css/scrollbar"
 
 export default function BannersSwiper() {
   const locale = useLocale()
   const { t } = getTranslator(locale)
   return (
-    <div className="flex flex-col md:flex-row gap-4">
-      <Link href={`/`} className="w-full md:w-[66.7666%]">
-        <Image src={swiper1} alt={t("swiper.img1")} className="w-full h-auto" />
-      </Link>
-      <Link href={`/`} className="w-full md:w-[37.3333%]">
-        <Image src={swiper2} alt={t("swiper.img2")} className="w-full h-auto" />
-      </Link>
-    </div>
+    <>
+      <div className="mainSwiper">
+        <Swiper
+          modules={[Navigation, Pagination, Scrollbar, A11y, Autoplay]}
+          spaceBetween={5}
+          slidesPerView="auto"
+          pagination={{ clickable: true }}
+          autoplay={{ delay: 5000, disableOnInteraction: false }}
+        >
+          <SwiperSlide className="w-[65%]!">
+            <Link href="/shop" className="relative block h-132.5 w-full">
+              <Image
+                src={swiper1}
+                fill
+                className="object-cover"
+                alt={t("swiper.img1")}
+              />
+            </Link>
+          </SwiperSlide>
+
+          <SwiperSlide className="w-[35%]!">
+            <Link href="/shop" className="relative block h-132.5 w-full">
+              <Image
+                src={swiper2}
+                fill
+                className="object-cover"
+                alt={t("swiper.img2")}
+              />
+            </Link>
+          </SwiperSlide>
+        </Swiper>
+      </div>
+    </>
   )
 }

@@ -39,7 +39,7 @@ export default function HomeReviews() {
       <header>
         <SpecialHeader title={t("reviews.title")} size="large" />
       </header>
-      <Marquee className="mt-15">
+      <Marquee dir="ltr" className="mt-15">
         <MarqueeFade side="left" />
         <MarqueeFade side="right" />
         <MarqueeContent
@@ -49,6 +49,7 @@ export default function HomeReviews() {
           gradientColor="white"
           gradientWidth={100}
           autoFill
+          direction={locale === "ar" ? "right" : "left"}
         >
           {reviews.map((el, index) => (
             <MarqueeItem

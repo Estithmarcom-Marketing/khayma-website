@@ -39,16 +39,17 @@ export default function ShopClient() {
       <SpecialHeader size="large" title={t("shop.title")} />
       <div className="flex flex-wrap gap-2 items-center justify-end">
         <Drawer>
-          <DrawerTrigger className="text-[12px] sm:hidden px-4 py-2 border cursor-pointer hover:bg-black hover:text-white duration-300 rounded-full flex gap-2 items-center">
-            <ListFilter size={14} />
-            <span>Filters</span>
+          <DrawerTrigger className="text-[12px] sm:hidden group px-4 py-2 border cursor-pointer hover:bg-black hover:text-white duration-300 rounded-sm flex gap-2 items-center">
+            <ListFilter
+              className="text-(--main-color) group-hover:text-white duration-0"
+              size={14}
+            />
+            <span>{t("filters.title")}</span>
           </DrawerTrigger>
           <DrawerContent className="max-h-[90vh]">
             <DrawerHeader className="sr-only">
-              <DrawerTitle>Filter alkhimah products</DrawerTitle>
-              <DrawerDescription>
-                Filter alkhimah products by categories, price, brands and more.
-              </DrawerDescription>
+              <DrawerTitle>{t("filters.header")}</DrawerTitle>
+              <DrawerDescription>{t("filters.description")}</DrawerDescription>
             </DrawerHeader>
             <div className="overflow-y-auto">
               <Filters isDrawer />
@@ -58,7 +59,7 @@ export default function ShopClient() {
         <Select value={sortType} onValueChange={setSortType}>
           <SelectTrigger
             dir={locale === "ar" ? "rtl" : "ltr"}
-            className="w-50 cursor-pointer text-[12px] bg-white shadow-none focus-visible:ring-0 outline:none text-[#666]"
+            className="w-60 truncate cursor-pointer text-[12px] bg-white shadow-none focus-visible:ring-0 outline:none text-[#666]"
           >
             <div className="flex gap-2 items-center">
               <ListFilter className="text-(--main-color)" />

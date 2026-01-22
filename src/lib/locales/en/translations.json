@@ -74,5 +74,7 @@
   "filters.salesOnly": "Sales & Discounts Only",
   "filters.applyFilters": "Apply Filters",
   "filters.starsAndAbove": "star & above",
-  "filters.starsAndAbovePlural": "stars & above"
+  "filters.starsAndAbovePlural": "stars & above",
+  "filters.header": "Filter alkhimah products",
+  "filters.description": "Filter alkhimah products by categories, price, brands and more."
 }

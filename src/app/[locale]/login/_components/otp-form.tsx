@@ -83,7 +83,7 @@ export default function OtpForm({ phone, onBack }: OtpFormProps) {
           {t("login.otpSent")} {phone}
         </p>
 
-        <div dir="ltr" className="flex justify-center">
+        <div dir="ltr">
           <InputOTP
             maxLength={6}
             value={otp}

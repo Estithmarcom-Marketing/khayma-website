@@ -74,5 +74,7 @@
   "filters.salesOnly": "العروض والخصومات فقط",
   "filters.applyFilters": "تطبيق الفلاتر",
   "filters.starsAndAbove": "نجمة وأكثر",
-  "filters.starsAndAbovePlural": "نجوم وأكثر"
+  "filters.starsAndAbovePlural": "نجوم وأكثر",
+  "filters.header": "تصفية منتجات الخيمة",
+  "filters.description": "تصفية منتجات الخيمة حسب الفئات، السعر، العلامات التجارية والمزيد."
 }

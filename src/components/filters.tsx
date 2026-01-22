@@ -273,7 +273,7 @@ export default function Filters({isDrawer = false}) {
   const activeFiltersCount = getActiveFiltersCount()
 
   return (
-    <div className={`${isDrawer ? "w-full" : "w-72"} pb-5 rounded-sm shadow-sm h-fit`}>
+    <div className={`${isDrawer ? "w-full" : "w-72"} pb-5 rounded-sm shadow-sm`}>
       {/* Header */}
       <div>
         <div className="flex items-center justify-between p-4 border-b">
@@ -281,7 +281,7 @@ export default function Filters({isDrawer = false}) {
             <SlidersHorizontal className="w-5 h-5 text-gray-700" />
             <h2 className="text-base font-semibold text-gray-900">{t("filters.title")}</h2>
             {activeFiltersCount > 0 && (
-              <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 rounded-full">
+              <span className="px-2 py-0.5 text-xs font-medium bg-(--main-light-color) text-(--main-color) rounded-full">
                 {activeFiltersCount}
               </span>
             )}

@@ -4,7 +4,6 @@ import Image from "next/image"
 import Link from "next/link"
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
-import { LanguageSelector } from "@/components/language-selector"
 import logoImg from "@/assets/alkhimah-logo-1.png"
 import {
   BadgeInfo,
@@ -19,6 +18,11 @@ import {
 } from "lucide-react"
 import SearchInput from "./search-input"
 import WebsiteSideBar from "./side-bar"
+import dynamic from "next/dynamic"
+const LanguageSelector = dynamic(
+  () => import("@/components/language-selector").then(mod => ({ default: mod.LanguageSelector })),
+  { ssr: false }
+)
 
 export default function NavBar() {
   const locale = useLocale()

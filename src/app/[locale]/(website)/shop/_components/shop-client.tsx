@@ -13,6 +13,14 @@ import {
 import { useState } from "react"
 import { ListFilter } from "lucide-react"
 import Filters from "@/components/filters"
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer"
 
 export default function ShopClient() {
   const locale = useLocale()
@@ -28,12 +36,29 @@ export default function ShopClient() {
 
   return (
     <>
-      <div className="flex gap-x-10 justify-between flex-wrap">
-        <SpecialHeader size="large" title={t("shop.title")} />
+      <SpecialHeader size="large" title={t("shop.title")} />
+      <div className="flex flex-wrap gap-2 items-center justify-end">
+        <Drawer>
+          <DrawerTrigger className="text-[12px] sm:hidden px-4 py-2 border cursor-pointer hover:bg-black hover:text-white duration-300 rounded-full flex gap-2 items-center">
+            <ListFilter size={14} />
+            <span>Filters</span>
+          </DrawerTrigger>
+          <DrawerContent className="max-h-[90vh]">
+            <DrawerHeader className="sr-only">
+              <DrawerTitle>Filter alkhimah products</DrawerTitle>
+              <DrawerDescription>
+                Filter alkhimah products by categories, price, brands and more.
+              </DrawerDescription>
+            </DrawerHeader>
+            <div className="overflow-y-auto">
+              <Filters isDrawer />
+            </div>
+          </DrawerContent>
+        </Drawer>
         <Select value={sortType} onValueChange={setSortType}>
           <SelectTrigger
             dir={locale === "ar" ? "rtl" : "ltr"}
-            className="w-50 text-[12px] bg-white shadow-none focus-visible:ring-0 outline:none text-[#666]"
+            className="w-50 cursor-pointer text-[12px] bg-white shadow-none focus-visible:ring-0 outline:none text-[#666]"
           >
             <div className="flex gap-2 items-center">
               <ListFilter className="text-(--main-color)" />
@@ -48,7 +73,7 @@ export default function ShopClient() {
               <SelectItem
                 key={option.value}
                 value={option.value}
-                className="text-[#666] text-[12px]"
+                className="text-[#666] cursor-pointer text-[12px]"
               >
                 {option.label}
               </SelectItem>
@@ -56,8 +81,10 @@ export default function ShopClient() {
           </SelectContent>
         </Select>
       </div>
-      <div className="flex gap-6">
-        <Filters />
+      <div className="flex mt-5 gap-6">
+        <div className="hidden sm:block">
+          <Filters />
+        </div>
         <div className="flex-1">
           <div className="special-grid">
             <SingleProduct />

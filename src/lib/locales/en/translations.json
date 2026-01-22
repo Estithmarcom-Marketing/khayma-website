@@ -63,5 +63,16 @@
   "shop.sortLatest": "Latest",
   "shop.sortOldest": "Oldest",
   "shop.sortHighestPrice": "Highest Price",
-  "shop.sortLowestPrice": "Lowest Price"
+  "shop.sortLowestPrice": "Lowest Price",
+  "filters.title": "Filters",
+  "filters.clear": "Clear",
+  "filters.priceRange": "Price Range",
+  "filters.categories": "Categories",
+  "filters.brands": "Brands",
+  "filters.minimumRating": "Minimum Rating",
+  "filters.colors": "Colors",
+  "filters.salesOnly": "Sales & Discounts Only",
+  "filters.applyFilters": "Apply Filters",
+  "filters.starsAndAbove": "star & above",
+  "filters.starsAndAbovePlural": "stars & above"
 }

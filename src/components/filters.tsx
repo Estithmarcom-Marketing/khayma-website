@@ -1,3 +1,5 @@
+"use client"
+
 import { Slider } from "@/components/ui/slider"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -8,6 +10,8 @@ import {
 import { Button } from "@/components/ui/button"
 import { useState, useEffect } from "react"
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react"
+import { useLocale } from "@/hooks/use-locale"
+import { getTranslator } from "@/lib/i18n"
 
 // Mock data
 const categoriesData = [
@@ -56,7 +60,7 @@ const colorsData = [
   { id: 5, name: "Yellow", hex: "#EAB308", value: "yellow" },
 ]
 
-export default function Filters() {
+export default function Filters({isDrawer = false}) {
   const [priceRange, setPriceRange] = useState([0, 5000])
   const [selectedCategories, setSelectedCategories] = useState<number[]>([])
   const [selectedSubcategories, setSelectedSubcategories] = useState<number[]>(
@@ -67,8 +71,9 @@ export default function Filters() {
   const [hoveredRating, setHoveredRating] = useState(0)
   const [salesOnly, setSalesOnly] = useState(false)
   const [selectedColors, setSelectedColors] = useState<string[]>([])
+  const locale = useLocale()
+  const { t } = getTranslator(locale)
 
-  // Initialize filters from URL params on mount
   useEffect(() => {
     if (typeof window === 'undefined') return
     
@@ -268,13 +273,13 @@ export default function Filters() {
   const activeFiltersCount = getActiveFiltersCount()
 
   return (
-    <div className="w-72 rounded-sm shadow-sm h-fit space-y-4">
+    <div className={`${isDrawer ? "w-full" : "w-72"} pb-5 rounded-sm shadow-sm h-fit`}>
       {/* Header */}
-      <div className="">
+      <div>
         <div className="flex items-center justify-between p-4 border-b">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="w-5 h-5 text-gray-700" />
-            <h2 className="text-base font-semibold text-gray-900">Filters</h2>
+            <h2 className="text-base font-semibold text-gray-900">{t("filters.title")}</h2>
             {activeFiltersCount > 0 && (
               <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 rounded-full">
                 {activeFiltersCount}
@@ -287,7 +292,7 @@ export default function Filters() {
               className="text-sm text-gray-600 cursor-pointer hover:text-gray-900 font-medium flex items-center gap-1"
             >
               <X className="w-4 h-4" />
-              Clear
+              {t("filters.clear")}
             </button>
           )}
         </div>
@@ -295,7 +300,7 @@ export default function Filters() {
         <div className="p-4 space-y-6">
           {/* Price Range */}
           <div className="space-y-3">
-            <h3 className="font-semibold text-sm text-gray-900">Price Range</h3>
+            <h3 className="font-semibold text-sm text-gray-900">{t("filters.priceRange")}</h3>
             <div className="pt-2">
               <Slider
                 min={0}
@@ -323,8 +328,8 @@ export default function Filters() {
           <div className="border-t pt-6">
             {/* Categories */}
             <Collapsible defaultOpen className="group/collapsible">
-              <CollapsibleTrigger className="flex items-center justify-between w-full font-semibold text-sm text-gray-900 hover:text-gray-700 transition-colors">
-                <span>Categories</span>
+              <CollapsibleTrigger className="flex items-center justify-between w-full font-semibold text-sm cursor-pointer hover:bg-gray-50 p-2 rounded-sm transition-colors">
+                <span>{t("filters.categories")}</span>
                 <ChevronDown className="h-4 w-4 text-gray-600 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
               </CollapsibleTrigger>
               <CollapsibleContent className="mt-3 space-y-2">
@@ -351,7 +356,7 @@ export default function Filters() {
                           <ChevronDown className="h-3.5 w-3.5 text-gray-500 transition-transform duration-200 group-data-[state=open]/subcollapsible:rotate-180" />
                         </CollapsibleTrigger>
                       </div>
-                      <CollapsibleContent className="ml-6 space-y-1.5 border-l-2 border-gray-100 pl-3">
+                      <CollapsibleContent className="ms-6 space-y-1.5 border-s-2 border-gray-100 ps-3">
                         {category.subcategories.map((sub) => (
                           <div
                             key={sub.id}
@@ -366,7 +371,7 @@ export default function Filters() {
                             />
                             <label
                               htmlFor={`subcategory-${sub.id}`}
-                              className="text-sm text-gray-600 hover:text-gray-900 cursor-pointer"
+                              className="text-[12px] flex-1 text-gray-600 hover:text-gray-900 cursor-pointer"
                             >
                               {sub.name}
                             </label>
@@ -383,8 +388,8 @@ export default function Filters() {
           <div className="border-t pt-6">
             {/* Brands */}
             <Collapsible defaultOpen className="group/collapsible">
-              <CollapsibleTrigger className="flex items-center justify-between w-full font-semibold text-sm text-gray-900 hover:text-gray-700 transition-colors">
-                <span>Brands</span>
+              <CollapsibleTrigger className="flex items-center justify-between w-full font-semibold text-sm cursor-pointer hover:bg-gray-50 p-2 rounded-sm transition-colors">
+                <span>{t("filters.brands")}</span>
                 <ChevronDown className="h-4 w-4 text-gray-600 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
               </CollapsibleTrigger>
               <CollapsibleContent className="mt-3 space-y-1.5">
@@ -414,7 +419,7 @@ export default function Filters() {
             {/* Rating */}
             <div className="space-y-3">
               <h3 className="font-semibold text-sm text-gray-900">
-                Minimum Rating
+                {t("filters.minimumRating")}
               </h3>
               <div className="flex gap-1">
                 {[1, 2, 3, 4, 5].map((star) => (
@@ -441,7 +446,7 @@ export default function Filters() {
               </div>
               {rating > 0 && (
                 <p className="text-xs text-gray-600">
-                  {rating} star{rating > 1 ? "s" : ""} & above
+                  {rating} {rating > 1 ? t("filters.starsAndAbovePlural") : t("filters.starsAndAbove")}
                 </p>
               )}
             </div>
@@ -450,7 +455,7 @@ export default function Filters() {
           <div className="border-t pt-6">
             {/* Colors */}
             <div className="space-y-3">
-              <h3 className="font-semibold text-sm text-gray-900">Colors</h3>
+              <h3 className="font-semibold text-sm text-gray-900">{t("filters.colors")}</h3>
               <div className="flex gap-4 flex-wrap">
                 {colorsData.map((color) => (
                   <button
@@ -495,7 +500,7 @@ export default function Filters() {
                 htmlFor="sales-only"
                 className="text-sm font-medium text-gray-700 cursor-pointer flex-1"
               >
-                Sales & Discounts Only
+                {t("filters.salesOnly")}
               </label>
             </div>
           </div>
@@ -503,13 +508,15 @@ export default function Filters() {
       </div>
 
       {/* Apply Filters Button */}
-      <Button
+      <div className="px-6">
+        <Button
         onClick={applyFilters}
         className="w-full h-11 font-semibold shadow-sm"
         size="lg"
       >
-        Apply Filters
+        {t("filters.applyFilters")}
       </Button>
+      </div>
     </div>
   )
 }

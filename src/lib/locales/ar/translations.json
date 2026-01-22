@@ -63,5 +63,16 @@
   "shop.sortLatest": "الأحدث",
   "shop.sortOldest": "الأقدم",
   "shop.sortHighestPrice": "الأعلى سعراً",
-  "shop.sortLowestPrice": "الأقل سعراً"
+  "shop.sortLowestPrice": "الأقل سعراً",
+  "filters.title": "الفلاتر",
+  "filters.clear": "مسح",
+  "filters.priceRange": "نطاق السعر",
+  "filters.categories": "الفئات",
+  "filters.brands": "العلامات التجارية",
+  "filters.minimumRating": "الحد الأدنى للتقييم",
+  "filters.colors": "الألوان",
+  "filters.salesOnly": "العروض والخصومات فقط",
+  "filters.applyFilters": "تطبيق الفلاتر",
+  "filters.starsAndAbove": "نجمة وأكثر",
+  "filters.starsAndAbovePlural": "نجوم وأكثر"
 }

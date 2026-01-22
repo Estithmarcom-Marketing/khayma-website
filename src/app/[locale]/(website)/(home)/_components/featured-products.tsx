@@ -10,14 +10,13 @@ import { getTranslator } from "@/lib/i18n"
 export default function FeaturedProducts({ products }: { products?: any }) {
   const locale = useLocale()
   const { t } = getTranslator(locale)
-  console.log(products)
   return (
     <div>
       <header className="flex gap-x-2 gap-y-10 flex-wrap justify-between items-center">
         <SpecialHeader title={t("featuredProducts.title")} size="large" />
         <ShowAll link={`/`} />
       </header>
-      <section className="py-10 special-grid">
+      <section className="pb-10 special-grid">
         {products ? (
           products.map((product: any) => (
             <SingleProduct key={product.id} product={product} />

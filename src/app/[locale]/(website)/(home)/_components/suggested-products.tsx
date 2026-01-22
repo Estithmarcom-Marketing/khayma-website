@@ -16,7 +16,7 @@ export default function SuggestedProducts() {
         <SpecialHeader title={t("suggested.title")} size="large" />
         <ShowAll link={`/`} />
       </header>
-      <section className="py-10 special-grid">
+      <section className="pb-10 special-grid">
         <SingleProductSkeleton />
         <SingleProductSkeleton />
         <SingleProductSkeleton />

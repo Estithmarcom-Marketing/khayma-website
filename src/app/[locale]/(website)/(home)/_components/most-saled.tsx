@@ -19,7 +19,7 @@ export default function MostSaled({ products }: { products?: any }) {
         <SpecialHeader title={t("bestSelling.title")} size="large" />
         <ShowAll link={`/`} />
       </header>
-      <section className="py-10 special-grid">
+      <section className="pb-10 special-grid">
         {products ? (
           products.map((product: any) => (
             <SingleProduct key={product.id} product={product} />

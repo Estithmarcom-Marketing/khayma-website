@@ -49,6 +49,7 @@
 :root {
   --main-color: #FF6801;
   --main-hover-color: #e55b00;
+  --main-light-color: #FFEDD4;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);

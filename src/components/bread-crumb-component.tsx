@@ -1,3 +1,5 @@
+"use client"
+
 import React from 'react';
 import {
   Breadcrumb,
@@ -41,7 +43,7 @@ export default function SpecialBreadCrumb({ locale }: TranslatedBreadcrumbProps)
 
           return (
             <React.Fragment key={index}>
-              <BreadcrumbSeparator />
+              <BreadcrumbSeparator className={locale === "ar" ? "rotate-180" : ""} />
               <BreadcrumbItem>
                 {isLast ? (
                   <BreadcrumbPage>{translatedSegment}</BreadcrumbPage>

@@ -27,7 +27,7 @@ export default function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <div className="bg-[#F6F6F6] mt-10">
+    <div className="bg-[#F6F6F6]">
       <div className="container">
         <ul className="flex flex-wrap border-b py-10 gap-x-5 gap-y-10 flex-col lg:flex-row justify-between">
           

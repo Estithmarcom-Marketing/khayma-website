@@ -17,7 +17,7 @@ export default function RecentlyListed({ products }: { products?: ProductType[] 
         <SpecialHeader title={t("recentlyListed.title")} size="large" />
         <ShowAll link={`/`} />
       </header>
-      <section className="py-10 special-grid">
+      <section className="pb-10 special-grid">
         {products ? (
           products.map((product: any) => (
             <SingleProduct key={product.id} product={product} />

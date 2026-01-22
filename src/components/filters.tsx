@@ -1,0 +1,515 @@
+import { Slider } from "@/components/ui/slider"
+import { Checkbox } from "@/components/ui/checkbox"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
+import { Button } from "@/components/ui/button"
+import { useState, useEffect } from "react"
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react"
+
+// Mock data
+const categoriesData = [
+  {
+    id: 1,
+    name: "Electronics",
+    subcategories: [
+      { id: 11, name: "Phones" },
+      { id: 12, name: "Laptops" },
+      { id: 13, name: "Tablets" },
+    ],
+  },
+  {
+    id: 2,
+    name: "Fashion",
+    subcategories: [
+      { id: 21, name: "Men" },
+      { id: 22, name: "Women" },
+      { id: 23, name: "Kids" },
+    ],
+  },
+  {
+    id: 3,
+    name: "Home & Garden",
+    subcategories: [
+      { id: 31, name: "Furniture" },
+      { id: 32, name: "Decor" },
+      { id: 33, name: "Kitchen" },
+    ],
+  },
+]
+
+const brandsData = [
+  { id: 1, name: "Apple" },
+  { id: 2, name: "Samsung" },
+  { id: 3, name: "Nike" },
+  { id: 4, name: "Adidas" },
+  { id: 5, name: "Sony" },
+]
+
+const colorsData = [
+  { id: 1, name: "Red", hex: "#EF4444", value: "red" },
+  { id: 2, name: "Blue", hex: "#3B82F6", value: "blue" },
+  { id: 3, name: "Green", hex: "#10B981", value: "green" },
+  { id: 4, name: "Black", hex: "#000000", value: "black" },
+  { id: 5, name: "Yellow", hex: "#EAB308", value: "yellow" },
+]
+
+export default function Filters() {
+  const [priceRange, setPriceRange] = useState([0, 5000])
+  const [selectedCategories, setSelectedCategories] = useState<number[]>([])
+  const [selectedSubcategories, setSelectedSubcategories] = useState<number[]>(
+    [],
+  )
+  const [selectedBrands, setSelectedBrands] = useState<number[]>([])
+  const [rating, setRating] = useState(0)
+  const [hoveredRating, setHoveredRating] = useState(0)
+  const [salesOnly, setSalesOnly] = useState(false)
+  const [selectedColors, setSelectedColors] = useState<string[]>([])
+
+  // Initialize filters from URL params on mount
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    
+    const params = new URLSearchParams(window.location.search)
+    
+    const minPrice = params.get("min_price")
+    const maxPrice = params.get("max_price")
+    const categories = params.get("categories")
+    const brands = params.get("brands")
+    const ratingParam = params.get("rating")
+    const salesOnlyParam = params.get("sales_only")
+    const colors = params.get("colors")
+    
+    if (minPrice || maxPrice) {
+      setPriceRange([
+        minPrice ? parseInt(minPrice) : 0,
+        maxPrice ? parseInt(maxPrice) : 5000
+      ])
+    }
+    
+    if (brands) {
+      try {
+        setSelectedBrands(JSON.parse(brands))
+      } catch (e) {
+        console.error("Failed to parse brands:", e)
+      }
+    }
+    
+    if (ratingParam) {
+      setRating(parseInt(ratingParam))
+    }
+    
+    if (salesOnlyParam === "true") {
+      setSalesOnly(true)
+    }
+    
+    if (colors) {
+      try {
+        setSelectedColors(JSON.parse(colors))
+      } catch (e) {
+        console.error("Failed to parse colors:", e)
+      }
+    }
+    
+    if (categories) {
+      try {
+        const allIds = JSON.parse(categories)
+        const categoryIds: number[] = []
+        const subcategoryIds: number[] = []
+        
+        allIds.forEach((id: number) => {
+          const isCategory = categoriesData.some(cat => cat.id === id)
+          if (isCategory) {
+            categoryIds.push(id)
+          } else {
+            const belongsToCategory = categoriesData.find(cat => 
+              cat.subcategories.some(sub => sub.id === id)
+            )
+            if (belongsToCategory) {
+              subcategoryIds.push(id)
+            }
+          }
+        })
+        
+        setSelectedCategories(categoryIds)
+        setSelectedSubcategories(subcategoryIds)
+      } catch (e) {
+        console.error("Failed to parse categories:", e)
+      }
+    }
+  }, [])
+
+  const handleCategoryToggle = (categoryId: number) => {
+    const category = categoriesData.find((cat) => cat.id === categoryId)
+    if (!category) return
+
+    const subcategoryIds = category.subcategories.map((sub) => sub.id)
+
+    if (selectedCategories.includes(categoryId)) {
+      setSelectedCategories((prev) => prev.filter((id) => id !== categoryId))
+      setSelectedSubcategories((prev) =>
+        prev.filter((id) => !subcategoryIds.includes(id)),
+      )
+    } else {
+      setSelectedCategories((prev) => [...prev, categoryId])
+      setSelectedSubcategories((prev) => {
+        const newSubcategories = subcategoryIds.filter(
+          (id) => !prev.includes(id),
+        )
+        return [...prev, ...newSubcategories]
+      })
+    }
+  }
+
+  const handleSubcategoryToggle = (
+    subcategoryId: number,
+    categoryId: number,
+  ) => {
+    const category = categoriesData.find((cat) => cat.id === categoryId)
+    if (!category) return
+
+    const subcategoryIds = category.subcategories.map((sub) => sub.id)
+
+    if (selectedSubcategories.includes(subcategoryId)) {
+      setSelectedSubcategories((prev) =>
+        prev.filter((id) => id !== subcategoryId),
+      )
+      setSelectedCategories((prev) => prev.filter((id) => id !== categoryId))
+    } else {
+      setSelectedSubcategories((prev) => [...prev, subcategoryId])
+
+      const allSubcategoriesSelected = subcategoryIds.every(
+        (id) => id === subcategoryId || selectedSubcategories.includes(id),
+      )
+      if (
+        allSubcategoriesSelected &&
+        !selectedCategories.includes(categoryId)
+      ) {
+        setSelectedCategories((prev) => [...prev, categoryId])
+      }
+    }
+  }
+
+  const handleBrandToggle = (brandId: number) => {
+    setSelectedBrands((prev) =>
+      prev.includes(brandId)
+        ? prev.filter((id) => id !== brandId)
+        : [...prev, brandId],
+    )
+  }
+
+  const handleColorToggle = (colorValue: string) => {
+    setSelectedColors((prev) =>
+      prev.includes(colorValue)
+        ? prev.filter((c) => c !== colorValue)
+        : [...prev, colorValue],
+    )
+  }
+
+  const clearAllFilters = () => {
+    setPriceRange([0, 5000])
+    setSelectedCategories([])
+    setSelectedSubcategories([])
+    setSelectedBrands([])
+    setRating(0)
+    setSalesOnly(false)
+    setSelectedColors([])
+  }
+
+  const getActiveFiltersCount = () => {
+    let count = 0
+    if (priceRange[0] > 0 || priceRange[1] < 5000) count++
+    if (selectedCategories.length > 0) count++
+    if (selectedBrands.length > 0) count++
+    if (rating > 0) count++
+    if (salesOnly) count++
+    if (selectedColors.length > 0) count++
+    return count
+  }
+
+  const applyFilters = () => {
+    if (typeof window === 'undefined') return
+    
+    const params = new URLSearchParams()
+
+    if (priceRange[0] > 0) params.append("min_price", priceRange[0].toString())
+    if (priceRange[1] < 5000)
+      params.append("max_price", priceRange[1].toString())
+
+    const allCategories = [...selectedCategories, ...selectedSubcategories]
+    if (allCategories.length > 0) {
+      params.append("categories", JSON.stringify(allCategories))
+    }
+
+    if (selectedBrands.length > 0) {
+      params.append("brands", JSON.stringify(selectedBrands))
+    }
+
+    if (rating > 0) {
+      params.append("rating", rating.toString())
+    }
+
+    if (salesOnly) {
+      params.append("sales_only", "true")
+    }
+
+    if (selectedColors.length > 0) {
+      params.append("colors", JSON.stringify(selectedColors))
+    }
+
+    const queryString = params.toString()
+    console.log(`?${queryString}`)
+    
+    window.history.pushState({}, "", `?${queryString}`)
+  }
+
+  const activeFiltersCount = getActiveFiltersCount()
+
+  return (
+    <div className="w-72 rounded-sm shadow-sm h-fit space-y-4">
+      {/* Header */}
+      <div className="">
+        <div className="flex items-center justify-between p-4 border-b">
+          <div className="flex items-center gap-2">
+            <SlidersHorizontal className="w-5 h-5 text-gray-700" />
+            <h2 className="text-base font-semibold text-gray-900">Filters</h2>
+            {activeFiltersCount > 0 && (
+              <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 rounded-full">
+                {activeFiltersCount}
+              </span>
+            )}
+          </div>
+          {activeFiltersCount > 0 && (
+            <button
+              onClick={clearAllFilters}
+              className="text-sm text-gray-600 cursor-pointer hover:text-gray-900 font-medium flex items-center gap-1"
+            >
+              <X className="w-4 h-4" />
+              Clear
+            </button>
+          )}
+        </div>
+
+        <div className="p-4 space-y-6">
+          {/* Price Range */}
+          <div className="space-y-3">
+            <h3 className="font-semibold text-sm text-gray-900">Price Range</h3>
+            <div className="pt-2">
+              <Slider
+                min={0}
+                max={5000}
+                step={50}
+                value={priceRange}
+                onValueChange={setPriceRange}
+                className="w-full"
+              />
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1">
+                <span className="text-sm text-gray-900">
+                  ${priceRange[0]}
+                </span>
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="text-sm text-gray-900">
+                  ${priceRange[1]}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t pt-6">
+            {/* Categories */}
+            <Collapsible defaultOpen className="group/collapsible">
+              <CollapsibleTrigger className="flex items-center justify-between w-full font-semibold text-sm text-gray-900 hover:text-gray-700 transition-colors">
+                <span>Categories</span>
+                <ChevronDown className="h-4 w-4 text-gray-600 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-3 space-y-2">
+                {categoriesData.map((category) => (
+                  <Collapsible
+                    key={category.id}
+                    className="group/subcollapsible"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2 p-1 rounded hover:bg-gray-50 transition-colors">
+                        <Checkbox
+                          id={`category-${category.id}`}
+                          checked={selectedCategories.includes(category.id)}
+                          onCheckedChange={() =>
+                            handleCategoryToggle(category.id)
+                          }
+                        />
+                        <CollapsibleTrigger className="flex items-center flex-1 justify-between text-sm text-gray-700 hover:text-gray-900 cursor-pointer">
+                          <label
+                            className="cursor-pointer"
+                          >
+                            {category.name}
+                          </label>
+                          <ChevronDown className="h-3.5 w-3.5 text-gray-500 transition-transform duration-200 group-data-[state=open]/subcollapsible:rotate-180" />
+                        </CollapsibleTrigger>
+                      </div>
+                      <CollapsibleContent className="ml-6 space-y-1.5 border-l-2 border-gray-100 pl-3">
+                        {category.subcategories.map((sub) => (
+                          <div
+                            key={sub.id}
+                            className="flex items-center gap-2 p-1 rounded hover:bg-gray-50 transition-colors"
+                          >
+                            <Checkbox
+                              id={`subcategory-${sub.id}`}
+                              checked={selectedSubcategories.includes(sub.id)}
+                              onCheckedChange={() =>
+                                handleSubcategoryToggle(sub.id, category.id)
+                              }
+                            />
+                            <label
+                              htmlFor={`subcategory-${sub.id}`}
+                              className="text-sm text-gray-600 hover:text-gray-900 cursor-pointer"
+                            >
+                              {sub.name}
+                            </label>
+                          </div>
+                        ))}
+                      </CollapsibleContent>
+                    </div>
+                  </Collapsible>
+                ))}
+              </CollapsibleContent>
+            </Collapsible>
+          </div>
+
+          <div className="border-t pt-6">
+            {/* Brands */}
+            <Collapsible defaultOpen className="group/collapsible">
+              <CollapsibleTrigger className="flex items-center justify-between w-full font-semibold text-sm text-gray-900 hover:text-gray-700 transition-colors">
+                <span>Brands</span>
+                <ChevronDown className="h-4 w-4 text-gray-600 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-3 space-y-1.5">
+                {brandsData.map((brand) => (
+                  <div
+                    key={brand.id}
+                    className="flex items-center gap-2 p-1 rounded hover:bg-gray-50 transition-colors"
+                  >
+                    <Checkbox
+                      id={`brand-${brand.id}`}
+                      checked={selectedBrands.includes(brand.id)}
+                      onCheckedChange={() => handleBrandToggle(brand.id)}
+                    />
+                    <label
+                      htmlFor={`brand-${brand.id}`}
+                      className="text-sm text-gray-700 hover:text-gray-900 cursor-pointer flex-1"
+                    >
+                      {brand.name}
+                    </label>
+                  </div>
+                ))}
+              </CollapsibleContent>
+            </Collapsible>
+          </div>
+
+          <div className="border-t pt-6">
+            {/* Rating */}
+            <div className="space-y-3">
+              <h3 className="font-semibold text-sm text-gray-900">
+                Minimum Rating
+              </h3>
+              <div className="flex gap-1">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    onClick={() => setRating(rating === star ? 0 : star)}
+                    onMouseEnter={() => setHoveredRating(star)}
+                    onMouseLeave={() => setHoveredRating(0)}
+                    className="focus:outline-none cursor-pointer"
+                  >
+                    <svg
+                      className={`w-6 h-6 transition-colors ${
+                        star <= (hoveredRating || rating)
+                          ? "fill-yellow-500 text-yellow-500"
+                          : "fill-gray-200 text-gray-200 hover:fill-gray-300"
+                      }`}
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                    </svg>
+                  </button>
+                ))}
+              </div>
+              {rating > 0 && (
+                <p className="text-xs text-gray-600">
+                  {rating} star{rating > 1 ? "s" : ""} & above
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="border-t pt-6">
+            {/* Colors */}
+            <div className="space-y-3">
+              <h3 className="font-semibold text-sm text-gray-900">Colors</h3>
+              <div className="flex gap-4 flex-wrap">
+                {colorsData.map((color) => (
+                  <button
+                    key={color.id}
+                    onClick={() => handleColorToggle(color.value)}
+                    className={`w-8 h-8 cursor-pointer rounded-full border-2 ${
+                      selectedColors.includes(color.value)
+                        ? "border-gray-900 ring-2 ring-gray-400 ring-offset-2"
+                        : "border-gray-200"
+                    }`}
+                    style={{ backgroundColor: color.hex }}
+                    title={color.name}
+                  >
+                    {selectedColors.includes(color.value) && (
+                      <svg
+                        className="w-4 h-4 text-white mx-auto drop-shadow-lg"
+                        fill="none"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="3"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path d="M5 13l4 4L19 7"></path>
+                      </svg>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t pt-6">
+            {/* Sales Only */}
+            <div className="flex items-center gap-2 p-2 rounded hover:bg-gray-50 transition-colors">
+              <Checkbox
+                id="sales-only"
+                checked={salesOnly}
+                onCheckedChange={(checked) => setSalesOnly(checked as boolean)}
+              />
+              <label
+                htmlFor="sales-only"
+                className="text-sm font-medium text-gray-700 cursor-pointer flex-1"
+              >
+                Sales & Discounts Only
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Apply Filters Button */}
+      <Button
+        onClick={applyFilters}
+        className="w-full h-11 font-semibold shadow-sm"
+        size="lg"
+      >
+        Apply Filters
+      </Button>
+    </div>
+  )
+}

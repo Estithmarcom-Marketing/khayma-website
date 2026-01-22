@@ -17,7 +17,7 @@ export default async function HomeLayout({
     <>
       <ClientLayoutHome>
         <NavBar />
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 pb-10">{children}</main>
         <Footer />
       </ClientLayoutHome>
     </>

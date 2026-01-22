@@ -57,5 +57,11 @@
   "product.sendNofification": "ارسال اشعار عند التوفر",
   "product.outofstock": "نفذت الكمية",
   "product.addToCart": "اضف للسلة",
-  "product.sale": "خصم"
+  "product.sale": "خصم",
+  "shop.title": "تصفح المنتجات",
+  "shop.sortTitle": "ترتيب حسب",
+  "shop.sortLatest": "الأحدث",
+  "shop.sortOldest": "الأقدم",
+  "shop.sortHighestPrice": "الأعلى سعراً",
+  "shop.sortLowestPrice": "الأقل سعراً"
 }

@@ -20,7 +20,7 @@
   "search.searching": "Searching...",
   "search.noResults": "No products found",
   "search.tryAgain": "Try searching for something else",
-  "filters.resultsFor": "Search results for ",
+  "search.resultsFor": "Search results for ",
   "sidebar.greeting": "Hello, Guest",
   "sidebar.navigation": "Navigation",
   "sidebar.home": "Home",

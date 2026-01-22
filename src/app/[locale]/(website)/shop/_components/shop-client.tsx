@@ -21,11 +21,15 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer"
+import { useSearchParams } from "next/navigation"
 
 export default function ShopClient() {
   const locale = useLocale()
   const { t } = getTranslator(locale)
   const [sortType, setSortType] = useState("latest")
+  const searchParams = useSearchParams()
+  const search = searchParams.get("q")
+  console.log(search)
 
   const sortOptions = [
     { value: "latest", label: t("shop.sortLatest") },
@@ -37,13 +41,15 @@ export default function ShopClient() {
   return (
     <>
       <SpecialHeader size="large" title={t("shop.title")} />
+      {search && (
+        <p className="text-[12px]">
+            {t("search.resultsFor")}<span className="font-bold text-(--main-color)">"{search}"</span>
+        </p>
+      )}
       <div className="flex flex-wrap gap-2 items-center justify-end">
         <Drawer>
-          <DrawerTrigger className="text-[12px] sm:hidden group px-4 py-2 border cursor-pointer hover:bg-black hover:text-white duration-300 rounded-sm flex gap-2 items-center">
-            <ListFilter
-              className="text-(--main-color) group-hover:text-white duration-0"
-              size={14}
-            />
+          <DrawerTrigger className="text-[12px] text-[#666] sm:hidden group px-4 py-2 border cursor-pointer hover:bg-black hover:text-white duration-300 rounded-sm flex gap-2 items-center">
+            <ListFilter size={14} />
             <span>{t("filters.title")}</span>
           </DrawerTrigger>
           <DrawerContent className="max-h-[90vh]">

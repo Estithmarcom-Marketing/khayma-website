@@ -1,3 +1,5 @@
+import "server-only"
+
 import { cookies } from "next/headers"
 
 type FetcherOptions = {
@@ -42,10 +44,6 @@ export async function fetcher<T>(
     }),
   })
 
-  if (!res.ok) {
-    const error = await res.json().catch(() => ({}))
-    throw new Error(error.message || "Something went wrong")
-  }
 
   return res.json()
 }

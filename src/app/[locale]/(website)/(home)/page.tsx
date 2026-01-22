@@ -12,6 +12,7 @@ import DeliveryBanner from "./_components/delivery-banner"
 import HomeReviews from "./_components/home-reviews"
 import FAQ from "./_components/faq"
 import { getFeaturedProducts, getMostOrderedProducts, getRecentProducts } from "@/lib/apis/products"
+import { getFAQ } from "@/lib/apis/faq"
 
 interface HomePageProps {
   params: Promise<{ locale: Locale }>
@@ -21,10 +22,11 @@ export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params
   const { t } = getTranslator(locale)
 
-  const [recent, mostOrdered, featured] = await Promise.all([
+  const [recent, mostOrdered, featured, faq] = await Promise.all([
     getRecentProducts(),
     getMostOrderedProducts(),
     getFeaturedProducts(),
+    getFAQ(),
   ])
 
   return (
@@ -74,7 +76,7 @@ export default async function HomePage({ params }: HomePageProps) {
       </section>
 
       <section>
-        <FAQ />
+        <FAQ faq={faq} />
       </section>
     </div>
   )

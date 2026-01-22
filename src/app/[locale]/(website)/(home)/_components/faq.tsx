@@ -29,7 +29,7 @@ const faqs = [
   },
 ]
 
-export default function FAQ() {
+export default function FAQ({faq}: {faq?: any}) {
   const locale = useLocale();
   const { t } = getTranslator(locale)
   return (

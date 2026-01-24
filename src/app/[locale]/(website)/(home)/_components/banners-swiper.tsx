@@ -35,7 +35,7 @@ export default function BannersSwiper() {
           <SwiperSlide className="h-full">
             <Link
               href="/shop"
-              className="relative block h-full w-full aspect-video 2xl:aspect-auto"
+              className="relative block h-full w-full aspect-video"
             >
               <Image
                 src={swiper1}
@@ -48,7 +48,7 @@ export default function BannersSwiper() {
           <SwiperSlide>
             <Link
               href="/shop"
-              className="relative block h-full w-full aspect-video 2xl:aspect-auto"
+              className="relative block h-full w-full aspect-video"
             >
               <Image
                 src={swiper1}
@@ -59,14 +59,14 @@ export default function BannersSwiper() {
             </Link>
           </SwiperSlide>
         </Swiper>
-        <div className="w-full flex justify-center 2xl:w-[35%]!">
+        <div className="w-full aspect-square flex justify-center 2xl:w-[35%]!">
           <Link
             href="/shop"
-            className="relative"
+            className="relative w-full max-w-250"
           >
-            <img
-              src={swiper2.src}
-              loading="lazy"
+            <Image
+              src={swiper2}
+              fill
               alt={t("swiper.img2")}
             />
           </Link>

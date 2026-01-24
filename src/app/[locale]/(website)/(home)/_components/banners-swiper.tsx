@@ -24,18 +24,18 @@ export default function BannersSwiper() {
   const { t } = getTranslator(locale)
   return (
     <>
-      <div className="flex flex-col xl:flex-row gap-2">
+      <div className="flex flex-col 2xl:flex-row gap-2">
         <Swiper
           modules={[Navigation, Pagination, Scrollbar, A11y, Autoplay]}
           slidesPerView="auto"
           pagination={{ clickable: true }}
           autoplay={{ delay: 5000, disableOnInteraction: false }}
-          className="w-full xl:w-[65%]!"
+          className="w-full 2xl:w-[65%]! max-w-250"
         >
-          <SwiperSlide>
+          <SwiperSlide className="h-full">
             <Link
               href="/shop"
-              className="relative block h-50 sm:h-80 md:h-100 lg:h-132.5 w-full"
+              className="relative block h-full w-full aspect-video 2xl:aspect-auto"
             >
               <Image
                 src={swiper1}
@@ -48,7 +48,7 @@ export default function BannersSwiper() {
           <SwiperSlide>
             <Link
               href="/shop"
-              className="relative block h-50 sm:h-80 md:h-100 lg:h-132.5 w-full"
+              className="relative block h-full w-full aspect-video 2xl:aspect-auto"
             >
               <Image
                 src={swiper1}
@@ -59,15 +59,14 @@ export default function BannersSwiper() {
             </Link>
           </SwiperSlide>
         </Swiper>
-        <div className="w-full xl:w-[35%]!">
+        <div className="w-full flex justify-center 2xl:w-[35%]!">
           <Link
             href="/shop"
-            className="relative block h-50 sm:h-80 md:h-100 lg:h-132.5 xl:h-132.5 w-full"
+            className="relative"
           >
-            <Image
-              src={swiper2}
-              fill
-              className="object-cover"
+            <img
+              src={swiper2.src}
+              loading="lazy"
               alt={t("swiper.img2")}
             />
           </Link>

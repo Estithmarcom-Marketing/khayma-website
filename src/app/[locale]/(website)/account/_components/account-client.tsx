@@ -1,3 +1,4 @@
+import SpecialBreadCrumb from "@/components/bread-crumb-component"
 import Flag_AR from "@/components/flags/flag_ar"
 import SpecialHeader from "@/components/special-header"
 import { Button } from "@/components/ui/button"
@@ -30,6 +31,7 @@ export default function AccountClient() {
 
   return (
     <>
+      <SpecialBreadCrumb locale={locale} />
       <SpecialHeader size="large" title={t("account.title")} />
 
       <section className="bg-[#F8F8F8] py-8 px-4 rounded-md">

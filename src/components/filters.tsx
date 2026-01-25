@@ -232,7 +232,7 @@ export default function Filters({
     }
 
     if (salesOnly) {
-      params.append("has_offer", "true")
+      params.append("has_offer", "1")
     }
 
     if (selectedColors.length > 0) {

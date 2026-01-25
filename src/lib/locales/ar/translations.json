@@ -4,6 +4,7 @@
   "breadCrumb.home": "الرئيسية",
   "breadCrumb.shop": "المتجر",
   "breadCrumb.account": "حسابك",
+  "breadCrumb.cart": "سلة التسوق",
   "hello": "مرحبا",
   "selectLanguage": "اختر اللغة",
   "footer.desc": "في متجر الخيمة، نولي اهتماماً بالغاً بكل التفاصيل، بدءاً من اختيار المواد وصولاً إلى التصنيع والتوريد، لضمان حصولكم على منتج يدوم لسنوات. نسعى دائماً لتقديم خدمة موثوقة، وتنفيذ سريع، ومجموعة واسعة من الخيارات.",
@@ -92,5 +93,14 @@
   "account.info.button": "تحديث المعلومات",
   "account.addresses.title": "العناوين",
   "account.addresses.home": "المنزل",
-  "account.addresses.addNew": "إضافة عنوان جديد"
+  "account.addresses.addNew": "إضافة عنوان جديد",
+  "cart.title": "سلة التسوق",
+  "cart.price": "السعر",
+  "cart.quantity": "الكمية",
+  "cart.remove": "إزالة",
+  "cart.summary": "ملخص الطلب",
+  "cart.subtotal": "المجموع الفرعي",
+  "cart.shipping": "الشحن",
+  "cart.total": "الإجمالي",
+  "cart.checkout": "إتمام الشراء"
 }

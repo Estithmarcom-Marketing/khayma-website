@@ -107,7 +107,7 @@ export default function NavBar({ user }: { user: UserType | null}) {
 
               <span className="text-[#666] text-sm">|</span>
 
-              <Link className="text-[#666]" href={`/`}>
+              <Link className="text-[#666]" href={`/cart`}>
                 <ShoppingCart size={18} />
               </Link>
 

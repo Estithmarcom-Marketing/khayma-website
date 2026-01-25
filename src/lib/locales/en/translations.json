@@ -4,6 +4,7 @@
   "breadCrumb.home": "Home",
   "breadCrumb.shop": "Shop",
   "breadCrumb.account": "Your Account",
+  "breadCrumb.cart": "Shopping Cart",
   "hello": "Hello",
   "selectLanguage": "Select Language",
   "footer.desc": "At Al Khayma Store, we pay attention to every detail, from material selection to manufacturing and supply, to ensure you receive a product that lasts for years. We always strive to provide reliable service, fast execution, and a wide range of options.",
@@ -92,5 +93,14 @@
   "account.info.button": "Update Information",
   "account.addresses.title": "Addresses",
   "account.addresses.home": "Home",
-  "account.addresses.addNew": "Add New Address"
+  "account.addresses.addNew": "Add New Address",
+  "cart.title": "Shopping Cart",
+  "cart.price": "Price",
+  "cart.quantity": "Quantity",
+  "cart.remove": "Remove",
+  "cart.summary": "Order Summary",
+  "cart.subtotal": "Subtotal",
+  "cart.shipping": "Shipping",
+  "cart.total": "Total",
+  "cart.checkout": "Proceed to Checkout"
 }

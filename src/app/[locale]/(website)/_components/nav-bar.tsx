@@ -65,7 +65,7 @@ export default function NavBar() {
     <>
       <nav className="bg-white py-1 border-b">
         <div className="container mx-auto px-4">
-          <div className="flex items-center gap-5 justify-between h-16">
+          <div className="flex items-center flex-wrap gap-x-5 justify-between min-h-16">
             <div className="sm:hidden min-w-[63.72px]">
               <WebsiteSideBar navigation={navigation} />
             </div>
@@ -79,7 +79,7 @@ export default function NavBar() {
               />
             </Link>
 
-            <div className="flex-1 hidden md:block">
+            <div className="flex-1 my-2 min-w-80.25 order-3 lg:order-0">
               <SearchInput />
             </div>
 
@@ -111,9 +111,9 @@ export default function NavBar() {
               </div>
             </div>
           </div>
-          <div className="block md:hidden w-full my-2">
+          {/* <div className="block md:hidden w-full my-2">
             <SearchInput />
-          </div>
+          </div> */}
           <ul className="gap-6 hidden sm:flex flex-wrap py-3 items-center">
             {navigation.map((item, index) => (
               <li key={index}>

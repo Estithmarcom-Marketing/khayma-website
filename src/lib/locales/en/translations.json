@@ -64,6 +64,7 @@
   "product.addToCart": "Add to cart",
   "product.sale": "Sale",
   "shop.title": "Browse Products",
+  "shop.noProducts": "No products found",
   "shop.sortTitle": "Sort By",
   "shop.sortLatest": "Latest",
   "shop.sortOldest": "Oldest",

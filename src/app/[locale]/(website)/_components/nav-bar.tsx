@@ -19,6 +19,9 @@ import {
 import SearchInput from "./search-input"
 import WebsiteSideBar from "./side-bar"
 import dynamic from "next/dynamic"
+import { useQuery } from "@tanstack/react-query"
+import { getUser } from "@/lib/apis/auth"
+import useAxios from "@/hooks/use-axios"
 const LanguageSelector = dynamic(
   () => import("@/components/language-selector").then(mod => ({ default: mod.LanguageSelector })),
   { ssr: false }
@@ -61,6 +64,14 @@ export default function NavBar() {
     },
   ]
 
+  const Axios = useAxios()
+
+  const {data: user, isLoading} = useQuery({
+    queryKey: ['currentUser'],
+    queryFn: () => getUser(Axios),
+    retry: false,
+  })
+
   return (
     <>
       <nav className="bg-white py-1 border-b">
@@ -79,7 +90,7 @@ export default function NavBar() {
               />
             </Link>
 
-            <div className="flex-1 my-2 min-w-80.25 order-3 lg:order-0">
+            <div className="flex-1 my-2 min-w-75 search-wrapper sm:min-w-80.25 order-3 lg:order-0">
               <SearchInput />
             </div>
 

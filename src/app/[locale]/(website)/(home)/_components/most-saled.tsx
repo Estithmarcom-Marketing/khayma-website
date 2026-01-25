@@ -11,7 +11,7 @@ export default function MostSaled({ products }: { products?: any }) {
   const locale = useLocale()
   const { t } = getTranslator(locale)
 
-  console.log("most saled" + products)
+  console.log(products)
 
   return (
     <div>

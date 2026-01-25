@@ -12,6 +12,7 @@ import { ProductType } from "@/lib/types/product"
 import { RenderElementLocale } from "@/helper/render-element-locale"
 import Image from "next/image"
 import image_placeholder from "@/assets/image_placeholder.jpg"
+import useAxios from "@/hooks/use-axios"
 
 export default function SearchInput() {
   const locale = useLocale()
@@ -21,6 +22,7 @@ export default function SearchInput() {
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [showDropdown, setShowDropdown] = useState<boolean>(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const Axios = useAxios()
 
   const searchProducts = async (query: string) => {
     try {
@@ -28,6 +30,7 @@ export default function SearchInput() {
         setFilteredProducts([])
       } else {
         const results = await getFilteredProductsClient(
+          Axios,
           `?search=${encodeURIComponent(query)}`,
         )
         setFilteredProducts(results)

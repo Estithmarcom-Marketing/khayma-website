@@ -20,7 +20,7 @@ export default function SingleProduct({ product }: { product?: ProductType }) {
         <div className="relative w-full aspect-square">
           <Image
             fill
-            src={product?.images[0]?.url || image_placeholder}
+            src={product?.images[0]?.url ?? image_placeholder}
             alt={product?.images[0]?.name || "no image"}
             className="object-cover aspect-square"
           />

@@ -64,6 +64,7 @@
   "product.addToCart": "اضف للسلة",
   "product.sale": "خصم",
   "shop.title": "تصفح المنتجات",
+  "shop.noProducts": "لا توجد منتجات",
   "shop.sortTitle": "ترتيب حسب",
   "shop.sortLatest": "الأحدث",
   "shop.sortOldest": "الأقدم",

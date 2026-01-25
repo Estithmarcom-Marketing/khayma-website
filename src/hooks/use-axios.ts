@@ -15,15 +15,7 @@ export default function useAxios() {
         "x-language": locale,
         "Content-Type": "application/json",
       },
-      // withCredentials: true,
-    });
-
-    axiosInstance.interceptors.request.use((config) => {
-      const token = localStorage.getItem("token");
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-      return config;
+      withCredentials: true,
     });
 
     axiosInstance.interceptors.response.use(

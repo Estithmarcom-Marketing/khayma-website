@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useState } from "react"
+import { useMemo, useRef } from "react"
 import { ListFilter } from "lucide-react"
 import Filters from "@/components/filters"
 import {
@@ -21,15 +21,43 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer"
-import { useSearchParams } from "next/navigation"
+import { useSearchParams, useRouter, usePathname } from "next/navigation"
+import useAxios from "@/hooks/use-axios"
+import { useQuery } from "@tanstack/react-query"
+import { getColors } from "@/lib/apis/colors"
+import { getCategories } from "@/lib/apis/categoryClient"
+import Skeleton from "react-loading-skeleton"
+import SpecialBreadCrumb from "@/components/bread-crumb-component"
+import { getFilteredProductsClient } from "@/lib/apis/productsClient"
+import SingleProductSkeleton from "@/components/single-product-skeleton"
 
-export default function ShopClient() {
+export default function ShopClient({filterParams: initialFilterParams}: {filterParams: string}) {
   const locale = useLocale()
   const { t } = getTranslator(locale)
-  const [sortType, setSortType] = useState("latest")
   const searchParams = useSearchParams()
-  const search = searchParams.get("q")
-  console.log(search)
+  const router = useRouter()
+  const pathname = usePathname()
+  const Axios = useAxios()
+
+  const search = searchParams.get("search")
+  const sortType = searchParams.get("sort") || "latest"
+
+  const isFirstRender = useRef(true)
+
+  const filterParams = useMemo(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false
+      return initialFilterParams
+    }
+
+    const params = new URLSearchParams()
+    searchParams.forEach((value, key) => {
+      params.append(key, value)
+    })
+
+    return params.toString() ? `?${params.toString()}` : ""
+  }, [searchParams, initialFilterParams])
+
 
   const sortOptions = [
     { value: "latest", label: t("shop.sortLatest") },
@@ -38,12 +66,37 @@ export default function ShopClient() {
     { value: "lowest", label: t("shop.sortLowestPrice") },
   ]
 
+  const handleSortChange = (value: string) => {
+    const params = new URLSearchParams(searchParams.toString())
+    params.set("sort", value)
+    router.push(`${pathname}?${params.toString()}`)
+  }
+
+  const { data: categories, isLoading: isLoadingCategories } = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => getCategories(Axios),
+    retry: false,
+  })
+
+  const { data: colors, isLoading: isLoadingColors } = useQuery({
+    queryKey: ["colors"],
+    queryFn: () => getColors(Axios),
+    retry: false,
+  })
+
+  const { data: products, isLoading: isLoadingProducts } = useQuery({
+    queryKey: ["products", filterParams],
+    queryFn: async () => getFilteredProductsClient(Axios, filterParams),
+  })
+
   return (
     <>
+      <SpecialBreadCrumb locale={locale} />
       <SpecialHeader size="large" title={t("shop.title")} />
       {search && (
         <p className="text-[12px]">
-            {t("search.resultsFor")}<span className="font-bold text-(--main-color)">"{search}"</span>
+          {t("search.resultsFor")}
+          <span className="font-bold text-(--main-color)">"{search}"</span>
         </p>
       )}
       <div className="flex flex-wrap gap-2 items-center justify-end">
@@ -52,17 +105,21 @@ export default function ShopClient() {
             <ListFilter size={14} />
             <span>{t("filters.title")}</span>
           </DrawerTrigger>
-          <DrawerContent className="max-h-[90vh]">
+          <DrawerContent className="h-[90vh]">
             <DrawerHeader className="sr-only">
               <DrawerTitle>{t("filters.header")}</DrawerTitle>
               <DrawerDescription>{t("filters.description")}</DrawerDescription>
             </DrawerHeader>
-            <div className="overflow-y-auto">
-              <Filters isDrawer />
+            <div className="overflow-y-auto h-full">
+              {!categories || !colors ? (
+                <Skeleton className="w-full! h-full!" />
+              ) : (
+                <Filters isDrawer categories={categories} colors={colors} />
+              )}
             </div>
           </DrawerContent>
         </Drawer>
-        <Select value={sortType} onValueChange={setSortType}>
+        <Select value={sortType} onValueChange={handleSortChange}>
           <SelectTrigger
             dir={locale === "ar" ? "rtl" : "ltr"}
             className="w-60 truncate cursor-pointer text-[12px] bg-white shadow-none focus-visible:ring-0 outline:none text-[#666]"
@@ -90,24 +147,30 @@ export default function ShopClient() {
       </div>
       <div className="flex mt-5 gap-6">
         <div className="hidden sm:block">
-          <Filters />
+          {!categories || !colors ? (
+            <Skeleton className="w-72! h-full!" />
+          ) : (
+            <Filters categories={categories} colors={colors} />
+          )}
         </div>
         <div className="flex-1">
-          <div className="special-grid">
-            <SingleProduct />
-            <SingleProduct />
-            <SingleProduct />
-            <SingleProduct />
-            <SingleProduct />
-            <SingleProduct />
-            <SingleProduct />
-            <SingleProduct />
-            <SingleProduct />
-            <SingleProduct />
-            <SingleProduct />
-            <SingleProduct />
-            <SingleProduct />
-          </div>
+          {isLoadingProducts ? (
+            <div className="special-grid">
+              {Array.from({ length: 12 }).map((_, i) => (
+                <div key={i}>
+                  <SingleProductSkeleton />
+                </div>
+              ))}
+            </div>
+          ) : products?.length !== 0 ? (
+            <div className="special-grid">
+              {products?.map((product) => (
+                <SingleProduct key={product.id} product={product} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-center mt-10 text-[#666] text-sm">{t("shop.noProducts")}</p>
+          )}
         </div>
       </div>
     </>

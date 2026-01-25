@@ -12,55 +12,20 @@ import { useState, useEffect } from "react"
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react"
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
+import { ColorType } from "@/lib/types/color"
+import { CategoryType } from "@/lib/types/category"
 
-// Mock data
-const categoriesData = [
-  {
-    id: 1,
-    name: "Electronics",
-    subcategories: [
-      { id: 11, name: "Phones" },
-      { id: 12, name: "Laptops" },
-      { id: 13, name: "Tablets" },
-    ],
-  },
-  {
-    id: 2,
-    name: "Fashion",
-    subcategories: [
-      { id: 21, name: "Men" },
-      { id: 22, name: "Women" },
-      { id: 23, name: "Kids" },
-    ],
-  },
-  {
-    id: 3,
-    name: "Home & Garden",
-    subcategories: [
-      { id: 31, name: "Furniture" },
-      { id: 32, name: "Decor" },
-      { id: 33, name: "Kitchen" },
-    ],
-  },
-]
+interface FiltersProps {
+  isDrawer?: boolean
+  colors: ColorType[]
+  categories: CategoryType[]
+}
 
-const brandsData = [
-  { id: 1, name: "Apple" },
-  { id: 2, name: "Samsung" },
-  { id: 3, name: "Nike" },
-  { id: 4, name: "Adidas" },
-  { id: 5, name: "Sony" },
-]
-
-const colorsData = [
-  { id: 1, name: "Red", hex: "#EF4444", value: "red" },
-  { id: 2, name: "Blue", hex: "#3B82F6", value: "blue" },
-  { id: 3, name: "Green", hex: "#10B981", value: "green" },
-  { id: 4, name: "Black", hex: "#000000", value: "black" },
-  { id: 5, name: "Yellow", hex: "#EAB308", value: "yellow" },
-]
-
-export default function Filters({isDrawer = false}) {
+export default function Filters({
+  isDrawer = false,
+  colors,
+  categories,
+}: FiltersProps) {
   const [priceRange, setPriceRange] = useState([0, 5000])
   const [selectedCategories, setSelectedCategories] = useState<number[]>([])
   const [selectedSubcategories, setSelectedSubcategories] = useState<number[]>(
@@ -70,30 +35,30 @@ export default function Filters({isDrawer = false}) {
   const [rating, setRating] = useState(0)
   const [hoveredRating, setHoveredRating] = useState(0)
   const [salesOnly, setSalesOnly] = useState(false)
-  const [selectedColors, setSelectedColors] = useState<string[]>([])
+  const [selectedColors, setSelectedColors] = useState<number[]>([])
   const locale = useLocale()
   const { t } = getTranslator(locale)
 
   useEffect(() => {
-    if (typeof window === 'undefined') return
-    
+    if (typeof window === "undefined") return
+
     const params = new URLSearchParams(window.location.search)
-    
+
     const minPrice = params.get("min_price")
     const maxPrice = params.get("max_price")
-    const categories = params.get("categories")
+    const categoriesParam = params.get("categories[]")
     const brands = params.get("brands")
     const ratingParam = params.get("rating")
-    const salesOnlyParam = params.get("sales_only")
-    const colors = params.get("colors")
-    
+    const salesOnlyParam = params.get("has_offer")
+    const colorsParam = params.get("colors")
+
     if (minPrice || maxPrice) {
       setPriceRange([
         minPrice ? parseInt(minPrice) : 0,
-        maxPrice ? parseInt(maxPrice) : 5000
+        maxPrice ? parseInt(maxPrice) : 5000,
       ])
     }
-    
+
     if (brands) {
       try {
         setSelectedBrands(JSON.parse(brands))
@@ -101,56 +66,64 @@ export default function Filters({isDrawer = false}) {
         console.error("Failed to parse brands:", e)
       }
     }
-    
+
     if (ratingParam) {
       setRating(parseInt(ratingParam))
     }
-    
+
     if (salesOnlyParam === "true") {
       setSalesOnly(true)
     }
-    
-    if (colors) {
+
+    if (colorsParam) {
       try {
-        setSelectedColors(JSON.parse(colors))
+        setSelectedColors(JSON.parse(colorsParam))
       } catch (e) {
         console.error("Failed to parse colors:", e)
       }
     }
-    
-    if (categories) {
-      try {
-        const allIds = JSON.parse(categories)
+
+    if (categoriesParam) {
+      const categoryValues = params.getAll("categories[]")
+
+      if (categoryValues.length > 0) {
+        const allIds: number[] = []
+
+        categoryValues.forEach((val) => {
+          const num = parseInt(val, 10)
+          if (!isNaN(num)) {
+            allIds.push(num)
+          }
+        })
+
         const categoryIds: number[] = []
         const subcategoryIds: number[] = []
-        
-        allIds.forEach((id: number) => {
-          const isCategory = categoriesData.some(cat => cat.id === id)
+
+        allIds.forEach((id) => {
+          const isCategory = categories.some((cat) => cat.id === id)
           if (isCategory) {
             categoryIds.push(id)
           } else {
-            const belongsToCategory = categoriesData.find(cat => 
-              cat.subcategories.some(sub => sub.id === id)
+            const parent = categories.find((cat) =>
+              cat.children.some((sub) => sub.id === id),
             )
-            if (belongsToCategory) {
+            if (parent) {
               subcategoryIds.push(id)
             }
           }
         })
-        
+
         setSelectedCategories(categoryIds)
         setSelectedSubcategories(subcategoryIds)
-      } catch (e) {
-        console.error("Failed to parse categories:", e)
       }
     }
-  }, [])
+  }, [categories])
 
   const handleCategoryToggle = (categoryId: number) => {
-    const category = categoriesData.find((cat) => cat.id === categoryId)
+    const category = categories.find((cat) => cat.id === categoryId)
     if (!category) return
 
-    const subcategoryIds = category.subcategories.map((sub) => sub.id)
+    const subcategoryIds = category.children.map((sub) => sub.id)
 
     if (selectedCategories.includes(categoryId)) {
       setSelectedCategories((prev) => prev.filter((id) => id !== categoryId))
@@ -172,10 +145,10 @@ export default function Filters({isDrawer = false}) {
     subcategoryId: number,
     categoryId: number,
   ) => {
-    const category = categoriesData.find((cat) => cat.id === categoryId)
+    const category = categories.find((cat) => cat.id === categoryId)
     if (!category) return
 
-    const subcategoryIds = category.subcategories.map((sub) => sub.id)
+    const subcategoryIds = category.children.map((sub) => sub.id)
 
     if (selectedSubcategories.includes(subcategoryId)) {
       setSelectedSubcategories((prev) =>
@@ -205,11 +178,11 @@ export default function Filters({isDrawer = false}) {
     )
   }
 
-  const handleColorToggle = (colorValue: string) => {
+  const handleColorToggle = (colorId: number) => {
     setSelectedColors((prev) =>
-      prev.includes(colorValue)
-        ? prev.filter((c) => c !== colorValue)
-        : [...prev, colorValue],
+      prev.includes(colorId)
+        ? prev.filter((c) => c !== colorId)
+        : [...prev, colorId],
     )
   }
 
@@ -235,18 +208,23 @@ export default function Filters({isDrawer = false}) {
   }
 
   const applyFilters = () => {
-    if (typeof window === 'undefined') return
-    
+    if (typeof window === "undefined") return
+
     const params = new URLSearchParams()
 
     if (priceRange[0] > 0) params.append("min_price", priceRange[0].toString())
     if (priceRange[1] < 5000)
       params.append("max_price", priceRange[1].toString())
 
+    // ──────────────────────────────────────────────────────────────
+    // CHANGED: Build categories[]=1&categories[]=2 instead of categories=[1,2]
     const allCategories = [...selectedCategories, ...selectedSubcategories]
     if (allCategories.length > 0) {
-      params.append("categories", JSON.stringify(allCategories))
+      allCategories.forEach((id) => {
+        params.append("categories[]", id.toString())
+      })
     }
+    // ──────────────────────────────────────────────────────────────
 
     if (selectedBrands.length > 0) {
       params.append("brands", JSON.stringify(selectedBrands))
@@ -257,7 +235,7 @@ export default function Filters({isDrawer = false}) {
     }
 
     if (salesOnly) {
-      params.append("sales_only", "true")
+      params.append("has_offer", "true")
     }
 
     if (selectedColors.length > 0) {
@@ -266,20 +244,39 @@ export default function Filters({isDrawer = false}) {
 
     const queryString = params.toString()
     console.log(`?${queryString}`)
-    
+
     window.history.pushState({}, "", `?${queryString}`)
   }
 
   const activeFiltersCount = getActiveFiltersCount()
 
+  const getCategoryName = (category: CategoryType) => {
+    return locale === "ar" ? category.name_ar : category.name_en
+  }
+
+  const getSubcategoryName = (subcategory: {
+    name_ar: string
+    name_en: string
+  }) => {
+    return locale === "ar" ? subcategory.name_ar : subcategory.name_en
+  }
+
+  const getColorName = (color: ColorType) => {
+    return locale === "ar" ? color.name_ar : color.name_en
+  }
+
   return (
-    <div className={`${isDrawer ? "w-full" : "w-72"} pb-5 rounded-sm shadow-sm`}>
+    <div
+      className={`${isDrawer ? "w-full" : "w-72"} pb-5 rounded-sm shadow-sm`}
+    >
       {/* Header */}
       <div>
         <div className="flex items-center justify-between p-4 border-b">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="w-5 h-5 text-gray-700" />
-            <h2 className="text-base font-semibold text-gray-900">{t("filters.title")}</h2>
+            <h2 className="text-base font-semibold text-gray-900">
+              {t("filters.title")}
+            </h2>
             {activeFiltersCount > 0 && (
               <span className="px-2 py-0.5 text-xs font-medium bg-(--main-light-color) text-(--main-color) rounded-full">
                 {activeFiltersCount}
@@ -300,7 +297,9 @@ export default function Filters({isDrawer = false}) {
         <div className="p-4 space-y-6">
           {/* Price Range */}
           <div className="space-y-3">
-            <h3 className="font-semibold text-sm text-gray-900">{t("filters.priceRange")}</h3>
+            <h3 className="font-semibold text-sm text-gray-900">
+              {t("filters.priceRange")}
+            </h3>
             <div className="pt-2">
               <Slider
                 min={0}
@@ -313,33 +312,79 @@ export default function Filters({isDrawer = false}) {
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1">
-                <span className="text-sm text-gray-900">
-                  ${priceRange[0]}
-                </span>
+                <span className="text-sm text-gray-900">${priceRange[0]}</span>
               </div>
               <div className="flex items-center gap-1">
-                <span className="text-sm text-gray-900">
-                  ${priceRange[1]}
-                </span>
+                <span className="text-sm text-gray-900">${priceRange[1]}</span>
               </div>
             </div>
           </div>
 
-          <div className="border-t pt-6">
-            {/* Categories */}
-            <Collapsible defaultOpen className="group/collapsible">
-              <CollapsibleTrigger className="flex items-center justify-between w-full font-semibold text-sm cursor-pointer hover:bg-gray-50 p-2 rounded-sm transition-colors">
-                <span>{t("filters.categories")}</span>
-                <ChevronDown className="h-4 w-4 text-gray-600 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
-              </CollapsibleTrigger>
-              <CollapsibleContent className="mt-3 space-y-2">
-                {categoriesData.map((category) => (
-                  <Collapsible
-                    key={category.id}
-                    className="group/subcollapsible"
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 p-1 rounded hover:bg-gray-50 transition-colors">
+          {categories.length > 0 && (
+            <div className="border-t pt-6">
+              {/* Categories */}
+              <Collapsible defaultOpen className="group/collapsible">
+                <CollapsibleTrigger className="flex items-center justify-between w-full font-semibold text-sm cursor-pointer hover:bg-gray-50 p-2 rounded-sm transition-colors">
+                  <span>{t("filters.categories")}</span>
+                  <ChevronDown className="h-4 w-4 text-gray-600 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
+                </CollapsibleTrigger>
+                <CollapsibleContent className="mt-3 space-y-2">
+                  {categories.map((category) => {
+                    const hasSubcategories =
+                      category.children && category.children.length > 0
+
+                    return hasSubcategories ? (
+                      <Collapsible
+                        key={category.id}
+                        className="group/subcollapsible"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2 p-1 rounded hover:bg-gray-50 transition-colors">
+                            <Checkbox
+                              id={`category-${category.id}`}
+                              checked={selectedCategories.includes(category.id)}
+                              onCheckedChange={() =>
+                                handleCategoryToggle(category.id)
+                              }
+                            />
+                            <CollapsibleTrigger className="flex items-center flex-1 justify-between text-sm text-gray-700 hover:text-gray-900 cursor-pointer">
+                              <label className="cursor-pointer">
+                                {getCategoryName(category)}
+                              </label>
+                              <ChevronDown className="h-3.5 w-3.5 text-gray-500 transition-transform duration-200 group-data-[state=open]/subcollapsible:rotate-180" />
+                            </CollapsibleTrigger>
+                          </div>
+                          <CollapsibleContent className="ms-6 space-y-1.5 border-s-2 border-gray-100 ps-3">
+                            {category.children.map((sub) => (
+                              <div
+                                key={sub.id}
+                                className="flex items-center gap-2 p-1 rounded hover:bg-gray-50 transition-colors"
+                              >
+                                <Checkbox
+                                  id={`subcategory-${sub.id}`}
+                                  checked={selectedSubcategories.includes(
+                                    sub.id,
+                                  )}
+                                  onCheckedChange={() =>
+                                    handleSubcategoryToggle(sub.id, category.id)
+                                  }
+                                />
+                                <label
+                                  htmlFor={`subcategory-${sub.id}`}
+                                  className="text-[12px] flex-1 text-gray-600 hover:text-gray-900 cursor-pointer"
+                                >
+                                  {getSubcategoryName(sub)}
+                                </label>
+                              </div>
+                            ))}
+                          </CollapsibleContent>
+                        </div>
+                      </Collapsible>
+                    ) : (
+                      <div
+                        key={category.id}
+                        className="flex items-center gap-2 p-1 rounded hover:bg-gray-50 transition-colors"
+                      >
                         <Checkbox
                           id={`category-${category.id}`}
                           checked={selectedCategories.includes(category.id)}
@@ -347,73 +392,19 @@ export default function Filters({isDrawer = false}) {
                             handleCategoryToggle(category.id)
                           }
                         />
-                        <CollapsibleTrigger className="flex items-center flex-1 justify-between text-sm text-gray-700 hover:text-gray-900 cursor-pointer">
-                          <label
-                            className="cursor-pointer"
-                          >
-                            {category.name}
-                          </label>
-                          <ChevronDown className="h-3.5 w-3.5 text-gray-500 transition-transform duration-200 group-data-[state=open]/subcollapsible:rotate-180" />
-                        </CollapsibleTrigger>
+                        <label
+                          htmlFor={`category-${category.id}`}
+                          className="text-sm text-gray-700 hover:text-gray-900 cursor-pointer flex-1"
+                        >
+                          {getCategoryName(category)}
+                        </label>
                       </div>
-                      <CollapsibleContent className="ms-6 space-y-1.5 border-s-2 border-gray-100 ps-3">
-                        {category.subcategories.map((sub) => (
-                          <div
-                            key={sub.id}
-                            className="flex items-center gap-2 p-1 rounded hover:bg-gray-50 transition-colors"
-                          >
-                            <Checkbox
-                              id={`subcategory-${sub.id}`}
-                              checked={selectedSubcategories.includes(sub.id)}
-                              onCheckedChange={() =>
-                                handleSubcategoryToggle(sub.id, category.id)
-                              }
-                            />
-                            <label
-                              htmlFor={`subcategory-${sub.id}`}
-                              className="text-[12px] flex-1 text-gray-600 hover:text-gray-900 cursor-pointer"
-                            >
-                              {sub.name}
-                            </label>
-                          </div>
-                        ))}
-                      </CollapsibleContent>
-                    </div>
-                  </Collapsible>
-                ))}
-              </CollapsibleContent>
-            </Collapsible>
-          </div>
-
-          <div className="border-t pt-6">
-            {/* Brands */}
-            <Collapsible defaultOpen className="group/collapsible">
-              <CollapsibleTrigger className="flex items-center justify-between w-full font-semibold text-sm cursor-pointer hover:bg-gray-50 p-2 rounded-sm transition-colors">
-                <span>{t("filters.brands")}</span>
-                <ChevronDown className="h-4 w-4 text-gray-600 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
-              </CollapsibleTrigger>
-              <CollapsibleContent className="mt-3 space-y-1.5">
-                {brandsData.map((brand) => (
-                  <div
-                    key={brand.id}
-                    className="flex items-center gap-2 p-1 rounded hover:bg-gray-50 transition-colors"
-                  >
-                    <Checkbox
-                      id={`brand-${brand.id}`}
-                      checked={selectedBrands.includes(brand.id)}
-                      onCheckedChange={() => handleBrandToggle(brand.id)}
-                    />
-                    <label
-                      htmlFor={`brand-${brand.id}`}
-                      className="text-sm text-gray-700 hover:text-gray-900 cursor-pointer flex-1"
-                    >
-                      {brand.name}
-                    </label>
-                  </div>
-                ))}
-              </CollapsibleContent>
-            </Collapsible>
-          </div>
+                    )
+                  })}
+                </CollapsibleContent>
+              </Collapsible>
+            </div>
+          )}
 
           <div className="border-t pt-6">
             {/* Rating */}
@@ -446,47 +437,54 @@ export default function Filters({isDrawer = false}) {
               </div>
               {rating > 0 && (
                 <p className="text-xs text-gray-600">
-                  {rating} {rating > 1 ? t("filters.starsAndAbovePlural") : t("filters.starsAndAbove")}
+                  {rating}{" "}
+                  {rating > 1
+                    ? t("filters.starsAndAbovePlural")
+                    : t("filters.starsAndAbove")}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="border-t pt-6">
-            {/* Colors */}
-            <div className="space-y-3">
-              <h3 className="font-semibold text-sm text-gray-900">{t("filters.colors")}</h3>
-              <div className="flex gap-4 flex-wrap">
-                {colorsData.map((color) => (
-                  <button
-                    key={color.id}
-                    onClick={() => handleColorToggle(color.value)}
-                    className={`w-8 h-8 cursor-pointer rounded-full border-2 ${
-                      selectedColors.includes(color.value)
-                        ? "border-gray-900 ring-2 ring-gray-400 ring-offset-2"
-                        : "border-gray-200"
-                    }`}
-                    style={{ backgroundColor: color.hex }}
-                    title={color.name}
-                  >
-                    {selectedColors.includes(color.value) && (
-                      <svg
-                        className="w-4 h-4 text-white mx-auto drop-shadow-lg"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="3"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path d="M5 13l4 4L19 7"></path>
-                      </svg>
-                    )}
-                  </button>
-                ))}
+          {colors.length > 0 && (
+            <div className="border-t pt-6">
+              {/* Colors */}
+              <div className="space-y-3">
+                <h3 className="font-semibold text-sm text-gray-900">
+                  {t("filters.colors")}
+                </h3>
+                <div className="flex gap-4 flex-wrap">
+                  {colors.map((color) => (
+                    <button
+                      key={color.id}
+                      onClick={() => handleColorToggle(color.id)}
+                      className={`w-8 h-8 cursor-pointer rounded-full border-2 ${
+                        selectedColors.includes(color.id)
+                          ? "border-gray-900 ring-2 ring-gray-400 ring-offset-2"
+                          : "border-gray-200"
+                      }`}
+                      style={{ backgroundColor: color.hex }}
+                      title={getColorName(color)}
+                    >
+                      {selectedColors.includes(color.id) && (
+                        <svg
+                          className="w-4 h-4 text-white mx-auto drop-shadow-lg"
+                          fill="none"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="3"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path d="M5 13l4 4L19 7"></path>
+                        </svg>
+                      )}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           <div className="border-t pt-6">
             {/* Sales Only */}
@@ -510,12 +508,12 @@ export default function Filters({isDrawer = false}) {
       {/* Apply Filters Button */}
       <div className="px-6">
         <Button
-        onClick={applyFilters}
-        className="w-full h-11 font-semibold shadow-sm"
-        size="lg"
-      >
-        {t("filters.applyFilters")}
-      </Button>
+          onClick={applyFilters}
+          className="w-full h-11 font-semibold shadow-sm"
+          size="lg"
+        >
+          {t("filters.applyFilters")}
+        </Button>
       </div>
     </div>
   )

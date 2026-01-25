@@ -20,14 +20,14 @@ import SearchInput from "./search-input"
 import WebsiteSideBar from "./side-bar"
 import dynamic from "next/dynamic"
 import { useQuery } from "@tanstack/react-query"
-import { getUser } from "@/lib/apis/auth"
 import useAxios from "@/hooks/use-axios"
+import { UserType } from "@/lib/types/user"
 const LanguageSelector = dynamic(
   () => import("@/components/language-selector").then(mod => ({ default: mod.LanguageSelector })),
   { ssr: false }
 )
 
-export default function NavBar() {
+export default function NavBar({ user }: { user: UserType | null}) {
   const locale = useLocale()
   const { t } = getTranslator(locale)
 
@@ -64,13 +64,7 @@ export default function NavBar() {
     },
   ]
 
-  const Axios = useAxios()
-
-  const {data: user, isLoading} = useQuery({
-    queryKey: ['currentUser'],
-    queryFn: () => getUser(Axios),
-    retry: false,
-  })
+  console.log(user);
 
   return (
     <>

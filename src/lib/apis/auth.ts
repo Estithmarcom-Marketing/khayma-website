@@ -1,13 +1,21 @@
-import { AxiosInstance } from "axios";
+import { cookies } from "next/headers"
+import { UserType } from "../types/user"
 
-export async function sendOtp(axiosInstance: AxiosInstance,phone: string): Promise<void>{
-  return await axiosInstance.post('/auth/otp', { phone });
-}
+export async function getUserServer(): Promise<UserType | null> {
+  const cookieStore = cookies()
 
-export async function login(axiosInstance: AxiosInstance,values: {phone: string, otp_code: string}): Promise<void>{
-  return await axiosInstance.post('/auth/login', values);
-}
+  const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/profile`, {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+    },
+    cache: "no-store",
+  })
 
-export async function getUser(axiosInstance: AxiosInstance): Promise<void>{
-  return await axiosInstance.get('/profile');
+  if (!res.ok) {
+    return null
+  }
+
+  const json = await res.json()
+  return json.data.user as UserType
 }

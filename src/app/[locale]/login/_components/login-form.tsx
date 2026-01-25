@@ -9,7 +9,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { LoginFormData, loginSchema } from "@/lib/schemas"
 import { useMutation } from "@tanstack/react-query"
-import { sendOtp } from "@/lib/apis/auth"
+import { sendOtp } from "@/lib/apis/authClient"
 import useAxios from "@/hooks/use-axios"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -21,7 +21,7 @@ interface LoginFormProps {
 
 export default function LoginForm({ onSuccess }: LoginFormProps) {
   const locale = useLocale()
-  const code = '+20'
+  const code = "+20"
   const { t } = getTranslator(locale)
   const Axios = useAxios()
   const {
@@ -46,7 +46,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
     onSuccess: (data, phone) => {
       toast.success(t("login.otpSentToast"))
       onSuccess(phone)
-    }
+    },
   })
 
   const onSubmit = async (values: LoginFormData) => {

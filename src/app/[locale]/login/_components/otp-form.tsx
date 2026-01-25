@@ -13,7 +13,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { OtpFormData, otpSchema } from "@/lib/schemas"
 import { ArrowLeft } from "lucide-react"
 import { useMutation } from "@tanstack/react-query"
-import { login, sendOtp } from "@/lib/apis/auth"
+import { login, sendOtp } from "@/lib/apis/authClient"
 import useAxios from "@/hooks/use-axios"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
@@ -45,30 +45,31 @@ export default function OtpForm({ phone, onBack }: OtpFormProps) {
   const otp = watch("otp_code")
 
   const loginMutation = useMutation({
-    mutationFn: (values: { phone: string; otp_code: string }) => login(Axios, values),
+    mutationFn: (values: { phone: string; otp_code: string }) =>
+      login(Axios, values),
     onError: (err: any) => {
       toast.error(err.response?.data?.message || t("error"))
     },
     onSuccess: () => {
       toast.success(t("login.success"))
       router.push(`/`)
-    }
+    },
   })
 
   const reSendOtpMutation = useMutation({
-      mutationFn: (phone: string) => sendOtp(Axios, phone),
-      onError: (err: any) => {
-        toast.error(err.response?.data?.message || t("error"))
-      },
-      onSuccess: () => {
-        toast.success(t("login.otpSentToast"))
-      }
-    })
+    mutationFn: (phone: string) => sendOtp(Axios, phone),
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || t("error"))
+    },
+    onSuccess: () => {
+      toast.success(t("login.otpSentToast"))
+    },
+  })
 
   const onSubmit = async (values: OtpFormData) => {
     loginMutation.mutate({
       phone,
-      otp_code: values.otp_code
+      otp_code: values.otp_code,
     })
   }
 
@@ -130,7 +131,9 @@ export default function OtpForm({ phone, onBack }: OtpFormProps) {
             onClick={handleResendOTP}
             className="text-[12px] cursor-pointer text-center text-(--main-color) hover:underline"
           >
-            {reSendOtpMutation.isPending ? t("login.resendingOtp") : t("login.resendOtp")}
+            {reSendOtpMutation.isPending
+              ? t("login.resendingOtp")
+              : t("login.resendOtp")}
           </button>
         </div>
       </div>

@@ -216,15 +216,12 @@ export default function Filters({
     if (priceRange[1] < 5000)
       params.append("max_price", priceRange[1].toString())
 
-    // ──────────────────────────────────────────────────────────────
-    // CHANGED: Build categories[]=1&categories[]=2 instead of categories=[1,2]
     const allCategories = [...selectedCategories, ...selectedSubcategories]
     if (allCategories.length > 0) {
       allCategories.forEach((id) => {
         params.append("categories[]", id.toString())
       })
     }
-    // ──────────────────────────────────────────────────────────────
 
     if (selectedBrands.length > 0) {
       params.append("brands", JSON.stringify(selectedBrands))
@@ -302,6 +299,7 @@ export default function Filters({
             </h3>
             <div className="pt-2">
               <Slider
+                dir={locale === "ar" ? "rtl" : "ltr"}
                 min={0}
                 max={5000}
                 step={50}
@@ -312,10 +310,10 @@ export default function Filters({
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1">
-                <span className="text-sm text-gray-900">${priceRange[0]}</span>
+                <span className="text-[12px] text-gray-900">{priceRange[0]} {t("currency")}</span>
               </div>
               <div className="flex items-center gap-1">
-                <span className="text-sm text-gray-900">${priceRange[1]}</span>
+                <span className="text-[12px] text-gray-900">{priceRange[1]} {t("currency")}</span>
               </div>
             </div>
           </div>

@@ -9,8 +9,3 @@ export async function getFilteredProductsClient(
   const res = await axiosInstance.get(`/products${filterParams}`)
   return res.data.data.products
 }
-
-export async function getUser() {
-  const res = await fetcherClient<any>(`/profile`)
-  return res
-}

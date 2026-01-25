@@ -33,7 +33,7 @@ export default function SpecialBreadCrumb({ locale }: TranslatedBreadcrumbProps)
       <BreadcrumbList className='py-5'>
         <BreadcrumbItem>
           <BreadcrumbLink className='flex gap-2 items-center' href={`/${locale}`}>
-            <Home size={14} /> {t("breadCrumb.home")}
+            <Home size={18} /> {t("breadCrumb.home")}
           </BreadcrumbLink>
         </BreadcrumbItem>
 

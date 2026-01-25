@@ -10,7 +10,6 @@ import { debounce } from "lodash";
 import { getFilteredProductsClient } from "@/lib/apis/productsClient";
 import { ProductType } from "@/lib/types/product";
 import { RenderElementLocale } from "@/helper/render-element-locale";
-import Image from "next/image";
 
 export default function SearchInput() {
   const locale = useLocale();
@@ -85,14 +84,14 @@ export default function SearchInput() {
   return (
     <div className="relative" ref={dropdownRef}>
       <Input
-        className="rounded-full focus-visible:border-border pe-14"
+        className="rounded-full h-10 focus-visible:border-border pe-14"
         placeholder={t("search.placeholder")}
         value={searchQuery}
         onChange={handleInputChange}
         onFocus={() => setShowDropdown(true)}
       />
       <Link
-        className="py-2 px-5 bg-(--main-color) block w-fit rounded-e-full border-s-transparent duration-300 hover:bg-(--main-hover-color) absolute end-0 top-0 border"
+        className="py-2 h-full flex justify-center items-center px-5 bg-(--main-color) w-fit rounded-e-full border-s-transparent duration-300 hover:bg-(--main-hover-color) absolute end-0 top-0 border"
         href={`/shop?q=${encodeURIComponent(searchQuery)}`}
         onClick={() => setShowDropdown(false)}
       >

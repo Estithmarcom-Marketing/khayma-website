@@ -1,6 +1,11 @@
 import { BrandType } from "./brand"
 import { CategoryType } from "./category"
 
+export interface imagesType {
+  name: string
+  url: string
+}
+
 export interface ProductType {
   id: number
   name_ar: string
@@ -18,5 +23,5 @@ export interface ProductType {
   meta_description_en: string
   slug_ar: string
   slug_en: string
-  images: string[]
+  images: imagesType[]
 }

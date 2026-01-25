@@ -8,20 +8,31 @@ import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
 import { ProductType } from "@/lib/types/product"
 import { RenderElementLocale } from "@/helper/render-element-locale"
+import image_placeholder from "@/assets/image_placeholder.jpg"
 
-export default function SingleProduct({product}: {product?: ProductType}) {
+export default function SingleProduct({ product }: { product?: ProductType }) {
   const locale = useLocale()
   const { t } = getTranslator(locale)
-  const brand = product?.brand;
-  const category = product?.category;
 
   return (
     <div className="relative group p-4 border rounded-md">
       <div className="w-full">
-        <Image src={productImg} alt={`ttt`} className="w-full h-auto" />
+        {/* <Image src={productImg} alt={`ttt`} className="w-full h-auto" /> */}
+        <div className="relative w-full aspect-square">
+          <Image
+            fill
+            src={product?.images[0]?.url || image_placeholder}
+            alt={product?.images[0]?.name || "no image"}
+            className="object-cover aspect-square"
+          />
+        </div>
       </div>
-      <span className="inline-block my-2 text-[10px] px-2 py-1 border rounded-full">{RenderElementLocale("name", locale, category)}</span>
-      <h6 className="mt-2 text-sm font-bold">{RenderElementLocale("name", locale, product)}</h6>
+      <span className="inline-block my-2 text-[10px] px-2 py-1 border rounded-full">
+        {RenderElementLocale("name", locale, product?.category)}
+      </span>
+      <h6 className="mt-2 text-sm font-bold">
+        {RenderElementLocale("name", locale, product)}
+      </h6>
       <div className="flex gap-2 mt-2 items-center">
         <p className="text-lg font-bold text-(--main-color)">10 ريال</p>
         <span className="text-[12px] text-[#666]">

@@ -2,6 +2,7 @@
   "error": "حدث خطأ ما",
   "breadCrumb.home": "الرئيسية",
   "breadCrumb.shop": "المتجر",
+  "breadCrumb.account": "حسابك",
   "hello": "مرحبا",
   "selectLanguage": "اختر اللغة",
   "footer.desc": "في متجر الخيمة، نولي اهتماماً بالغاً بكل التفاصيل، بدءاً من اختيار المواد وصولاً إلى التصنيع والتوريد، لضمان حصولكم على منتج يدوم لسنوات. نسعى دائماً لتقديم خدمة موثوقة، وتنفيذ سريع، ومجموعة واسعة من الخيارات.",
@@ -80,5 +81,14 @@
   "filters.starsAndAbove": "نجمة وأكثر",
   "filters.starsAndAbovePlural": "نجوم وأكثر",
   "filters.header": "تصفية منتجات الخيمة",
-  "filters.description": "تصفية منتجات الخيمة حسب الفئات، السعر، العلامات التجارية والمزيد."
+  "filters.description": "تصفية منتجات الخيمة حسب الفئات، السعر، العلامات التجارية والمزيد.",
+  "account.title": "حسابك",
+  "account.info.title": "معلومات الحساب",
+  "account.info.name": "الاسم",
+  "account.info.name.placeholder": "اسمك...",
+  "account.info.phone": "رقم الهاتف",
+  "account.info.button": "تحديث المعلومات",
+  "account.addresses.title": "العناوين",
+  "account.addresses.home": "المنزل",
+  "account.addresses.addNew": "إضافة عنوان جديد"
 }

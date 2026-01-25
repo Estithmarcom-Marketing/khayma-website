@@ -2,6 +2,7 @@
   "error": "Something went wrong",
   "breadCrumb.home": "Home",
   "breadCrumb.shop": "Shop",
+  "breadCrumb.account": "Your Account",
   "hello": "Hello",
   "selectLanguage": "Select Language",
   "footer.desc": "At Al Khayma Store, we pay attention to every detail, from material selection to manufacturing and supply, to ensure you receive a product that lasts for years. We always strive to provide reliable service, fast execution, and a wide range of options.",
@@ -80,5 +81,14 @@
   "filters.starsAndAbove": "star & above",
   "filters.starsAndAbovePlural": "stars & above",
   "filters.header": "Filter alkhimah products",
-  "filters.description": "Filter alkhimah products by categories, price, brands and more."
+  "filters.description": "Filter alkhimah products by categories, price, brands and more.",
+  "account.title": "Your Account",
+  "account.info.title": "Account Information",
+  "account.info.name": "Name",
+  "account.info.name.placeholder": "Your name...",
+  "account.info.phone": "Phone number",
+  "account.info.button": "Update Information",
+  "account.addresses.title": "Addresses",
+  "account.addresses.home": "Home",
+  "account.addresses.addNew": "Add New Address"
 }

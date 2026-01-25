@@ -1,70 +1,77 @@
 "use client"
 
-import { useState, useCallback, useRef, useEffect } from "react";
-import { Input } from "@/components/ui/input";
-import { useLocale } from "@/hooks/use-locale";
-import { getTranslator } from "@/lib/i18n";
-import { Search, Star } from "lucide-react";
-import Link from "next/link";
-import { debounce } from "lodash";
-import { getFilteredProductsClient } from "@/lib/apis/productsClient";
-import { ProductType } from "@/lib/types/product";
-import { RenderElementLocale } from "@/helper/render-element-locale";
+import { useState, useCallback, useRef, useEffect } from "react"
+import { Input } from "@/components/ui/input"
+import { useLocale } from "@/hooks/use-locale"
+import { getTranslator } from "@/lib/i18n"
+import { Search, Star } from "lucide-react"
+import Link from "next/link"
+import { debounce } from "lodash"
+import { getFilteredProductsClient } from "@/lib/apis/productsClient"
+import { ProductType } from "@/lib/types/product"
+import { RenderElementLocale } from "@/helper/render-element-locale"
+import Image from "next/image"
+import image_placeholder from "@/assets/image_placeholder.jpg"
 
 export default function SearchInput() {
-  const locale = useLocale();
-  const { t } = getTranslator(locale);
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [filteredProducts, setFilteredProducts] = useState<ProductType[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [showDropdown, setShowDropdown] = useState<boolean>(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const locale = useLocale()
+  const { t } = getTranslator(locale)
+  const [searchQuery, setSearchQuery] = useState<string>("")
+  const [filteredProducts, setFilteredProducts] = useState<ProductType[]>([])
+  const [isLoading, setIsLoading] = useState<boolean>(false)
+  const [showDropdown, setShowDropdown] = useState<boolean>(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
 
   const searchProducts = async (query: string) => {
     try {
       if (!query.trim()) {
-        setFilteredProducts([]);
+        setFilteredProducts([])
       } else {
-        const results = await getFilteredProductsClient(`?search=${encodeURIComponent(query)}`);
-        setFilteredProducts(results);
+        const results = await getFilteredProductsClient(
+          `?search=${encodeURIComponent(query)}`,
+        )
+        setFilteredProducts(results)
       }
     } catch (error) {
-      console.error("Search error:", error);
-      setFilteredProducts([]);
+      console.error("Search error:", error)
+      setFilteredProducts([])
     } finally {
-      setIsLoading(false);
+      setIsLoading(false)
     }
-  };
+  }
 
   const debouncedSearch = useCallback(
     debounce((query: string) => searchProducts(query), 500),
-    []
-  );
+    [],
+  )
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setIsLoading(true);
-    const value = e.target.value;
-    setSearchQuery(value);
-    setShowDropdown(true);
-    
+    setIsLoading(true)
+    const value = e.target.value
+    setSearchQuery(value)
+    setShowDropdown(true)
+
     if (value.trim()) {
-      debouncedSearch(value);
+      debouncedSearch(value)
     } else {
-      setFilteredProducts([]);
-      setIsLoading(false);
+      setFilteredProducts([])
+      setIsLoading(false)
     }
-  };
+  }
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setShowDropdown(false);
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setShowDropdown(false)
       }
-    };
+    }
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => document.removeEventListener("mousedown", handleClickOutside)
+  }, [])
 
   const renderStars = (rating: number) => {
     return (
@@ -73,13 +80,16 @@ export default function SearchInput() {
           <Star
             key={index}
             size={12}
-            className={index < Math.floor(rating) ? "fill-yellow-400 text-yellow-400" : "text-gray-300"}
+            className={
+              index < Math.floor(rating)
+                ? "fill-yellow-500 text-yellow-500"
+                : "text-gray-300"
+            }
           />
         ))}
-        <span className="text-xs text-gray-600 ms-1">{rating}</span>
       </div>
-    );
-  };
+    )
+  }
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -100,11 +110,13 @@ export default function SearchInput() {
 
       {/* Dropdown */}
       {showDropdown && searchQuery.trim() && (
-        <div className="absolute top-full mt-2 w-full bg-white rounded-lg shadow-lg border border-gray-200 max-h-96 overflow-y-auto z-50">
+        <div className="absolute top-full mt-2 w-full bg-white rounded-lg shadow-lg border border-gray-200 z-50">
           {isLoading ? (
             <div className="p-4 text-center">
               <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-solid border-current border-e-transparent align-[-0.125em] motion-reduce:animate-[spin_1.5s_linear_infinite]" />
-              <p className="mt-2 text-sm text-gray-600">{t("search.searching") || "Searching..."}</p>
+              <p className="mt-2 text-sm text-gray-600">
+                {t("search.searching") || "Searching..."}
+              </p>
             </div>
           ) : filteredProducts.length > 0 ? (
             <div className="py-2">
@@ -112,18 +124,29 @@ export default function SearchInput() {
                 <Link
                   key={product.id}
                   href={`/product/${product.id}`}
-                  className="flex items-center gap-3 p-3 hover:bg-gray-50 transition-colors"
+                  className="flex gap-3 p-3 hover:bg-gray-50 transition-colors"
                   onClick={() => setShowDropdown(false)}
                 >
-                  {/* <Image
-                    src={product.image}
-                    alt={product.name}
-                    className="w-16 h-16 object-cover rounded"
-                  /> */}
+                  <Image
+                    src={product.images[0]?.url || image_placeholder}
+                    alt={product.images[0]?.name || "no image"}
+                    width={80}
+                    height={80}
+                    className="object-cover aspect-square rounded"
+                  />
                   <div className="flex-1">
-                    <h3 className="font-medium text-sm text-gray-900">{RenderElementLocale("name", locale, product)}</h3>
-                    {/* {renderStars(product.rating)} */}
-                    {/* <p className="text-sm font-semibold text-gray-900 mt-1">${product.price}</p> */}
+                    <h3 className="font-medium text-sm text-gray-900">
+                      {RenderElementLocale("name", locale, product)}
+                    </h3>
+                    {renderStars(2)}
+                    <div className="flex items-end gap-2">
+                      <p className="text-sm text-(--main-color) font-semibold mt-1">
+                        30 ريال
+                      </p>
+                      <del className="text-[11px] text-gray-900 font-semibold mt-1">
+                        60 ريال
+                      </del>
+                    </div>
                   </div>
                 </Link>
               ))}
@@ -131,12 +154,16 @@ export default function SearchInput() {
           ) : (
             <div className="p-8 text-center">
               <Search className="mx-auto h-12 w-12 text-gray-400" />
-              <p className="mt-2 text-sm font-medium text-gray-900">{t("search.noResults") || "No products found"}</p>
-              <p className="mt-1 text-xs text-gray-500">{t("search.tryAgain") || "Try searching for something else"}</p>
+              <p className="mt-2 text-sm font-medium text-gray-900">
+                {t("search.noResults") || "No products found"}
+              </p>
+              <p className="mt-1 text-xs text-gray-500">
+                {t("search.tryAgain") || "Try searching for something else"}
+              </p>
             </div>
           )}
         </div>
       )}
     </div>
-  );
+  )
 }

@@ -1,6 +1,5 @@
 "use client"
 
-import productImg from "@/assets/product.jpg"
 import Image from "next/image"
 import { Button } from "./ui/button"
 import { BellRing, Heart } from "lucide-react"

@@ -12,7 +12,7 @@ export default function useAxios() {
     const axiosInstance = axios.create({
       baseURL: process.env.NEXT_PUBLIC_BASE_URL,
       headers: {
-        "x-language": locale,
+        "Accept-Language": locale,
         "Content-Type": "application/json",
       },
       withCredentials: true,

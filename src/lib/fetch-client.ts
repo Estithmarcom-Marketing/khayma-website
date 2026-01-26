@@ -1,5 +1,7 @@
 "use client"
 
+import { usePathname } from "next/navigation"
+
 type FetcherOptions = {
   method?: "GET" | "POST" | "PUT" | "DELETE" | "PATCH"
   body?: any
@@ -7,6 +9,8 @@ type FetcherOptions = {
 }
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_BASE_URL!
+const pathname = usePathname();
+const locale = pathname?.split("/")[1] || "ar";
 
 export async function fetcherClient<T>(
   endpoint: string,
@@ -19,6 +23,7 @@ export async function fetcherClient<T>(
     body: body ? JSON.stringify(body) : undefined,
     headers: {
       "Content-Type": "application/json",
+      "Accept-Language": locale,
       ...customHeaders,
     },
     credentials: "include",

@@ -34,7 +34,7 @@ export async function fetcher<T>(
     body: body ? JSON.stringify(body) : undefined,
     headers: {
       "Content-Type": "application/json",
-      "x-language": cookieStore.get("alkhimah_lang")?.value || "ar",
+      "Accept-Language": cookieStore.get("alkhimah_lang")?.value === "en" ? "en" : "ar",
       ...(token && { Authorization: `Bearer ${token}` }),
       ...customHeaders,
     },

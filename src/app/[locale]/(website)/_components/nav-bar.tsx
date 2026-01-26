@@ -64,8 +64,6 @@ export default function NavBar({ user }: { user: UserType | null}) {
     },
   ]
 
-  console.log(user);
-
   return (
     <>
       <nav className="bg-white py-1 border-b">

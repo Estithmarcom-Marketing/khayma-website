@@ -2,14 +2,14 @@ import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
 type CartItem = {
-  id: string
+  id: number
   quantity: number
 }
 
 type CartState = {
   items: CartItem[]
-  addItem: (id: string, qty?: number) => void
-  removeItem: (id: string) => void
+  addItem: (id: number, qty?: number) => void
+  removeItem: (id: number) => void
   clearCart: () => void
   setCart: (items: CartItem[]) => void
 }

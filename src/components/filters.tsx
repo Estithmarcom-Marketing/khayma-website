@@ -47,10 +47,10 @@ export default function Filters({
     const minPrice = params.get("min_price")
     const maxPrice = params.get("max_price")
     const categoriesParam = params.get("categories[]")
-    const brands = params.get("brands")
+    const brands = params.get("brands[]")
     const ratingParam = params.get("rating")
     const salesOnlyParam = params.get("has_offer")
-    const colorsParam = params.get("colors")
+    const colorsParam = params.get("colors[]")
 
     if (minPrice || maxPrice) {
       setPriceRange([
@@ -60,11 +60,12 @@ export default function Filters({
     }
 
     if (brands) {
-      try {
-        setSelectedBrands(JSON.parse(brands))
-      } catch (e) {
-        console.error("Failed to parse brands:", e)
-      }
+      const brandValues = params.getAll("brands[]")
+      const brandIds = brandValues
+        .map((v) => parseInt(v, 10))
+        .filter((v) => !isNaN(v))
+
+      setSelectedBrands(brandIds)
     }
 
     if (ratingParam) {
@@ -76,11 +77,12 @@ export default function Filters({
     }
 
     if (colorsParam) {
-      try {
-        setSelectedColors(JSON.parse(colorsParam))
-      } catch (e) {
-        console.error("Failed to parse colors:", e)
-      }
+      const colorValues = params.getAll("colors[]")
+      const colorIds = colorValues
+        .map((v) => parseInt(v, 10))
+        .filter((v) => !isNaN(v))
+
+      setSelectedColors(colorIds)
     }
 
     if (categoriesParam) {
@@ -179,6 +181,7 @@ export default function Filters({
   }
 
   const handleColorToggle = (colorId: number) => {
+    console.log("hlaaaaa")
     setSelectedColors((prev) =>
       prev.includes(colorId)
         ? prev.filter((c) => c !== colorId)
@@ -224,7 +227,9 @@ export default function Filters({
     }
 
     if (selectedBrands.length > 0) {
-      params.append("brands", JSON.stringify(selectedBrands))
+      selectedBrands.forEach((id) => {
+        params.append("brands[]", id.toString())
+      })
     }
 
     if (rating > 0) {
@@ -236,7 +241,9 @@ export default function Filters({
     }
 
     if (selectedColors.length > 0) {
-      params.append("colors", JSON.stringify(selectedColors))
+      selectedColors.forEach((id) => {
+        params.append("colors[]", id.toString())
+      })
     }
 
     const queryString = params.toString()
@@ -310,10 +317,14 @@ export default function Filters({
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1">
-                <span className="text-[12px] text-gray-900">{priceRange[0]} {t("currency")}</span>
+                <span className="text-[12px] text-gray-900">
+                  {priceRange[0]} {t("currency")}
+                </span>
               </div>
               <div className="flex items-center gap-1">
-                <span className="text-[12px] text-gray-900">{priceRange[1]} {t("currency")}</span>
+                <span className="text-[12px] text-gray-900">
+                  {priceRange[1]} {t("currency")}
+                </span>
               </div>
             </div>
           </div>

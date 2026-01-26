@@ -14,10 +14,10 @@ const ALLOWED_PARAMS = [
   "min_price",
   "max_price",
   "categories[]",
-  "brands",
+  "brands[]",
   "rating",
   "has_offer",
-  "colors",
+  "colors[]",
   "search",
 ] as const
 

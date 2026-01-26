@@ -11,46 +11,11 @@ import image_placeholder from "@/assets/image_placeholder.jpg"
 import { toast } from "sonner"
 import { useMemo } from "react"
 import { useCartStore } from "@/store/cart"
+import Link from "next/link"
 
 export default function SingleProduct({ product }: { product?: ProductType }) {
   const locale = useLocale()
   const { t } = getTranslator(locale)
-  const { items, addItem, removeItem } = useCartStore()
-
-  const currentItem = useMemo(
-    () => items.find((i) => i.id === product?.id),
-    [items, product?.id],
-  )
-  const quantity = currentItem?.quantity || 0
-
-  const handleIncrease = () => {
-    if (!product?.id) return
-    addItem(product.id, 1)
-    if (quantity >= 1) {
-      toast.success(t("product.quantityUpdated"))
-    } else {
-      toast.success(t("product.itemAdded"))
-    }
-  }
-
-  const handleDecrease = () => {
-    if (!product?.id || quantity === 0) return
-
-    if (quantity === 1) {
-      removeItem(product.id)
-      toast.success(t("product.itemRemoved"))
-    } else {
-      addItem(product.id, -1)
-      toast.success(t("product.quantityUpdated"))
-    }
-  }
-
-  const handleAddToCart = () => {
-    if (!product?.id) return
-
-    addItem(product.id, 1)
-    toast.success(t("product.itemAdded"))
-  }
 
   return (
     <div className="relative group p-4 border rounded-md">
@@ -72,36 +37,16 @@ export default function SingleProduct({ product }: { product?: ProductType }) {
       </h6>
       <div className="flex gap-2 mt-2 items-center">
         <p className="text-lg font-bold text-(--main-color)">
-          10 {t("currency")}
+          {product?.price} {t("currency")}
         </p>
         <span className="text-[12px] text-[#666]">
           <del>17 {t("currency")}</del>
         </span>
       </div>
 
-      {quantity > 0 ? (
-        <div className="text-[#666] mt-4 flex justify-between items-center">
-          <Button
-            className="w-15 h-12"
-            aria-label={t("product.increase")}
-            onClick={handleIncrease}
-          >
-            <Plus size={20} />
-          </Button>
-          <span className="font-bold text-[20px] select-none">{quantity}</span>
-          <Button
-            className="w-15 h-12"
-            aria-label={t("product.decrease")}
-            onClick={handleDecrease}
-          >
-            <Minus size={20} />
-          </Button>
-        </div>
-      ) : (
-        <Button className="mt-4 h-12 w-full" onClick={handleAddToCart}>
-          {t("product.addToCart")}
-        </Button>
-      )}
+      <Link href={`${product?.id}`} className="mt-4 bg-(--main-color) hover:bg-(--main-hover-color) text-white rounded-sm flex justify-center items-center h-12 w-full duration-300">
+        {t("product.viewProduct")}
+      </Link>
 
       <button
         className="text-[#666] cursor-pointer absolute top-2 start-2 opacity-0 duration-300 group-hover:opacity-100"

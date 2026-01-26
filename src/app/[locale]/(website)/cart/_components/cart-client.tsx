@@ -117,7 +117,6 @@ export default function CartClient() {
                       size="sm"
                       variant="outline"
                       className="h-8 w-8 p-0" 
-                      aria-label={t("product.decrease")}
                       onClick={() => handleDecrease(item.id, item.quantity)}
                     >
                       <Minus size={16} />
@@ -131,7 +130,6 @@ export default function CartClient() {
                       size="sm"
                       variant="outline"
                       className="h-8 w-8 p-0" 
-                      aria-label={t("product.increase")}
                       onClick={() => handleIncrease(item.id)}
                     >
                       <Plus size={16} />

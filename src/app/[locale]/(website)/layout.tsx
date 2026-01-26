@@ -14,12 +14,10 @@ export default async function HomeLayout({
 }: HomeLayoutProps) {
   const { locale } = await params
 
-  const user = await getUserServer()
-
   return (
     <>
       <ClientLayoutHome>
-        <NavBar user={user} />
+        <NavBar />
         <main className="flex-1 pb-10">{children}</main>
         <Footer />
       </ClientLayoutHome>

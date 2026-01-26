@@ -22,14 +22,25 @@ import dynamic from "next/dynamic"
 import { useQuery } from "@tanstack/react-query"
 import useAxios from "@/hooks/use-axios"
 import { UserType } from "@/lib/types/user"
+import { getUserClient } from "@/lib/apis/authClient"
 const LanguageSelector = dynamic(
-  () => import("@/components/language-selector").then(mod => ({ default: mod.LanguageSelector })),
-  { ssr: false }
+  () =>
+    import("@/components/language-selector").then((mod) => ({
+      default: mod.LanguageSelector,
+    })),
+  { ssr: false },
 )
 
-export default function NavBar({ user }: { user: UserType | null}) {
+export default function NavBar() {
   const locale = useLocale()
   const { t } = getTranslator(locale)
+  const Axios = useAxios()
+
+  const { data: user } = useQuery({
+    queryKey: ["currentUser"],
+    queryFn: () => getUserClient(Axios),
+    staleTime: 5 * 60 * 1000,
+  })
 
   const navigation = [
     {
@@ -87,15 +98,19 @@ export default function NavBar({ user }: { user: UserType | null}) {
             </div>
 
             <div className="flex items-center gap-3">
-              <Link
-                href={`/login`}
-                className="text-[#666] hidden sm:flex text-[12px] gap-2 items-center hover:underline"
-              >
-                <span>
-                  <User size={18} />
-                </span>
-                <span>{t("login.title")}</span>
-              </Link>
+              {user ? (
+                <button className="text-[#666] cursor-pointer hidden sm:flex text-[12px] gap-2 items-center hover:underline">{t("welcome") + `, ${user.name}`}</button>
+              ) : (
+                <Link
+                  href={`/login`}
+                  className="text-[#666] hidden sm:flex text-[12px] gap-2 items-center hover:underline"
+                >
+                  <span>
+                    <User size={18} />
+                  </span>
+                  {t("login.title")}
+                </Link>
+              )}
 
               <span className="text-[#666] hidden sm:block text-sm">|</span>
 

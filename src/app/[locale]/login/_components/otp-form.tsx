@@ -18,10 +18,19 @@ import useAxios from "@/hooks/use-axios"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 import Spinner from "@/components/spinner"
+import Cookies from "js-cookie"
 
 interface OtpFormProps {
   phone: string
   onBack: () => void
+}
+
+interface LoginResponse {
+  data: {
+    data: {
+      token?: string
+    }
+  }
 }
 
 export default function OtpForm({ phone, onBack }: OtpFormProps) {
@@ -44,17 +53,25 @@ export default function OtpForm({ phone, onBack }: OtpFormProps) {
 
   const otp = watch("otp_code")
 
-  const loginMutation = useMutation({
-    mutationFn: (values: { phone: string; otp_code: string }) =>
-      login(Axios, values),
-    onError: (err: any) => {
-      toast.error(err.response?.data?.message || t("error"))
-    },
-    onSuccess: () => {
-      toast.success(t("login.success"))
-      router.push(`/`)
-    },
-  })
+  const loginMutation = useMutation<LoginResponse, any, { phone: string; otp_code: string }>({
+  mutationFn: (values: { phone: string; otp_code: string }) =>
+    login(Axios, values),
+  onError: (err: any) => {
+    toast.error(err.response?.data?.message || t("error"))
+  },
+  onSuccess: (data) => {
+    if (data?.data?.data?.token) {
+      Cookies.set("access_token", data.data.data.token, {
+        expires: 7,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+      })
+    }
+    console.log(data);
+    toast.success(t("login.success"))
+    router.push(`/`)
+  },
+})
 
   const reSendOtpMutation = useMutation({
     mutationFn: (phone: string) => sendOtp(Axios, phone),

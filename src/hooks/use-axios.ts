@@ -3,6 +3,7 @@
 import axios from "axios";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
+import Cookies from "js-cookie";
 
 export default function useAxios() {
   const pathname = usePathname();
@@ -18,12 +19,15 @@ export default function useAxios() {
       withCredentials: true,
     });
 
-    axiosInstance.interceptors.response.use(
-      (response) => response,
-      (error) => {
-        if (error.response?.status === 401) {
-          //redirect to login (will do it later)
+    axiosInstance.interceptors.request.use(
+      (config) => {
+        const token = Cookies.get("access_token");
+        if (token) {
+          config.headers.Authorization = `Bearer ${token}`;
         }
+        return config;
+      },
+      (error) => {
         return Promise.reject(error);
       }
     );

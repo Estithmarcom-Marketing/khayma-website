@@ -54,7 +54,7 @@ export default function CategoriesMarquee() {
   return (
     <div>
       <header>
-        <SpecialHeader title={t("reviews.title")} size="large" />
+        <SpecialHeader title={t("categories.title")} size="large" />
       </header>
       <Marquee dir="ltr" className="mt-15">
         <MarqueeFade side="left" />

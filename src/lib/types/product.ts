@@ -1,5 +1,6 @@
 import { BrandType } from "./brand"
 import { CategoryType } from "./category"
+import { ProductVariationType } from "./product-variation"
 
 export interface imagesType {
   name: string
@@ -26,4 +27,5 @@ export interface ProductType {
   images: imagesType[]
   rating: number
   price: number
+  variation: ProductVariationType[]
 }

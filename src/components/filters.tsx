@@ -461,7 +461,7 @@ export default function Filters({
                           ? "border-gray-900 ring-2 ring-gray-400 ring-offset-2"
                           : "border-gray-200"
                       }`}
-                      style={{ backgroundColor: color.hex }}
+                      style={{ backgroundColor: color.code }}
                       title={getColorName(color)}
                     >
                       {selectedColors.includes(color.id) && (

@@ -65,7 +65,7 @@ export default function Footer() {
             <p className="font-bold mb-2">{t("footer.shop")}</p>
             <ul className="space-y-2">
               <li>
-                <Link className="text-[#666] hover:underline" href="/">
+                <Link className="text-[#666] hover:underline" href="/account">
                   {t("footer.account")}
                 </Link>
               </li>

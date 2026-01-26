@@ -3,8 +3,6 @@ import { getTranslator } from "@/lib/i18n";
 import AccountClient from "./_components/account-client";
 
 export default function ShopPage(){
-  const locale = useLocale();
-  const { t } = getTranslator(locale);
   return(
     <div className="container">
       <AccountClient />

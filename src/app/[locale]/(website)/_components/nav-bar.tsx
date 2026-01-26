@@ -40,6 +40,7 @@ export default function NavBar() {
     queryKey: ["currentUser"],
     queryFn: () => getUserClient(Axios),
     staleTime: 5 * 60 * 1000,
+    retry: false,
   })
 
   const navigation = [

@@ -1,12 +1,27 @@
 "use client"
 
 import SpecialHeader from "@/components/special-header"
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
+import dynamic from "next/dynamic"
+
+export const Accordion = dynamic(
+  () => import("@/components/ui/accordion").then((mod) => mod.Accordion),
+  { ssr: false },
+)
+
+export const AccordionItem = dynamic(
+  () => import("@/components/ui/accordion").then((mod) => mod.AccordionItem),
+  { ssr: false },
+)
+
+export const AccordionTrigger = dynamic(
+  () => import("@/components/ui/accordion").then((mod) => mod.AccordionTrigger),
+  { ssr: false },
+)
+
+export const AccordionContent = dynamic(
+  () => import("@/components/ui/accordion").then((mod) => mod.AccordionContent),
+  { ssr: false },
+)
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
 
@@ -29,24 +44,24 @@ const faqs = [
   },
 ]
 
-export default function FAQ({faq}: {faq?: any}) {
-  const locale = useLocale();
+export default function FAQ({ faq }: { faq?: any }) {
+  const locale = useLocale()
   const { t } = getTranslator(locale)
   return (
     <div>
       <SpecialHeader size="large" title={t("faq.title")} />
       <Accordion type="single" collapsible className="w-full mt-10">
-      {faqs.map((faq, index) => (
-        <AccordionItem key={index} value={`item-${index}`}>
-          <AccordionTrigger className="cursor-pointer">
-            {faq.question}
-          </AccordionTrigger>
-          <AccordionContent className="text-muted-foreground">
-            {faq.answer}
-          </AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
+        {faqs.map((faq, index) => (
+          <AccordionItem key={index} value={`item-${index}`}>
+            <AccordionTrigger className="cursor-pointer">
+              {faq.question}
+            </AccordionTrigger>
+            <AccordionContent className="text-muted-foreground">
+              {faq.answer}
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
     </div>
   )
 }

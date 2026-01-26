@@ -14,7 +14,6 @@ export default function useAxios() {
       baseURL: process.env.NEXT_PUBLIC_BASE_URL,
       headers: {
         "Accept-Language": locale,
-        "Content-Type": "application/json",
       },
       withCredentials: true,
     });
@@ -25,6 +24,11 @@ export default function useAxios() {
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
         }
+
+        if (!(config.data instanceof FormData)) {
+          config.headers["Content-Type"] = "application/json";
+        }
+
         return config;
       },
       (error) => {

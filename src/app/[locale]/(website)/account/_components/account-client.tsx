@@ -15,6 +15,7 @@ import Skeleton from "react-loading-skeleton"
 import { useState } from "react"
 import AddressDialog from "./address-dialog"
 import { getAddresses } from "@/lib/apis/address"
+import ProfileImage from "./profile-image"
 
 export default function AccountClient() {
   const code = "+20"
@@ -67,6 +68,11 @@ export default function AccountClient() {
               {t("account.info.title")}
             </h2>
             <div>
+              {/* Profile Image */}
+              <div className="mb-10">
+                <ProfileImage currentImage={user?.image} />
+              </div>
+
               <div className="flex flex-col md:flex-row gap-x-2 gap-y-10">
                 <div className="md:w-1/2">
                   <label

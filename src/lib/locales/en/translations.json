@@ -1,4 +1,6 @@
 {
+  "common.save": "Save",
+  "common.saving": "Saving...",
   "currency": "SAR",
   "error": "Something went wrong",
   "breadCrumb.home": "Home",
@@ -102,6 +104,11 @@
   "account.addresses.title": "Addresses",
   "account.addresses.home": "Home",
   "account.addresses.addNew": "Add New Address",
+  "account.info.uploadPhoto": "Click to upload photo",
+  "account.info.editPhoto": "Edit Photo",
+  "account.info.zoom": "Zoom",
+  "account.info.rotate": "Rotate 90°",
+  "common.cancel": "Cancel",
   "cart.title": "Shopping Cart",
   "cart.price": "Price",
   "cart.quantity": "Quantity",

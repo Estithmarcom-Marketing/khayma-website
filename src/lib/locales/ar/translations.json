@@ -1,4 +1,6 @@
 {
+  "common.save": "حفظ",
+  "common.saving": "جاري الحفظ...",
   "currency": "ريال",
   "error": "حدث خطأ ما",
   "breadCrumb.home": "الرئيسية",
@@ -103,6 +105,11 @@
   "account.addresses.title": "العناوين",
   "account.addresses.home": "المنزل",
   "account.addresses.addNew": "إضافة عنوان جديد",
+  "account.info.uploadPhoto": "اضغط لتحميل الصورة",
+  "account.info.editPhoto": "تعديل الصورة",
+  "account.info.zoom": "التكبير",
+  "account.info.rotate": "تدوير 90°",
+  "common.cancel": "إلغاء",
   "cart.title": "سلة التسوق",
   "cart.price": "السعر",
   "cart.quantity": "الكمية",

@@ -44,7 +44,7 @@ export default function SingleProduct({ product }: { product?: ProductType }) {
         </span>
       </div>
 
-      <Link href={`${product?.id}`} className="mt-4 bg-(--main-color) hover:bg-(--main-hover-color) text-white rounded-sm flex justify-center items-center h-12 w-full duration-300">
+      <Link href={`/product-details/${product?.id}`} className="mt-4 bg-(--main-color) hover:bg-(--main-hover-color) text-white rounded-sm flex justify-center items-center h-12 w-full duration-300">
         {t("product.viewProduct")}
       </Link>
 

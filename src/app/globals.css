@@ -145,6 +145,34 @@ body {
   border-radius: 5px !important;
 }
 
+.image-gallery-thumbnail:hover {
+  border: 4px solid var(--main-color) !important
+}
+
+.image-gallery-thumbnail.active, .image-gallery-thumbnail:focus {
+  border: 4px solid var(--main-color) !important
+}
+
+.image-gallery-right-nav {
+  padding: 0px !important;
+}
+
+.image-gallery-left-nav {
+  padding: 0px !important;
+}
+
+.image-gallery-right-nav:hover {
+  color: var(--main-color) !important;
+}
+
+.image-gallery-fullscreen-button:hover {
+  color: var(--main-color) !important;
+}
+
+.image-gallery-left-nav:hover {
+  color: var(--main-color) !important;
+}
+
 @media (max-width: 768px) {
   .special-grid{
     grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));

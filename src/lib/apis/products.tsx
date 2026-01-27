@@ -9,6 +9,14 @@ export async function getFilteredProductsServer(filterParams: string): Promise<P
   return res.data.products
 }
 
+export async function getSingleProduct(id: number): Promise<ProductType> {
+  const res = await fetcher<any>(`/products/${id}`, {
+    revalidate: 60,
+    tags: ["product", id.toString()],
+  })
+  return res.data.product
+}
+
 export async function getRecentProducts(): Promise<ProductType[]> {
   const res = await fetcher<any>("/home/latest-products", {
     revalidate: 60,

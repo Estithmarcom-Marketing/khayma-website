@@ -10,6 +10,9 @@ import { Swiper, SwiperSlide } from "swiper/react"
 import { FreeMode } from "swiper/modules"
 import "swiper/css"
 import "swiper/css/free-mode"
+import { RenderElementLocale } from "@/helper/render-element-locale"
+import { useLocale } from "@/hooks/use-locale"
+import { getTranslator } from "@/lib/i18n"
 
 export default function ProductDetailsClient({
   product,
@@ -18,6 +21,8 @@ export default function ProductDetailsClient({
 }) {
   const [selectedImage, setSelectedImage] = useState(0)
   const [isLightboxOpen, setIsLightboxOpen] = useState(false)
+  const locale = useLocale();
+  const { t } = getTranslator(locale);
 
   const images = [productImg, productImg, productImg, productImg, productImg, productImg, productImg]
 
@@ -28,7 +33,7 @@ export default function ProductDetailsClient({
 
   return (
     <>
-      <div className="py-10">
+      <div className="py-10 flex gap-20">
         <div className="max-w-2xl">
           <div
             className="mb-4 cursor-pointer overflow-hidden rounded-lg"
@@ -43,29 +48,14 @@ export default function ProductDetailsClient({
 
           <Swiper
             slidesPerView={3}
-            spaceBetween={12}
             freeMode={true}
             modules={[FreeMode]}
-            breakpoints={{
-              320: {
-                slidesPerView: 3,
-                spaceBetween: 8,
-              },
-              640: {
-                slidesPerView: 4,
-                spaceBetween: 12,
-              },
-              768: {
-                slidesPerView: 5,
-                spaceBetween: 12,
-              },
-            }}
             className="thumbnail-swiper max-w-75 m-0! select-none"
           >
             {images.map((img, index) => (
               <SwiperSlide key={index}>
                 <div
-                  className={`w-full aspect-square cursor-pointer rounded-md overflow-hidden border-2 transition-all ${
+                  className={`w-full aspect-square cursor-pointer max-w-22 rounded-md overflow-hidden border-2 transition-all ${
                     selectedImage === index
                       ? "border-(--main-color) opacity-100"
                       : "border-gray-300 opacity-60 hover:opacity-100"
@@ -82,10 +72,14 @@ export default function ProductDetailsClient({
             ))}
           </Swiper>
         </div>
+        <div>
+          <h1 className="text-2xl font-bold">{RenderElementLocale("name", locale, product)}</h1>
+          <p className="py-8 text-sm text-[#666]">{RenderElementLocale("description", locale, product)}</p>
+        </div>
       </div>
 
       {isLightboxOpen && (
-        <div className="fixed inset-0 z-50 bg-black bg-opacity-90 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4">
           <button
             onClick={() => setIsLightboxOpen(false)}
             className="absolute top-4 right-4 text-white text-4xl font-bold hover:text-gray-300 z-50"

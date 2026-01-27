@@ -20,4 +20,5 @@ export const bukra = localFont({
   ],
   variable: "--font-bukra",
   display: "swap",
+  preload: false,
 })

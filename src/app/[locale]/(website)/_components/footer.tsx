@@ -30,7 +30,6 @@ export default function Footer() {
     <div className="bg-[#F6F6F6]">
       <div className="container">
         <ul className="flex flex-wrap border-b py-10 gap-x-5 gap-y-10 flex-col lg:flex-row justify-between">
-          
           {/* Logo & Description */}
           <li className="max-w-90 space-y-5">
             <Image src={logoImg} alt={t("footer.logoAlt")} width={200} />
@@ -38,22 +37,34 @@ export default function Footer() {
 
             <ul className="flex gap-2">
               <li>
-                <Link className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block" href="/">
+                <Link
+                  className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block"
+                  href="/"
+                >
                   <Facebook size={14} />
                 </Link>
               </li>
               <li>
-                <Link className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block" href="/">
+                <Link
+                  className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block"
+                  href="/"
+                >
                   <Twitter size={14} />
                 </Link>
               </li>
               <li>
-                <Link className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block" href="/">
+                <Link
+                  className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block"
+                  href="/"
+                >
                   <Instagram size={14} />
                 </Link>
               </li>
               <li>
-                <Link className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block" href="/">
+                <Link
+                  className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block"
+                  href="/"
+                >
                   <Linkedin size={14} />
                 </Link>
               </li>
@@ -104,7 +115,10 @@ export default function Footer() {
             <p className="font-bold mb-2">{t("footer.contact")}</p>
             <ul className="space-y-2">
               <li>
-                <Link className="text-[#666] hover:underline flex gap-2 items-center" href="/">
+                <Link
+                  className="text-[#666] hover:underline flex gap-2 items-center"
+                  href="/"
+                >
                   <Phone size={18} />
                   <span>{t("footer.phone")}</span>
                 </Link>
@@ -125,16 +139,53 @@ export default function Footer() {
         {/* Bottom */}
         <div className="py-5 flex flex-col sm:flex-row justify-between items-center">
           <p className="text-[12px]">
-            {t("footer.rights")} <span className="font-bold text-(--main-color)">© {year}</span>
+            {t("footer.rights")}{" "}
+            <span className="font-bold text-(--main-color)">© {year}</span>
           </p>
 
           <ul className="flex gap-1 flex-wrap">
-            <Image src={mastercard} alt="Mastercard" width={30} />
-            <Image src={tabby} alt="Tabby" width={30} />
-            <Image src={tamara} alt="Tamara" width={30} />
-            <Image src={mada} alt="Mada" width={30} />
-            <Image src={visa} alt="Visa" width={30} />
-            <Image src={applepay} alt="Apple Pay" width={30} />
+            <Image
+              src={mastercard}
+              alt="Mastercard"
+              width={30}
+              height={30}
+              style={{ height: "auto" }}
+            />
+            <Image
+              src={tabby}
+              alt="Tabby"
+              width={30}
+              height={30}
+              style={{ height: "auto" }}
+            />
+            <Image
+              src={tamara}
+              alt="Tamara"
+              width={30}
+              height={30}
+              style={{ height: "auto" }}
+            />
+            <Image
+              src={mada}
+              alt="Mada"
+              width={30}
+              height={30}
+              style={{ height: "auto" }}
+            />
+            <Image
+              src={visa}
+              alt="Visa"
+              width={30}
+              height={30}
+              style={{ height: "auto" }}
+            />
+            <Image
+              src={applepay}
+              alt="Apple Pay"
+              width={30}
+              height={30}
+              style={{ height: "auto" }}
+            />
           </ul>
         </div>
       </div>

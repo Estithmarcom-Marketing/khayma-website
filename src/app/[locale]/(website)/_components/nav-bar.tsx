@@ -90,6 +90,7 @@ export default function NavBar() {
                 alt="alkimah logo"
                 width={120}
                 height={54}
+                style={{ width: "auto" }}
                 className="object-contain"
               />
             </Link>
@@ -100,7 +101,9 @@ export default function NavBar() {
 
             <div className="flex items-center gap-3">
               {user ? (
-                <button className="text-[#666] cursor-pointer hidden sm:flex text-[12px] gap-2 items-center hover:underline">{t("welcome") + `, ${user.name}`}</button>
+                <button className="text-[#666] cursor-pointer hidden sm:flex text-[12px] gap-2 items-center hover:underline">
+                  {t("welcome") + `, ${user.name}`}
+                </button>
               ) : (
                 <Link
                   href={`/login`}

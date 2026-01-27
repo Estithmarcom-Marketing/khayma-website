@@ -27,5 +27,5 @@ export interface ProductType {
   images: imagesType[]
   rating: number
   price: number
-  variation: ProductVariationType[]
+  variations: ProductVariationType[]
 }

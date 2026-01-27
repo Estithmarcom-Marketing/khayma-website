@@ -23,9 +23,11 @@ export default function SingleProduct({ product }: { product?: ProductType }) {
         <div className="relative w-full aspect-square">
           <Image
             fill
-            src={product?.images[0]?.url ?? image_placeholder}
+            src={product?.images[0]?.url || image_placeholder}
             alt={product?.images[0]?.name || "no image"}
             className="object-cover aspect-square"
+            loading={product?.images[0]?.url ? "lazy" : "eager"}
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
         </div>
       </div>
@@ -37,14 +39,20 @@ export default function SingleProduct({ product }: { product?: ProductType }) {
       </h6>
       <div className="flex gap-2 mt-2 items-center">
         <p className="text-lg font-bold text-(--main-color)">
-          {product?.price} {t("currency")}
+          {(product?.min_price || 0) - (product?.max_offer || 0)}{" "}
+          {t("currency")}
         </p>
-        <span className="text-[12px] text-[#666]">
-          <del>17 {t("currency")}</del>
-        </span>
+        {product?.max_offer && (
+          <span className="text-[12px] text-[#666]">
+            <del>{product?.min_price} {t("currency")}</del>
+          </span>
+        )}
       </div>
 
-      <Link href={`/product-details/${product?.id}`} className="mt-4 bg-(--main-color) hover:bg-(--main-hover-color) text-white rounded-sm flex justify-center items-center h-12 w-full duration-300">
+      <Link
+        href={`/product-details/${RenderElementLocale("slug", locale, product)}`}
+        className="mt-4 bg-(--main-color) hover:bg-(--main-hover-color) text-white rounded-sm flex justify-center items-center h-12 w-full duration-300"
+      >
         {t("product.viewProduct")}
       </Link>
 

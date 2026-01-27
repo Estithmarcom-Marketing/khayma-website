@@ -7,7 +7,7 @@ export interface ProductVariationType {
   price: number
   stock_quantity: number
   is_active: boolean
-  offer: null
+  offer: number
   offer_expired_date: null
   color: ColorType
   size: {

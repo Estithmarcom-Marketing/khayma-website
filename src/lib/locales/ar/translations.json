@@ -59,6 +59,7 @@
   "offers.img": "العروض",
   "buttons.showall": "عرض الكل",
   "bestSelling.title": "المنتجات الأكثر مبيعا",
+  "similarProducts.title": "منتجات مشابهه",
   "recentlyListed.title": "وصل حديثا",
   "featuredProducts.title": "المنتجات المميزة",
   "suggested.title": "مقترحة لك",
@@ -134,5 +135,11 @@
   "address.createSuccess": "تم إضافة العنوان بنجاح",
   "address.updateSuccess": "تم تحديث العنوان بنجاح",
   "address.delete": "حذف هذا العنوان",
-  "address.deleteSuccess": "تم حذف العوان بنجاح"
+  "address.deleteSuccess": "تم حذف العوان بنجاح",
+  "product.noVariations": "لا توجد خيارات متاحة لهذا المنتج.",
+  "product.sizes": "المقاسات",
+  "product.colors": "الألوان",
+  "product.sku": "رمز المنتج:",
+  "product.onlyLeft": "فقط متبقي",
+  "product.closeGallery": "إغلاق"
 }

@@ -25,7 +25,11 @@ export interface ProductType {
   slug_ar: string
   slug_en: string
   images: imagesType[]
-  rating: number
-  price: number
+  rating: {
+    average: number
+    count: number
+  }
+  min_price: number
+  max_offer: number
   variations: ProductVariationType[]
 }

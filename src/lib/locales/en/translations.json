@@ -59,6 +59,7 @@
   "offers.img": "Offers",
   "buttons.showall": "Show all",
   "bestSelling.title": "Bestselling products",
+  "similarProducts.title": "Similar Products",
   "recentlyListed.title": "Recently Listed",
   "featuredProducts.title": "Featured Products",
   "suggested.title": "Suggested for you",
@@ -134,5 +135,11 @@
   "address.createSuccess": "Address added successfully",
   "address.updateSuccess": "Address updated successfully",
   "address.delete": "Delete this address",
-  "address.deleteSuccess": "Address deleted successfully"
+  "address.deleteSuccess": "Address deleted successfully",
+  "product.noVariations": "No variations available for this product.",
+  "product.sizes": "Sizes",
+  "product.colors": "Colors",
+  "product.sku": "SKU:",
+  "product.onlyLeft": "only left",
+  "product.closeGallery": "Close"
 }

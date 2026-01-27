@@ -1,0 +1,329 @@
+"use client"
+
+import { ProductType } from "@/lib/types/product"
+import productImg from "@/assets/product.jpg"
+import Image from "next/image"
+import { useState, useMemo, useEffect } from "react"
+import ImageGallery from "react-image-gallery"
+import "react-image-gallery/styles/css/image-gallery.css"
+import { Swiper, SwiperSlide } from "swiper/react"
+import { FreeMode } from "swiper/modules"
+import "swiper/css"
+import "swiper/css/free-mode"
+import { RenderElementLocale } from "@/helper/render-element-locale"
+import { useLocale } from "@/hooks/use-locale"
+import { getTranslator } from "@/lib/i18n"
+import { Button } from "@/components/ui/button"
+import PaymentMethods from "@/components/payment-methods"
+import { useQuery } from "@tanstack/react-query"
+import useAxios from "@/hooks/use-axios"
+import { getProductVariation } from "@/lib/apis/productsClient"
+import ProductDetailsSkeleton from "./product-details-skeleton"
+import { ShoppingCart } from "lucide-react"
+import SimilarProducts from "./similar-products"
+
+export default function ProductDetailsClient({
+  product,
+}: {
+  product: ProductType
+}) {
+  const [selectedImage, setSelectedImage] = useState(0)
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false)
+  const [selectedVariationId, setSelectedVariationId] = useState<number>(0)
+  const locale = useLocale()
+  const Axios = useAxios()
+  const { t } = getTranslator(locale)
+
+  const { data: variations, isLoading: isLoadingVariations } = useQuery({
+    queryKey: ["variations", product.id],
+    queryFn: () => getProductVariation(Axios, product.id),
+  })
+
+  const selectedVariation = useMemo(() => {
+    return variations?.find((v) => v.id === selectedVariationId)
+  }, [variations, selectedVariationId])
+
+  const availableColors = useMemo(() => {
+    const colorMap = new Map()
+    variations?.forEach((variation) => {
+      if (variation.color && !colorMap.has(variation.color.id)) {
+        colorMap.set(variation.color.id, variation.color)
+      }
+    })
+    return Array.from(colorMap.values())
+  }, [variations])
+
+  const availableSizes = useMemo(() => {
+    const sizeMap = new Map()
+    variations?.forEach((variation) => {
+      if (variation.size && !sizeMap.has(variation.size.id)) {
+        sizeMap.set(variation.size.id, variation.size)
+      }
+    })
+    return Array.from(sizeMap.values())
+  }, [variations])
+
+  useEffect(() => {
+    if (variations && variations.length > 0 && selectedVariationId === 0) {
+      setSelectedVariationId(variations[0].id)
+    }
+  }, [variations, selectedVariationId])
+
+  const isColorAvailable = (colorId: number) => {
+    if (!selectedVariation) return false
+    return variations?.some(
+      (v) =>
+        v.color.id === colorId &&
+        v.size.id === selectedVariation.size.id &&
+        v.is_active &&
+        v.stock_quantity > 0,
+    )
+  }
+
+  const handleColorSelect = (colorId: number) => {
+    if (!selectedVariation) return
+
+    let newVariation = variations?.find(
+      (v) =>
+        v.color.id === colorId &&
+        v.size.id === selectedVariation.size.id &&
+        v.is_active &&
+        v.stock_quantity > 0,
+    )
+
+    if (newVariation) {
+      setSelectedVariationId(newVariation.id)
+    }
+  }
+
+  const handleSizeSelect = (sizeId: number) => {
+    const newVariation = variations?.find(
+      (v) => v.size.id === sizeId && v.is_active && v.stock_quantity > 0,
+    )
+
+    if (newVariation) {
+      setSelectedVariationId(newVariation.id)
+    }
+  }
+
+  // if (!variations || variations.length === 0) {
+  //   return (
+  //     <div className="py-10">
+  //       <p className="text-center text-gray-500">{t("product.noVariations")}</p>
+  //     </div>
+  //   )
+  // }
+
+  const galleryImages = product.images.map((img) => ({
+    original: img.url,
+    thumbnail: img.url,
+  }))
+
+  return (
+    <>
+      {isLoadingVariations ? (
+        <ProductDetailsSkeleton />
+      ) : (
+        <div className="py-10 flex flex-col md:flex-row gap-20">
+          <div className="max-w-2xl">
+            <div
+              className="mb-4 relative aspect-square w-full md:w-100 cursor-pointer flex justify-center overflow-hidden rounded-md"
+              onClick={() => setIsLightboxOpen(true)}
+            >
+              <Image
+                src={product.images[selectedImage].url}
+                alt={product.images[selectedImage].name}
+                className="aspect-square object-cover hover:scale-105 transition-transform duration-300"
+                fill
+              />
+            </div>
+
+            <Swiper
+              slidesPerView="auto"
+              freeMode={true}
+              modules={[FreeMode]}
+              className="thumbnail-swiper max-w-100 select-none"
+            >
+              {product.images.map((img, index) => (
+                <SwiperSlide
+                  key={index}
+                  className={`w-full aspect-square cursor-pointer max-w-30 overflow-hidden border-2 transition-all ${
+                    selectedImage === index
+                      ? "border-(--main-color) opacity-100"
+                      : "border-gray-300 opacity-60 hover:opacity-100"
+                  }`}
+                  onClick={() => setSelectedImage(index)}
+                >
+                  <Image
+                    src={img.url}
+                    alt={img.name}
+                    className="aspect-square object-cover w-full h-full"
+                    fill
+                  />
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          </div>
+          <div>
+            <h1 className="text-3xl duration-300 sm:text-4xl font-bold">
+              {RenderElementLocale("name", locale, product)}
+            </h1>
+            <p className="py-4 text-sm text-[#666]">
+              {RenderElementLocale("description", locale, product)}
+            </p>
+
+            {/* Price */}
+            {selectedVariation && (
+              <div className="py-4">
+                <div className="flex items-center gap-3">
+                  {selectedVariation.offer ? (
+                    <>
+                      <span className="text-2xl font-bold text-(--main-color)">
+                        {selectedVariation.offer} {t("currency")}
+                      </span>
+                      <span className="text-lg text-gray-400 line-through">
+                        {selectedVariation.price} {t("currency")}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-2xl font-bold text-(--main-color)">
+                      {selectedVariation.price} {t("currency")}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Sizes */}
+            <div className="py-4">
+              <h4 className="text-sm text-[#666] mb-2">{t("product.sizes")}</h4>
+              <ul className="flex flex-wrap gap-2">
+                {availableSizes.map((size) => {
+                  const isSelected = selectedVariation?.size.id === size.id
+
+                  return (
+                    <li key={size.id}>
+                      <button
+                        onClick={() => handleSizeSelect(size.id)}
+                        className={`p-1 px-3 border rounded-sm text-[12px] transition-all cursor-pointer ${
+                          isSelected
+                            ? "border-gray-900 bg-gray-900 text-white"
+                            : "border-gray-300 text-[#666] hover:border-gray-900"
+                        }`}
+                      >
+                        {RenderElementLocale("name", locale, size)}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+
+            {/* Colors */}
+            <div className="py-4">
+              <h4 className="text-sm mb-2 text-[#666]">
+                {t("product.colors")}
+              </h4>
+              <ul className="flex flex-wrap gap-4">
+                {availableColors.map((color) => {
+                  const isAvailable = isColorAvailable(color.id)
+                  const isSelected = selectedVariation?.color.id === color.id
+
+                  return (
+                    <li key={color.id}>
+                      <button
+                        onClick={() => handleColorSelect(color.id)}
+                        disabled={!isAvailable}
+                        className={`w-8 h-8 rounded-full border-2 transition-all ${
+                          isSelected
+                            ? "border-gray-900 ring-2 ring-gray-400 ring-offset-2"
+                            : isAvailable
+                              ? "border-gray-200 hover:border-gray-400 cursor-pointer"
+                              : "border-gray-200 opacity-50 cursor-not-allowed"
+                        }`}
+                        style={{ backgroundColor: color.code }}
+                        title={RenderElementLocale("name", locale, color)}
+                        aria-label={RenderElementLocale("name", locale, color)}
+                      >
+                        {isSelected && (
+                          <svg
+                            className="w-4 h-4 text-white mx-auto drop-shadow-lg"
+                            fill="none"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="3"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path d="M5 13l4 4L19 7"></path>
+                          </svg>
+                        )}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+
+            <Button
+              className="py-4 w-full font-bold text-xl h-12"
+              disabled={
+                !selectedVariation ||
+                selectedVariation.stock_quantity === 0 ||
+                !selectedVariation.is_active
+              }
+            >
+              <span>
+                <ShoppingCart />
+              </span>{" "}
+              <p>{t("product.addToCart")}</p>
+            </Button>
+            <div className="py-4">
+              <div className="p-2 bg-[#F7F7F7]">
+                <PaymentMethods />
+              </div>
+            </div>
+            {selectedVariation && (
+              <div className="mt-2 text-[12px] text-[#666]">
+                <span>
+                  {t("product.sku")} {selectedVariation.sku}
+                </span>
+                {selectedVariation.stock_quantity < 10 && (
+                  <span className="ml-4">
+                    ({selectedVariation.stock_quantity} {t("product.onlyLeft")})
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {isLightboxOpen && (
+        <div className="fixed inset-0 max-h-screen z-50 bg-black/95 flex items-center justify-center p-4">
+          <button
+            onClick={() => setIsLightboxOpen(false)}
+            className="absolute top-4 cursor-pointer right-4 text-white text-4xl font-bold hover:text-gray-300 z-50"
+            aria-label={t("product.closeGallery")}
+          >
+            ×
+          </button>
+          <div className="w-full max-w-5xl">
+            <ImageGallery
+              items={galleryImages}
+              startIndex={selectedImage}
+              showPlayButton={false}
+              showFullscreenButton={true}
+              showThumbnails={true}
+              thumbnailPosition="bottom"
+            />
+          </div>
+        </div>
+      )}
+
+      <div>
+        <SimilarProducts />
+      </div>
+    </>
+  )
+}

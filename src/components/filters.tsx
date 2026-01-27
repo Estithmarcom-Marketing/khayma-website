@@ -14,6 +14,7 @@ import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
 import { ColorType } from "@/lib/types/color"
 import { CategoryType } from "@/lib/types/category"
+import { RenderElementLocale } from "@/helper/render-element-locale"
 
 interface FiltersProps {
   isDrawer?: boolean
@@ -254,21 +255,6 @@ export default function Filters({
 
   const activeFiltersCount = getActiveFiltersCount()
 
-  const getCategoryName = (category: CategoryType) => {
-    return locale === "ar" ? category.name_ar : category.name_en
-  }
-
-  const getSubcategoryName = (subcategory: {
-    name_ar: string
-    name_en: string
-  }) => {
-    return locale === "ar" ? subcategory.name_ar : subcategory.name_en
-  }
-
-  const getColorName = (color: ColorType) => {
-    return locale === "ar" ? color.name_ar : color.name_en
-  }
-
   return (
     <div
       className={`${isDrawer ? "w-full" : "w-72"} pb-5 rounded-sm shadow-sm`}
@@ -358,7 +344,7 @@ export default function Filters({
                             />
                             <CollapsibleTrigger className="flex items-center flex-1 justify-between text-sm text-gray-700 hover:text-gray-900 cursor-pointer">
                               <label className="cursor-pointer">
-                                {getCategoryName(category)}
+                                {RenderElementLocale("name", locale, category)}
                               </label>
                               <ChevronDown className="h-3.5 w-3.5 text-gray-500 transition-transform duration-200 group-data-[state=open]/subcollapsible:rotate-180" />
                             </CollapsibleTrigger>
@@ -382,7 +368,7 @@ export default function Filters({
                                   htmlFor={`subcategory-${sub.id}`}
                                   className="text-[12px] flex-1 text-gray-600 hover:text-gray-900 cursor-pointer"
                                 >
-                                  {getSubcategoryName(sub)}
+                                  {RenderElementLocale("name", locale, sub)}
                                 </label>
                               </div>
                             ))}
@@ -405,7 +391,7 @@ export default function Filters({
                           htmlFor={`category-${category.id}`}
                           className="text-sm text-gray-700 hover:text-gray-900 cursor-pointer flex-1"
                         >
-                          {getCategoryName(category)}
+                          {RenderElementLocale("name", locale, category)}
                         </label>
                       </div>
                     )
@@ -473,7 +459,8 @@ export default function Filters({
                           : "border-gray-200"
                       }`}
                       style={{ backgroundColor: color.code }}
-                      title={getColorName(color)}
+                      title={RenderElementLocale("name", locale, color)}
+                      aria-label={RenderElementLocale("name", locale, color)}
                     >
                       {selectedColors.includes(color.id) && (
                         <svg

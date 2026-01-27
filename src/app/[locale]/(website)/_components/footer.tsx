@@ -1,6 +1,7 @@
 "use client"
 
 import logoImg from "@/assets/alkhimah-logo-1.png"
+import PaymentMethods from "@/components/payment-methods"
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
 import {
@@ -13,13 +14,6 @@ import {
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-
-import mastercard from "@/assets/paying/mastercard.svg"
-import tabby from "@/assets/paying/tabby.svg"
-import tamara from "@/assets/paying/tamara.svg"
-import visa from "@/assets/paying/visa.svg"
-import applepay from "@/assets/paying/applepay.svg"
-import mada from "@/assets/paying/mada.svg"
 
 export default function Footer() {
   const locale = useLocale()
@@ -143,50 +137,7 @@ export default function Footer() {
             <span className="font-bold text-(--main-color)">© {year}</span>
           </p>
 
-          <ul className="flex gap-1 flex-wrap">
-            <Image
-              src={mastercard}
-              alt="Mastercard"
-              width={30}
-              height={30}
-              style={{ height: "auto" }}
-            />
-            <Image
-              src={tabby}
-              alt="Tabby"
-              width={30}
-              height={30}
-              style={{ height: "auto" }}
-            />
-            <Image
-              src={tamara}
-              alt="Tamara"
-              width={30}
-              height={30}
-              style={{ height: "auto" }}
-            />
-            <Image
-              src={mada}
-              alt="Mada"
-              width={30}
-              height={30}
-              style={{ height: "auto" }}
-            />
-            <Image
-              src={visa}
-              alt="Visa"
-              width={30}
-              height={30}
-              style={{ height: "auto" }}
-            />
-            <Image
-              src={applepay}
-              alt="Apple Pay"
-              width={30}
-              height={30}
-              style={{ height: "auto" }}
-            />
-          </ul>
+          <PaymentMethods />
         </div>
       </div>
     </div>

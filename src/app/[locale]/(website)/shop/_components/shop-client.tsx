@@ -32,7 +32,7 @@ import { getFilteredProductsClient } from "@/lib/apis/productsClient"
 import SingleProductSkeleton from "@/components/single-product-skeleton"
 import { getBrands } from "@/lib/apis/brand"
 
-export default function ShopClient({filterParams: initialFilterParams}: {filterParams: string}) {
+export default function ShopClient() {
   const locale = useLocale()
   const { t } = getTranslator(locale)
   const searchParams = useSearchParams()
@@ -42,7 +42,7 @@ export default function ShopClient({filterParams: initialFilterParams}: {filterP
   const search = searchParams.get("search")
   const sortBy = searchParams.get("sort_by")
   const orderBy = searchParams.get("order_by")
-  
+
   const sortType = useMemo(() => {
     if (sortBy === "min_price" && orderBy === "desc") return "highest"
     if (sortBy === "min_price" && orderBy === "asc") return "lowest"
@@ -50,22 +50,30 @@ export default function ShopClient({filterParams: initialFilterParams}: {filterP
     return "latest"
   }, [sortBy, orderBy])
 
-  const isFirstRender = useRef(true)
+  const ALLOWED_PARAMS = [
+    "min_price",
+    "max_price",
+    "categories[]",
+    "brands[]",
+    "rating",
+    "has_offer",
+    "colors[]",
+    "search",
+    "order_by",
+    "sort_by",
+  ] as const
 
   const filterParams = useMemo(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      return initialFilterParams
-    }
-
     const params = new URLSearchParams()
+
     searchParams.forEach((value, key) => {
-      params.append(key, value)
+      if (ALLOWED_PARAMS.includes(key as any)) {
+        params.append(key, value)
+      }
     })
 
-    return params.toString() ? `?${params.toString()}` : ""
-  }, [searchParams, initialFilterParams])
-
+    return params.toString() ? `?${params.toString()}` : null
+  }, [searchParams])
 
   const sortOptions = [
     { value: "latest", label: t("shop.sortLatest") },
@@ -76,10 +84,10 @@ export default function ShopClient({filterParams: initialFilterParams}: {filterP
 
   const handleSortChange = (value: string) => {
     const params = new URLSearchParams(searchParams.toString())
-    
+
     params.delete("sort_by")
     params.delete("order_by")
-    
+
     if (value === "latest") {
     } else if (value === "oldest") {
       params.set("order_by", "asc")
@@ -90,7 +98,7 @@ export default function ShopClient({filterParams: initialFilterParams}: {filterP
       params.set("sort_by", "min_price")
       params.set("order_by", "asc")
     }
-    
+
     router.push(`${pathname}?${params.toString()}`)
   }
 
@@ -142,7 +150,12 @@ export default function ShopClient({filterParams: initialFilterParams}: {filterP
               {!categories || !colors || !brands ? (
                 <Skeleton className="w-full! h-full!" />
               ) : (
-                <Filters isDrawer categories={categories} colors={colors} brands={brands} />
+                <Filters
+                  isDrawer
+                  categories={categories}
+                  colors={colors}
+                  brands={brands}
+                />
               )}
             </div>
           </DrawerContent>
@@ -197,7 +210,9 @@ export default function ShopClient({filterParams: initialFilterParams}: {filterP
               ))}
             </div>
           ) : (
-            <p className="text-center mt-10 text-[#666] text-sm">{t("shop.noProducts")}</p>
+            <p className="text-center mt-10 text-[#666] text-sm">
+              {t("shop.noProducts")}
+            </p>
           )}
         </div>
       </div>

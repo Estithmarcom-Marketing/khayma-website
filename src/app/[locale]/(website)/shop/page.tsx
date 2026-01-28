@@ -42,7 +42,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
 
   const filterParams = params.toString()
     ? `?${params.toString()}`
-    : ""
+    : null
 
   const queryClient = new QueryClient()
 
@@ -54,7 +54,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <div className="container">
-        <ShopClient filterParams={filterParams} />
+        <ShopClient />
       </div>
     </HydrationBoundary>
   )

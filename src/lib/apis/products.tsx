@@ -1,10 +1,10 @@
 import { fetcher } from "../fetch-server"
 import { ProductType } from "../types/product"
 
-export async function getFilteredProductsServer(filterParams: string): Promise<ProductType[]> {
-  const res = await fetcher<any>(`/products${filterParams}`, {
+export async function getFilteredProductsServer(filterParams: string | null): Promise<ProductType[]> {
+  const res = await fetcher<any>(`/products${filterParams ? filterParams : ""}`, {
     revalidate: 60,
-    tags: ["products", filterParams],
+    tags: ["products", filterParams ? filterParams : ""],
   })
   return res.data.products
 }

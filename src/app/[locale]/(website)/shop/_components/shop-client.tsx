@@ -10,17 +10,40 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useMemo, useRef } from "react"
+import { useMemo } from "react"
 import { ListFilter } from "lucide-react"
 import Filters from "@/components/filters"
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer"
+import dynamic from "next/dynamic"
+
+export const Drawer = dynamic(
+  () => import("@/components/ui/drawer").then((mod) => mod.Drawer),
+  { ssr: false },
+)
+
+export const DrawerContent = dynamic(
+  () => import("@/components/ui/drawer").then((mod) => mod.DrawerContent),
+  { ssr: false },
+)
+
+export const DrawerDescription = dynamic(
+  () => import("@/components/ui/drawer").then((mod) => mod.DrawerDescription),
+  { ssr: false },
+)
+
+export const DrawerHeader = dynamic(
+  () => import("@/components/ui/drawer").then((mod) => mod.DrawerHeader),
+  { ssr: false },
+)
+
+export const DrawerTitle = dynamic(
+  () => import("@/components/ui/drawer").then((mod) => mod.DrawerTitle),
+  { ssr: false },
+)
+
+export const DrawerTrigger = dynamic(
+  () => import("@/components/ui/drawer").then((mod) => mod.DrawerTrigger),
+  { ssr: false },
+)
 import { useSearchParams, useRouter, usePathname } from "next/navigation"
 import useAxios from "@/hooks/use-axios"
 import { useQuery } from "@tanstack/react-query"

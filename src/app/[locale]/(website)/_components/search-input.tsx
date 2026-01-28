@@ -13,43 +13,41 @@ import { RenderElementLocale } from "@/helper/render-element-locale"
 import Image from "next/image"
 import image_placeholder from "@/assets/image_placeholder.jpg"
 import useAxios from "@/hooks/use-axios"
+import { useQuery } from "@tanstack/react-query"
 
 export default function SearchInput() {
   const locale = useLocale()
   const { t } = getTranslator(locale)
   const [searchQuery, setSearchQuery] = useState<string>("")
-  const [filteredProducts, setFilteredProducts] = useState<ProductType[]>([])
-  const [isLoading, setIsLoading] = useState<boolean>(false)
+  const [debouncedQuery, setDebouncedQuery] = useState<string>("")
   const [showDropdown, setShowDropdown] = useState<boolean>(false)
+  const [loading, setLoading] = useState<boolean>(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const Axios = useAxios()
 
-  const searchProducts = async (query: string) => {
-    try {
-      if (!query.trim()) {
-        setFilteredProducts([])
-      } else {
-        const results = await getFilteredProductsClient(
-          Axios,
-          `?search=${encodeURIComponent(query)}`,
-        )
-        setFilteredProducts(results)
-      }
-    } catch (error) {
-      console.error("Search error:", error)
-      setFilteredProducts([])
-    } finally {
-      setIsLoading(false)
-    }
-  }
+  const { data: searchProducts } = useQuery({
+    queryKey: ["products", debouncedQuery],
+    queryFn: () =>
+      getFilteredProductsClient(
+        Axios,
+        `?search=${encodeURIComponent(debouncedQuery)}`,
+      ),
+    enabled: !!debouncedQuery.trim(),
+  })
+
+  useEffect(() => {
+    setLoading(false)
+  }, [searchProducts])
 
   const debouncedSearch = useCallback(
-    debounce((query: string) => searchProducts(query), 500),
+    debounce((query: string) => {
+      setDebouncedQuery(query)
+    }, 500),
     [],
   )
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setIsLoading(true)
+    setLoading(true)
     const value = e.target.value
     setSearchQuery(value)
     setShowDropdown(true)
@@ -57,10 +55,15 @@ export default function SearchInput() {
     if (value.trim()) {
       debouncedSearch(value)
     } else {
-      setFilteredProducts([])
-      setIsLoading(false)
+      setDebouncedQuery("")
     }
   }
+
+  useEffect(() => {
+    return () => {
+      debouncedSearch.cancel()
+    }
+  }, [debouncedSearch])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -94,6 +97,8 @@ export default function SearchInput() {
     )
   }
 
+  const filteredProducts = searchProducts || []
+
   return (
     <div className="relative" ref={dropdownRef}>
       <Input
@@ -104,7 +109,7 @@ export default function SearchInput() {
         onFocus={() => setShowDropdown(true)}
       />
       <Link
-        className="py-2 h-full flex justify-center items-center px-5 bg-(--main-color) w-fit rounded-e-full border-s-transparent duration-300 hover:bg-(--main-hover-color) absolute end-0 top-0 border"
+        className="py-2 h-full flex justify-center items-center px-5 bg-[var(--main-color)] w-fit rounded-e-full border-s-transparent duration-300 hover:bg-[var(--main-hover-color)] absolute end-0 top-0 border"
         href={`?search=${encodeURIComponent(searchQuery)}`}
         onClick={() => setShowDropdown(false)}
       >
@@ -114,7 +119,7 @@ export default function SearchInput() {
       {/* Dropdown */}
       {showDropdown && searchQuery.trim() && (
         <div className="absolute top-full mt-2 w-full bg-white rounded-lg shadow-lg border border-gray-200 z-50">
-          {isLoading ? (
+          {loading ? (
             <div className="p-4 text-center">
               <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-solid border-current border-e-transparent align-[-0.125em] motion-reduce:animate-[spin_1.5s_linear_infinite]" />
               <p className="mt-2 text-sm text-gray-600">
@@ -131,8 +136,8 @@ export default function SearchInput() {
                   onClick={() => setShowDropdown(false)}
                 >
                   <Image
-                    src={product.images[0]?.url || image_placeholder}
-                    alt={product.images[0]?.name || "no image"}
+                    src={product.images?.[0]?.url || image_placeholder}
+                    alt={product.images?.[0]?.name || "no image"}
                     width={80}
                     height={80}
                     className="object-cover aspect-square rounded"
@@ -141,14 +146,17 @@ export default function SearchInput() {
                     <h3 className="font-medium text-sm text-gray-900">
                       {RenderElementLocale("name", locale, product)}
                     </h3>
-                    {renderStars(2)}
+                    {renderStars(0)}
                     <div className="flex items-end gap-2">
-                      <p className="text-sm text-(--main-color) font-semibold mt-1">
-                        30 ريال
+                      <p className="text-sm text-[var(--main-color)] font-semibold mt-1">
+                        {product.min_price - product.max_offer}{" "}
+                        {t("currency") || "ريال"}
                       </p>
-                      <del className="text-[11px] text-gray-900 font-semibold mt-1">
-                        60 ريال
-                      </del>
+                      {product.max_offer && (
+                        <del className="text-[11px] text-gray-900 font-semibold mt-1">
+                          {product.min_price} {t("currency") || "ريال"}
+                        </del>
+                      )}
                     </div>
                   </div>
                 </Link>

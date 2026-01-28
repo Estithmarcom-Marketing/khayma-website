@@ -182,7 +182,6 @@ export default function Filters({
   }
 
   const handleColorToggle = (colorId: number) => {
-    console.log("hlaaaaa")
     setSelectedColors((prev) =>
       prev.includes(colorId)
         ? prev.filter((c) => c !== colorId)

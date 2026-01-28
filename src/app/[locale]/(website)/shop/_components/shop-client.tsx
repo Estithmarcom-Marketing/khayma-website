@@ -39,9 +39,16 @@ export default function ShopClient({filterParams: initialFilterParams}: {filterP
   const router = useRouter()
   const pathname = usePathname()
   const Axios = useAxios()
-
   const search = searchParams.get("search")
-  const sortType = searchParams.get("sort") || "latest"
+  const sortBy = searchParams.get("sort_by")
+  const orderBy = searchParams.get("order_by")
+  
+  const sortType = useMemo(() => {
+    if (sortBy === "min_price" && orderBy === "desc") return "highest"
+    if (sortBy === "min_price" && orderBy === "asc") return "lowest"
+    if (orderBy === "asc" && !sortBy) return "oldest"
+    return "latest"
+  }, [sortBy, orderBy])
 
   const isFirstRender = useRef(true)
 
@@ -69,7 +76,21 @@ export default function ShopClient({filterParams: initialFilterParams}: {filterP
 
   const handleSortChange = (value: string) => {
     const params = new URLSearchParams(searchParams.toString())
-    params.set("sort", value)
+    
+    params.delete("sort_by")
+    params.delete("order_by")
+    
+    if (value === "latest") {
+    } else if (value === "oldest") {
+      params.set("order_by", "asc")
+    } else if (value === "highest") {
+      params.set("sort_by", "min_price")
+      params.set("order_by", "desc")
+    } else if (value === "lowest") {
+      params.set("sort_by", "min_price")
+      params.set("order_by", "asc")
+    }
+    
     router.push(`${pathname}?${params.toString()}`)
   }
 

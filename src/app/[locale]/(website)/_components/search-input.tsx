@@ -109,7 +109,7 @@ export default function SearchInput() {
         onFocus={() => setShowDropdown(true)}
       />
       <Link
-        className="py-2 h-full flex justify-center items-center px-5 bg-[var(--main-color)] w-fit rounded-e-full border-s-transparent duration-300 hover:bg-[var(--main-hover-color)] absolute end-0 top-0 border"
+        className="py-2 h-full flex justify-center items-center px-5 bg-(--main-color) w-fit rounded-e-full border-s-transparent duration-300 hover:bg-(--main-hover-color) absolute end-0 top-0 border"
         href={`?search=${encodeURIComponent(searchQuery)}`}
         onClick={() => setShowDropdown(false)}
       >
@@ -148,7 +148,7 @@ export default function SearchInput() {
                     </h3>
                     {renderStars(0)}
                     <div className="flex items-end gap-2">
-                      <p className="text-sm text-[var(--main-color)] font-semibold mt-1">
+                      <p className="text-sm text-(--main-color) font-semibold mt-1">
                         {product.min_price - product.max_offer}{" "}
                         {t("currency") || "ريال"}
                       </p>

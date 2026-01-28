@@ -19,6 +19,8 @@ const ALLOWED_PARAMS = [
   "has_offer",
   "colors[]",
   "search",
+  "order_by",
+  "sort_by",
 ] as const
 
 export default async function ShopPage({ searchParams }: ShopPageProps) {

@@ -19,7 +19,14 @@ export function proxy(request: NextRequest) {
   )
 
   if (hasLocale) {
-    return NextResponse.next()
+    // Extract locale from pathname
+    const locale = pathname.split("/")[1]
+    
+    const response = NextResponse.next()
+    response.headers.set("x-locale", locale)
+    response.headers.set("x-pathname", pathname)
+    
+    return response
   }
 
   const locale =
@@ -28,7 +35,11 @@ export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone()
   url.pathname = `/${locale}${pathname}`
 
-  return NextResponse.redirect(url)
+  const response = NextResponse.redirect(url)
+  response.headers.set("x-locale", locale)
+  response.headers.set("x-pathname", url.pathname)
+
+  return response
 }
 
 export const config = {

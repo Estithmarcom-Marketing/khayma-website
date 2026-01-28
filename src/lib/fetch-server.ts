@@ -9,6 +9,10 @@ type FetcherOptions = {
   cache?: RequestCache
   revalidate?: number
   tags?: string[]
+  next?: {
+    revalidate?: number | false
+    tags?: string[]
+  }
 }
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_BASE_URL!

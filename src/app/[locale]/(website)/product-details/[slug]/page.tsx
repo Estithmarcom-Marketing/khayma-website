@@ -3,6 +3,7 @@ import ProductDetailsClient from "./_components/product-details-client"
 import { Metadata } from "next"
 import { getTranslator, Locale } from "@/lib/i18n"
 import { RenderElementLocale } from "@/helper/render-element-locale"
+import { notFound } from "next/navigation"
 
 type ProductDetailsPageProps = {
   params: Promise<{ slug: string; locale: Locale }>
@@ -17,7 +18,7 @@ export async function generateMetadata({
   const title = RenderElementLocale("meta_title", locale, product)
   const description = RenderElementLocale("meta_description", locale, product)
   const name = RenderElementLocale("name", locale, product)
-  const firstImage = product.images[0]?.url
+  const firstImage = product?.images[0]?.url
 
   return {
     title,
@@ -48,6 +49,10 @@ export default async function ProductDetailsPage({
 }: ProductDetailsPageProps) {
   const { slug } = await params
   const product = await getSingleProduct(slug)
+
+  if(!product){
+    notFound()
+  }
   
   return (
     <div className="container">

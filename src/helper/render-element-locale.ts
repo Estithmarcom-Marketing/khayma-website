@@ -7,7 +7,7 @@ type LocalizedObject = {
 export function RenderElementLocale(
   field: string,
   locale: Locale,
-  data?: LocalizedObject
+  data?: LocalizedObject | null
 ): string {
   if (!data) return ""
 

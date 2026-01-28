@@ -9,12 +9,18 @@ export async function getFilteredProductsServer(filterParams: string | null): Pr
   return res.data.products
 }
 
-export async function getSingleProduct(slug: string): Promise<ProductType> {
-  const res = await fetcher<any>(`/products/${slug}`, {
-    revalidate: 60,
-    tags: ["product", slug],
-  })
-  return res.data.product
+export async function getSingleProduct(slug: string): Promise<ProductType | null> {
+  try {
+    const res = await fetcher<any>(`/products/${slug}`, {
+      next: {
+        revalidate: 60,
+        tags: ["product", slug],
+      }
+    })
+    return res.data?.product || null
+  } catch (error) {
+    return null
+  }
 }
 
 export async function getRecentProducts(): Promise<ProductType[]> {

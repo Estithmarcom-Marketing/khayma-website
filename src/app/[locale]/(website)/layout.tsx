@@ -1,26 +1,20 @@
-import NavBar from "./_components/nav-bar"
+import "@/app/globals.css"
+import React from "react"
 import { ClientLayoutHome } from "./_components/client-layout"
+import NavBar from "./_components/nav-bar"
 import Footer from "./_components/footer"
-import { getUserServer } from "@/lib/apis/auth"
 
-interface HomeLayoutProps {
-  children: React.ReactNode
-  params: Promise<{ locale: string }>
-}
-
-export default async function HomeLayout({
+export default async function LocaleLayout({
   children,
-  params,
-}: HomeLayoutProps) {
-  const { locale } = await params
+}: {
+  children: React.ReactNode
+}) {
 
   return (
-    <>
-      <ClientLayoutHome>
-        <NavBar />
-        <main className="flex-1 pb-10">{children}</main>
-        <Footer />
-      </ClientLayoutHome>
-    </>
+    <ClientLayoutHome>
+      <NavBar />
+      {children}
+      <Footer />
+    </ClientLayoutHome>
   )
 }

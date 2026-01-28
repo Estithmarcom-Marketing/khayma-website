@@ -25,7 +25,7 @@ export interface ProductType {
   slug_ar: string
   slug_en: string
   images: imagesType[]
-  rating: {
+  rating?: {
     average: number
     count: number
   }

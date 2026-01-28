@@ -2,74 +2,216 @@
 
 import Image from "next/image"
 import { Button } from "./ui/button"
-import { BellRing, Heart, Minus, Plus } from "lucide-react"
+import { Heart, Star, Package } from "lucide-react"
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
 import { ProductType } from "@/lib/types/product"
 import { RenderElementLocale } from "@/helper/render-element-locale"
 import image_placeholder from "@/assets/image_placeholder.jpg"
-import { toast } from "sonner"
 import { useMemo } from "react"
-import { useCartStore } from "@/store/cart"
 import Link from "next/link"
+import { ColorType } from "@/lib/types/color"
 
 export default function SingleProduct({ product }: { product?: ProductType }) {
   const locale = useLocale()
   const { t } = getTranslator(locale)
+  const hasTwoImages: boolean = !!product?.images[1]
+
+  const uniqueColors: ColorType[] = useMemo(() => {
+    if (!product?.variations) return []
+    const colorMap = new Map()
+    product.variations.forEach((variation) => {
+      if (variation.is_active && !colorMap.has(variation.color.id)) {
+        colorMap.set(variation.color.id, variation.color)
+      }
+    })
+    return Array.from(colorMap.values())
+  }, [product?.variations])
+
+  const availableSizes = useMemo(() => {
+    if (!product?.variations) return []
+    const sizeMap = new Map()
+    product.variations.forEach((variation) => {
+      if (variation.is_active && !sizeMap.has(variation.size.id)) {
+        sizeMap.set(variation.size.id, variation.size)
+      }
+    })
+    return Array.from(sizeMap.values())
+  }, [product?.variations])
+
+  const discountPercentage = useMemo(() => {
+    if (!product?.max_offer || !product?.min_price) return 0
+    return Math.round((product.max_offer / product.min_price) * 100)
+  }, [product?.max_offer, product?.min_price])
+
+  const hasStock = useMemo(() => {
+    return product?.variations?.some((v) => v.is_active && v.stock_quantity > 0)
+  }, [product?.variations])
+
+  const finalPrice = (product?.min_price || 0) - (product?.max_offer || 0)
 
   return (
-    <div className="relative group p-4 border rounded-md">
-      <div className="w-full">
-        <div className="relative w-full aspect-square">
-          <Image
-            fill
-            src={product?.images[0]?.url || image_placeholder}
-            alt={product?.images[0]?.name || "no image"}
-            className="object-cover aspect-square"
-            loading={product?.images[0]?.url ? "lazy" : "eager"}
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          />
-        </div>
-      </div>
-      <span className="inline-block my-2 text-[10px] px-2 py-1 border rounded-full">
-        {RenderElementLocale("name", locale, product?.category)}
-      </span>
-      <h6 className="mt-2 text-sm font-bold">
-        {RenderElementLocale("name", locale, product)}
-      </h6>
-      <div className="flex gap-2 mt-2 items-center">
-        <p className="text-lg font-bold text-(--main-color)">
-          {(product?.min_price || 0) - (product?.max_offer || 0)}{" "}
-          {t("currency")}
-        </p>
-        {product?.max_offer && (
-          <span className="text-[12px] text-[#666]">
-            <del>{product?.min_price} {t("currency")}</del>
-          </span>
-        )}
-      </div>
-
+    <div className="group relative overflow-hidden rounded-2xl bg-white border border-gray-100 hover:border-gray-200 transition-all duration-500 hover:shadow-2xl hover:shadow-gray-200/50">
+      {/* Image Container with Overlay Effects */}
       <Link
         href={`/product-details/${RenderElementLocale("slug", locale, product)}`}
-        className="mt-4 bg-(--main-color) hover:bg-(--main-hover-color) text-white rounded-sm flex justify-center items-center h-12 w-full duration-300"
+        className="block relative aspect-square overflow-hidden bg-linear-to-br from-gray-50 to-gray-100"
       >
-        {t("product.viewProduct")}
+        {hasTwoImages && (
+          <Image
+            fill
+            src={product?.images[1]?.url || image_placeholder}
+            alt={product?.images[1]?.name || "no image"}
+            className="object-cover transition-transform duration-700 group-hover:scale-110"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          />
+        )}
+
+        <Image
+          fill
+          src={product?.images[0]?.url || image_placeholder}
+          alt={product?.images[0]?.name || "no image"}
+          className={`object-cover ${hasTwoImages ? "group-hover:opacity-0" : ""} duration-700 group-hover:scale-110`}
+          loading={product?.images[0]?.url ? "lazy" : "eager"}
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+        />
+
+        {/* Gradient Overlay on Hover */}
+        <div className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+        {/* Discount Badge */}
+        {discountPercentage > 0 && hasStock && (
+          <div className="absolute top-4 end-4 z-10">
+            <div className="relative">
+              <div className="absolute inset-0 bg-(--main-color) rounded-full blur-md opacity-70" />
+              <div className="relative bg-(--main-color) text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">
+                -{discountPercentage}%
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Out of Stock Badge */}
+        {!hasStock && (
+          <div className="absolute top-4 end-4 z-10">
+            <div className="bg-(--main-color) text-white text-[10px] font-bold px-3 py-1.5 rounded-full">
+              {t("product.outofstock")}
+            </div>
+          </div>
+        )}
       </Link>
 
+      {/* Wishlist Button */}
       <button
-        className="text-[#666] cursor-pointer absolute top-2 start-2 opacity-0 duration-300 group-hover:opacity-100"
+        className="absolute cursor-pointer top-4 start-4 z-10 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-(--main-light-color) hover:scale-110 group/heart"
         aria-label={t("product.addToWishlist")}
       >
-        <Heart size={18} />
+        <Heart
+          size={18}
+          className="text-gray-600 group-hover/heart:text-(--main-color) transition-colors duration-300"
+        />
       </button>
-      {/* <Button className="mt-4 h-12 w-full hover:bg-(--main-color) hover:text-white bg-white text-(--main-color)">
-        <BellRing size={18} /> {t("product.sendNofification")}
-      </Button> */}
-      {/* <span className="text-[10px] absolute top-2 end-2 text-white rounded-full py-1 px-4 bg-red-600">{t("product.outofstock")}</span> */}
 
-      <span className="text-[10px] cursor-pointer absolute top-2 end-2 text-white rounded-full py-1 px-4 bg-(--main-color)">
-        20% {t("product.sale")}
-      </span>
+      <div className="p-5 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-medium px-2.5 py-1 bg-linear-to-r from-gray-100 to-gray-50 text-gray-700 rounded-full border border-gray-200">
+            <Package size={10} />
+            {RenderElementLocale("name", locale, product?.category)}
+          </span>
+
+          {product?.rating && product.rating.average > 0 && (
+            <div className="flex items-center gap-1">
+              <Star size={12} className="fill-amber-400 text-amber-400" />
+              <span className="text-xs font-semibold text-gray-700">
+                {product.rating.average.toFixed(1)}
+              </span>
+              <span className="text-[10px] text-gray-500">
+                ({product.rating.count})
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* Product Name */}
+        <h3 className="text-sm font-bold text-gray-900 line-clamp-2 leading-tight">
+          {RenderElementLocale("name", locale, product)}
+        </h3>
+
+        {/* Price Section */}
+        <div className="flex items-baseline gap-2">
+          <p className="text-2xl font-bold text-(--main-color) bg-clip-text">
+            {finalPrice} {t("currency")}
+          </p>
+          {product?.max_offer && product.max_offer > 0 && (
+            <span className="text-xs text-gray-400 line-through">
+              {product?.min_price} {t("currency")}
+            </span>
+          )}
+        </div>
+
+        {/* Color Variations */}
+        {uniqueColors.length > 0 && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-medium text-gray-600">
+                {t("filters.colors")}:
+              </span>
+              <div className="flex gap-1.5">
+                {uniqueColors.slice(0, 5).map((color) => (
+                  <div
+                    key={color.id}
+                    className="relative w-6 h-6 rounded-full border-2 border-gray-200 shadow-sm"
+                    style={{
+                      backgroundColor: color.code,
+                    }}
+                    title={RenderElementLocale("name", locale, color)}
+                    aria-label={RenderElementLocale("name", locale, color)}
+                  />
+                ))}
+                {uniqueColors.length > 5 && (
+                  <div className="w-6 h-6 rounded-full bg-gray-100 border-2 border-gray-200 flex items-center justify-center">
+                    <span className="text-[8px] font-medium text-gray-600">
+                      +{uniqueColors.length - 5}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Size Variations */}
+        {availableSizes.length > 0 && (
+          <div className="space-y-2">
+            <span className="text-xs font-medium text-gray-600">
+              {t("filters.sizes")}:
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {availableSizes.slice(0, 6).map((size) => (
+                <div
+                  key={size.id}
+                  className="px-2 py-1 text-[10px] font-medium bg-gray-50 text-gray-700 rounded border border-gray-200 hover:bg-gray-100 transition-colors duration-200"
+                >
+                  {RenderElementLocale("name", locale, size)}
+                </div>
+              ))}
+              {availableSizes.length > 6 && (
+                <div className="px-2 py-1 text-[10px] font-medium bg-gray-100 text-gray-600 rounded border border-gray-200">
+                  +{availableSizes.length - 6}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Action Button */}
+        <Link
+          href={`/product-details/${RenderElementLocale("slug", locale, product)}`}
+          className="mt-4 block relative text-sm text-white p-4 text-center font-bold rounded-sm duration-300 bg-(--main-color) hover:bg-(--main-hover-color) overflow-hidden"
+        >
+          {t("product.viewProduct")}
+        </Link>
+      </div>
     </div>
   )
 }

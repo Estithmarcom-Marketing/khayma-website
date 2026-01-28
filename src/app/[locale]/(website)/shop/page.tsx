@@ -5,9 +5,12 @@ import {
   dehydrate,
 } from "@tanstack/react-query"
 import ShopClient from "./_components/shop-client"
+import { Metadata } from "next"
+import { getTranslator, Locale } from "@/lib/i18n"
 
 interface ShopPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+  params: Promise<{ locale: Locale }>
 }
 
 const ALLOWED_PARAMS = [
@@ -22,6 +25,31 @@ const ALLOWED_PARAMS = [
   "order_by",
   "sort_by",
 ] as const
+
+export async function generateMetadata({
+  searchParams,
+  params,
+}: ShopPageProps): Promise<Metadata> {
+  const resolvedSearchParams = await searchParams
+  const { locale } = await params
+  const { t } = getTranslator(locale)
+
+  const searchQuery = resolvedSearchParams.search as string | undefined
+
+  if (searchQuery) {
+    return {
+      title: t("meta.shop.searchTitle").replace("{query}", searchQuery),
+      description: t("meta.shop.searchDescription").replace("{query}", searchQuery),
+      keywords: t("meta.shop.keywords"),
+    }
+  }
+
+  return {
+    title: t("meta.shop.title"),
+    description: t("meta.shop.description"),
+    keywords: t("meta.shop.keywords"),
+  }
+}
 
 export default async function ShopPage({ searchParams }: ShopPageProps) {
   const resolvedSearchParams = await searchParams
@@ -40,9 +68,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     }
   }
 
-  const filterParams = params.toString()
-    ? `?${params.toString()}`
-    : null
+  const filterParams = params.toString() ? `?${params.toString()}` : null
 
   const queryClient = new QueryClient()
 

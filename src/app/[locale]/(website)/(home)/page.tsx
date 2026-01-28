@@ -13,9 +13,32 @@ import HomeReviews from "./_components/home-reviews"
 import FAQ from "./_components/faq"
 import { getFeaturedProducts, getMostOrderedProducts, getRecentProducts } from "@/lib/apis/products"
 import { getFAQ } from "@/lib/apis/faq"
+import { Metadata } from "next"
 
 interface HomePageProps {
   params: Promise<{ locale: Locale }>
+}
+
+export async function generateMetadata({ params }: HomePageProps): Promise<Metadata> {
+  const { locale } = await params
+  const { t } = getTranslator(locale)
+
+  return {
+    title: t("meta.home.title"),
+    description: t("meta.home.description"),
+    keywords: t("meta.home.keywords"),
+    openGraph: {
+      title: t("meta.home.title"),
+      description: t("meta.home.description"),
+      type: "website",
+      locale: t("locale"),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("meta.home.title"),
+      description: t("meta.home.description"),
+    },
+  }
 }
 
 export default async function HomePage({ params }: HomePageProps) {

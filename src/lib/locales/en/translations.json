@@ -1,4 +1,13 @@
 {
+  "locale": "en_US",
+  "meta.home.title": "Alkhimah - Premium Camping & Outdoor Equipment in Saudi Arabia",
+  "meta.home.description": "Discover the best camping tents, outdoor gear, and wilderness equipment in Saudi Arabia. Shop high-quality tents, camping accessories, and outdoor essentials for your next adventure.",
+  "meta.home.keywords": "camping tents Saudi Arabia, outdoor equipment, wilderness gear, camping accessories, tents for sale, outdoor camping, camping supplies, adventure gear, camping equipment KSA",
+  "meta.shop.title": "Shop - Camping & Outdoor Equipment | Alkhimah",
+  "meta.shop.description": "Browse our complete collection of camping tents, outdoor gear, and wilderness equipment. Find the perfect camping essentials for your next adventure in Saudi Arabia.",
+  "meta.shop.keywords": "shop camping equipment, buy tents online, outdoor gear store, camping products, wilderness supplies, camping store Saudi Arabia, outdoor equipment shop",
+  "meta.shop.searchTitle": "Results for \"{query}\" - Shop | Alkhimah",
+  "meta.shop.searchDescription": "Find \"{query}\" and other camping equipment at Alkhimah. Quality outdoor gear and camping supplies in Saudi Arabia.",
   "common.save": "Save",
   "common.saving": "Saving...",
   "currency": "SAR",

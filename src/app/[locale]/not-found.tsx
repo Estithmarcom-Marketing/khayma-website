@@ -1,3 +1,4 @@
+import { RedirectButton } from "@/components/redirect-button"
 import { getTranslator, Locale } from "@/lib/i18n"
 import { headers } from "next/headers"
 import Link from "next/link"
@@ -17,12 +18,12 @@ export default async function NotFound() {
         {t("notfound.desc")}
       </p>
       <div className="flex gap-4">
-        <Link
+        <RedirectButton
           href="/"
-          className="px-6 py-3 bg-(--main-color) text-white rounded-lg hover:bg-(--main-hover-color) transition-colors"
+          className="px-6 py-3 cursor-pointer bg-(--main-color) text-white rounded-lg hover:bg-(--main-hover-color) transition-colors"
         >
           {t("notfound.button")}
-        </Link>
+        </RedirectButton>
       </div>
     </div>
   )

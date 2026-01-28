@@ -2,10 +2,8 @@ import "@/app/globals.css"
 import React from "react"
 import ClientProviders from "@/components/client-providers"
 import { bukra } from "@/fonts/bukra"
-import { ClientLayoutHome } from "./(website)/_components/client-layout"
+import "react-loading-skeleton/dist/skeleton.css"
 import NextTopLoader from "nextjs-toploader"
-import NavBar from "./(website)/_components/nav-bar"
-import Footer from "./(website)/_components/footer"
 
 export default async function LocaleLayout({
   children,

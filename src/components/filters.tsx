@@ -15,17 +15,20 @@ import { getTranslator } from "@/lib/i18n"
 import { ColorType } from "@/lib/types/color"
 import { CategoryType } from "@/lib/types/category"
 import { RenderElementLocale } from "@/helper/render-element-locale"
+import { BrandType } from "@/lib/types/brand"
 
 interface FiltersProps {
   isDrawer?: boolean
   colors: ColorType[]
   categories: CategoryType[]
+  brands: BrandType[]
 }
 
 export default function Filters({
   isDrawer = false,
   colors,
   categories,
+  brands
 }: FiltersProps) {
   const [priceRange, setPriceRange] = useState([0, 5000])
   const [selectedCategories, setSelectedCategories] = useState<number[]>([])
@@ -250,6 +253,8 @@ export default function Filters({
     console.log(`?${queryString}`)
 
     window.history.pushState({}, "", `?${queryString}`)
+    
+    window.scrollTo(0, 0)
   }
 
   const activeFiltersCount = getActiveFiltersCount()
@@ -395,6 +400,38 @@ export default function Filters({
                       </div>
                     )
                   })}
+                </CollapsibleContent>
+              </Collapsible>
+            </div>
+          )}
+
+          {brands.length > 0 && (
+            <div className="border-t pt-6">
+              {/* Brands */}
+              <Collapsible defaultOpen className="group/collapsible">
+                <CollapsibleTrigger className="flex items-center justify-between w-full font-semibold text-sm cursor-pointer hover:bg-gray-50 p-2 rounded-sm transition-colors">
+                  <span>{t("filters.brands")}</span>
+                  <ChevronDown className="h-4 w-4 text-gray-600 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
+                </CollapsibleTrigger>
+                <CollapsibleContent className="mt-3 space-y-2">
+                  {brands.map((brand) => (
+                    <div
+                      key={brand.id}
+                      className="flex items-center gap-2 p-1 rounded hover:bg-gray-50 transition-colors"
+                    >
+                      <Checkbox
+                        id={`brand-${brand.id}`}
+                        checked={selectedBrands.includes(brand.id)}
+                        onCheckedChange={() => handleBrandToggle(brand.id)}
+                      />
+                      <label
+                        htmlFor={`brand-${brand.id}`}
+                        className="text-sm text-gray-700 hover:text-gray-900 cursor-pointer flex-1"
+                      >
+                        {RenderElementLocale("name", locale, brand)}
+                      </label>
+                    </div>
+                  ))}
                 </CollapsibleContent>
               </Collapsible>
             </div>

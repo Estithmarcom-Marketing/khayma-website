@@ -30,6 +30,7 @@ import Skeleton from "react-loading-skeleton"
 import SpecialBreadCrumb from "@/components/bread-crumb-component"
 import { getFilteredProductsClient } from "@/lib/apis/productsClient"
 import SingleProductSkeleton from "@/components/single-product-skeleton"
+import { getBrands } from "@/lib/apis/brand"
 
 export default function ShopClient({filterParams: initialFilterParams}: {filterParams: string}) {
   const locale = useLocale()
@@ -72,15 +73,21 @@ export default function ShopClient({filterParams: initialFilterParams}: {filterP
     router.push(`${pathname}?${params.toString()}`)
   }
 
-  const { data: categories, isLoading: isLoadingCategories } = useQuery({
+  const { data: categories } = useQuery({
     queryKey: ["categories"],
     queryFn: () => getCategories(Axios),
     retry: false,
   })
 
-  const { data: colors, isLoading: isLoadingColors } = useQuery({
+  const { data: colors } = useQuery({
     queryKey: ["colors"],
     queryFn: () => getColors(Axios),
+    retry: false,
+  })
+
+  const { data: brands } = useQuery({
+    queryKey: ["brands"],
+    queryFn: () => getBrands(Axios),
     retry: false,
   })
 
@@ -111,10 +118,10 @@ export default function ShopClient({filterParams: initialFilterParams}: {filterP
               <DrawerDescription>{t("filters.description")}</DrawerDescription>
             </DrawerHeader>
             <div className="overflow-y-auto h-full">
-              {!categories || !colors ? (
+              {!categories || !colors || !brands ? (
                 <Skeleton className="w-full! h-full!" />
               ) : (
-                <Filters isDrawer categories={categories} colors={colors} />
+                <Filters isDrawer categories={categories} colors={colors} brands={brands} />
               )}
             </div>
           </DrawerContent>
@@ -147,10 +154,10 @@ export default function ShopClient({filterParams: initialFilterParams}: {filterP
       </div>
       <div className="flex mt-5 gap-6">
         <div className="hidden sm:block">
-          {!categories || !colors ? (
+          {!categories || !colors || !brands ? (
             <Skeleton className="w-72! h-full!" />
           ) : (
-            <Filters categories={categories} colors={colors} />
+            <Filters categories={categories} colors={colors} brands={brands} />
           )}
         </div>
         <div className="flex-1">

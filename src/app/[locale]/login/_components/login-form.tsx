@@ -11,7 +11,6 @@ import { LoginFormData, loginSchema } from "@/lib/schemas"
 import { useMutation } from "@tanstack/react-query"
 import { sendOtp } from "@/lib/apis/authClient"
 import useAxios from "@/hooks/use-axios"
-import { useState } from "react"
 import { toast } from "sonner"
 import Spinner from "@/components/spinner"
 
@@ -21,7 +20,7 @@ interface LoginFormProps {
 
 export default function LoginForm({ onSuccess }: LoginFormProps) {
   const locale = useLocale()
-  const code = "+20"
+  const code = process.env.NEXT_PUBLIC_CODE
   const { t } = getTranslator(locale)
   const Axios = useAxios()
   const {

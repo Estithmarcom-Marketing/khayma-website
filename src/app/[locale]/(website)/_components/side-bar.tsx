@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarImage } from "@/components/ui/avatar"
 import {
   Sidebar,
   SidebarContent,
@@ -20,11 +20,29 @@ import { useLocale } from "@/hooks/use-locale"
 import { LanguageSelector } from "@/components/language-selector"
 import { getTranslator } from "@/lib/i18n"
 import { NavigationType } from "@/lib/types/navigation"
+import { useQuery } from "@tanstack/react-query"
+import { getUserClient } from "@/lib/apis/authClient"
+import useAxios from "@/hooks/use-axios"
 
-export default function WebsiteSideBar({navigation}: {navigation: NavigationType[]}) {
+export default function WebsiteSideBar({
+  navigation,
+}: {
+  navigation: NavigationType[]
+}) {
   const locale = useLocale()
   const { t } = getTranslator(locale)
   const [isOpen, setIsOpen] = useState(false)
+  const Axios = useAxios()
+
+  const { data: user } = useQuery({
+    queryKey: ["currentUser"],
+    queryFn: () => getUserClient(Axios),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  })
 
   return (
     <>
@@ -39,24 +57,38 @@ export default function WebsiteSideBar({navigation}: {navigation: NavigationType
       >
         <SidebarHeader>
           <div className="flex gap-4 py-4 px-2">
-            <Avatar className="w-16 h-16">
-              <AvatarFallback>
-                <span className="text-[#707070] font-extrabold">G</span>
-              </AvatarFallback>
-            </Avatar>
+            {user?.image ? (
+              <Avatar className="w-12 h-12">
+                <AvatarImage src={user?.image as any} alt={user?.name} />
+              </Avatar>
+            ) : (
+              <div className="h-12 w-12 rounded-full bg-(--main-light-color) flex items-center justify-center text-(--main-color) font-semibold text-lg">
+                {(() => {
+                  if (!user?.name) return "G"
+
+                  const parts = user.name.trim().split(" ")
+
+                  const first = parts[0]?.[0]?.toUpperCase() ?? ""
+                  const second = parts[1]?.[0]?.toUpperCase() ?? ""
+
+                  return first + second || "G"
+                })()}
+              </div>
+            )}
 
             <div>
-              <h1 className="font-bold">{t("sidebar.greeting")}</h1>
-              {/* <p className="text-sm text-[#666]">+966 11123 4567</p> */}
+              <h1 className="font-bold">
+                {t("sidebar.greeting")}{" "}
+                <span>{user ? user.name : t("sidebar.guest")}</span>
+              </h1>
+              {user && <p className="text-sm text-[#666]">{user.phone}</p>}
             </div>
           </div>
         </SidebarHeader>
 
         <SidebarContent className="px-2">
           <SidebarGroup>
-            <SidebarGroupLabel>
-              {t("sidebar.navigation")}
-            </SidebarGroupLabel>
+            <SidebarGroupLabel>{t("sidebar.navigation")}</SidebarGroupLabel>
 
             <SidebarGroupContent>
               <SidebarMenu>
@@ -66,7 +98,10 @@ export default function WebsiteSideBar({navigation}: {navigation: NavigationType
                     onClick={() => setIsOpen(false)}
                   >
                     <SidebarMenuButton asChild>
-                      <Link className="py-5 flex gap-2 items-center" href={item.url}>
+                      <Link
+                        className="py-5 flex gap-2 items-center"
+                        href={item.url}
+                      >
                         <item.icon />
                         <span>{item.title}</span>
                       </Link>
@@ -77,9 +112,14 @@ export default function WebsiteSideBar({navigation}: {navigation: NavigationType
             </SidebarGroupContent>
           </SidebarGroup>
           <LanguageSelector width="full" />
-          <Link className="block bg-(--main-color) text-center font-bold text-white rounded-sm py-2" href="/login">
-            {t("sidebar.login")}
-          </Link>
+          {!user && (
+            <Link
+              className="block bg-(--main-color) text-center font-bold text-white rounded-sm py-2"
+              href="/login"
+            >
+              {t("sidebar.login")}
+            </Link>
+          )}
         </SidebarContent>
       </Sidebar>
     </>

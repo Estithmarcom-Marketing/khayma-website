@@ -15,7 +15,7 @@ export default function RecentlyListed({ products }: { products?: ProductType[] 
     <div>
       <header className="flex gap-x-2 gap-y-10 flex-wrap justify-between items-center">
         <SpecialHeader title={t("recentlyListed.title")} size="large" />
-        <ShowAll link={`/`} />
+        <ShowAll link={`/shop`} />
       </header>
       <section className="pb-10 special-grid">
         {products ? (

@@ -7,6 +7,8 @@ export interface ReviewType {
     name: string
     image: string
   }
+  created_at: string
+  updated_at: string
 }
 
 export type RatingKey = "1" | "2" | "3" | "4" | "5"

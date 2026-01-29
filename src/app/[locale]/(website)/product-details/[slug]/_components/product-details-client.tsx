@@ -46,10 +46,11 @@ export default function ProductDetailsClient({
     queryFn: () => getReviews(Axios, product.id),
   })
 
-  const { data: ratingStatistics, isLoading: isLoadingRatingsStatistics } = useQuery({
-    queryKey: ["rating-statistics", product.id],
-    queryFn: () => getRatingStatistics(Axios, product.id),
-  })
+  const { data: ratingStatistics, isLoading: isLoadingRatingsStatistics } =
+    useQuery({
+      queryKey: ["rating-statistics", product.id],
+      queryFn: () => getRatingStatistics(Axios, product.id),
+    })
 
   const selectedVariation = useMemo(() => {
     return variations?.find((v) => v.id === selectedVariationId)
@@ -191,7 +192,8 @@ export default function ProductDetailsClient({
                   {selectedVariation.offer ? (
                     <>
                       <span className="text-2xl font-bold text-(--main-color)">
-                        {selectedVariation.price - selectedVariation.offer} {t("currency")}
+                        {selectedVariation.price - selectedVariation.offer}{" "}
+                        {t("currency")}
                       </span>
                       <span className="text-lg text-gray-400 line-through">
                         {selectedVariation.price} {t("currency")}
@@ -334,13 +336,16 @@ export default function ProductDetailsClient({
       )}
 
       <div>
-        <Reviews ratingStatistics={ratingStatistics} reviewsData={reviewsData} />
+        <Reviews
+          productId={product.id}
+          ratingStatistics={ratingStatistics}
+          reviewsData={reviewsData}
+        />
       </div>
 
       <div>
         <SimilarProducts />
       </div>
-
     </div>
   )
 }

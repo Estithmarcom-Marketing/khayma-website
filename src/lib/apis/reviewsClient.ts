@@ -1,5 +1,6 @@
 import { AxiosInstance } from "axios";
 import { RatingStatisticsType, ReviewType } from "../types/review";
+import { ReviewFormValues } from "../schemas/review.schema";
 
 export async function getReviews(axiosInstance: AxiosInstance, id: number): Promise<ReviewType[]>{
   const res =  await axiosInstance.get(`/reviews/products/${id}`);
@@ -8,5 +9,10 @@ export async function getReviews(axiosInstance: AxiosInstance, id: number): Prom
 
 export async function getRatingStatistics(axiosInstance: AxiosInstance, id: number): Promise<RatingStatisticsType>{
   const res =  await axiosInstance.get(`/reviews/statistics/${id}`);
+  return res.data.data.statistics
+}
+
+export async function makeReview(axiosInstance: AxiosInstance, values: ReviewFormValues): Promise<void>{
+  const res =  await axiosInstance.post(`/reviews`, values);
   return res.data.data.statistics
 }

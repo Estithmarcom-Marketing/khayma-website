@@ -161,5 +161,21 @@
   "product.colors": "Colors",
   "product.sku": "SKU:",
   "product.onlyLeft": "only left",
-  "product.closeGallery": "Close"
+  "product.closeGallery": "Close",
+  "reviews.makeReview": "Make review",
+  "reviews.reviewsCount": "reviews",
+  "reviews.star": "Star",
+  "reviews.stars": "Stars",
+  "reviews.noReviews": "No reviews yet. Be the first to review!",
+  "reviews.edited": "(edited)",
+  "reviews.dialog.description": "Share your experience with this product",
+  "reviews.dialog.rating": "Rating",
+  "reviews.dialog.comment": "Comment",
+  "reviews.dialog.min": "Comment must be at least 10 characters",
+  "reviews.dialog.ratingValidation": "Please Select a rating",
+  "reviews.dialog.commentPlaceholder": "Write your review here...",
+  "reviews.dialog.success": "Your review has been successfully submited",
+  "reviews.dialog.cancel": "Cancel",
+  "reviews.dialog.submit": "Submit Review",
+  "reviews.dialog.submitting": "Submitting..."
 }

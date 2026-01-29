@@ -161,5 +161,21 @@
   "product.colors": "الألوان",
   "product.sku": "رمز المنتج:",
   "product.onlyLeft": "فقط متبقي",
-  "product.closeGallery": "إغلاق"
+  "product.closeGallery": "إغلاق",
+  "reviews.makeReview": "أضف تقييم",
+  "reviews.reviewsCount": "تقييم",
+  "reviews.star": "نجمة",
+  "reviews.stars": "نجوم",
+  "reviews.noReviews": "لا توجد تقييمات حتى الآن. كن أول من يقيم!",
+  "reviews.edited": "(تم تعديله)",
+  "reviews.dialog.description": "شارك تجربتك مع هذا المنتج",
+  "reviews.dialog.rating": "التقييم",
+  "reviews.dialog.comment": "التعليق",
+  "reviews.dialog.min": "يجب ان يكون التقييم على الاقل 10 احرف",
+  "reviews.dialog.ratingValidation": "الرجاء تحديد تقييم",
+  "reviews.dialog.commentPlaceholder": "اكتب تقييمك هنا...",
+  "reviews.dialog.success": "تم ارسال التقييم بنجاح",
+  "reviews.dialog.cancel": "إلغاء",
+  "reviews.dialog.submit": "إرسال التقييم",
+  "reviews.dialog.submitting": "جاري الإرسال..."
 }

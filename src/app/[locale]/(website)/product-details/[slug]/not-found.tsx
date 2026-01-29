@@ -19,13 +19,13 @@ export default async function NotFound() {
       <div className="flex gap-4">
         <RedirectButton
           href="/"
-          className="px-6 py-3 border cursor-pointer border-(--main-color) bg-(--main-color) text-white rounded-lg hover:bg-(--main-hover-color) transition-colors"
+          className="px-6 text-sm py-3 border cursor-pointer border-(--main-color) bg-(--main-color) text-white rounded-full hover:bg-(--main-hover-color) transition-colors"
         >
           {t("notfound.button")}
         </RedirectButton>
         <RedirectButton
           href="/shop"
-          className="px-6 py-3 cursor-pointer border border-(--main-color) text-(--main-color) rounded-lg hover:bg-(--main-light-color) transition-colors"
+          className="px-6 text-sm py-3 cursor-pointer border border-(--main-color) text-(--main-color) rounded-full hover:bg-(--main-light-color) transition-colors"
         >
           {t("notfound.product.button")}
         </RedirectButton>

@@ -24,13 +24,13 @@ export default function BannersSwiper() {
   const { t } = getTranslator(locale)
   return (
     <>
-      <div className="flex flex-col 2xl:flex-row gap-2">
+      <div className="flex flex-col md:flex-row gap-2">
         <Swiper
           modules={[Navigation, Pagination, Scrollbar, A11y, Autoplay]}
           slidesPerView="auto"
           pagination={{ clickable: true }}
           autoplay={{ delay: 5000, disableOnInteraction: false }}
-          className="w-full 2xl:w-[65%]! max-w-250"
+          className="w-full max-w-250"
         >
           <SwiperSlide className="h-full">
             <Link
@@ -59,7 +59,7 @@ export default function BannersSwiper() {
             </Link>
           </SwiperSlide>
         </Swiper>
-        <div className="w-full aspect-square flex justify-center 2xl:w-[35%]!">
+        <div className="w-full aspect-square max-h-250 flex justify-center md:w-[50%]!">
           <Link
             href="/shop"
             className="relative w-full max-w-250"

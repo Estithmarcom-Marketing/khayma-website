@@ -39,8 +39,11 @@ export default function NavBar() {
   const { data: user } = useQuery({
     queryKey: ["currentUser"],
     queryFn: () => getUserClient(Axios),
-    staleTime: 5 * 60 * 1000,
+    staleTime: Infinity,
+    gcTime: Infinity,
     retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   })
 
   const navigation = [

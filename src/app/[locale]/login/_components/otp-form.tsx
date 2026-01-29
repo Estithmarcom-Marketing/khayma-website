@@ -16,7 +16,7 @@ import { useMutation } from "@tanstack/react-query"
 import { login, sendOtp } from "@/lib/apis/authClient"
 import useAxios from "@/hooks/use-axios"
 import { toast } from "sonner"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import Spinner from "@/components/spinner"
 import Cookies from "js-cookie"
 
@@ -38,6 +38,8 @@ export default function OtpForm({ phone, onBack }: OtpFormProps) {
   const { t } = getTranslator(locale)
   const Axios = useAxios()
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const redirect = searchParams.get("redirect")
 
   const {
     setValue,
@@ -70,7 +72,11 @@ export default function OtpForm({ phone, onBack }: OtpFormProps) {
     }
     console.log(data);
     toast.success(t("login.success"))
+    if(redirect){
+      router.push(redirect)
+    }else{
     router.push(`/`)
+    }
   },
 })
 

@@ -10,21 +10,38 @@ import { Star, StarHalf } from "lucide-react"
 import { useState } from "react"
 import MakeReviewDialog from "./make-review-dialog"
 import { ReviewFormValues } from "@/lib/schemas/review.schema"
+import { useQuery } from "@tanstack/react-query"
+import { getUserClient } from "@/lib/apis/authClient"
+import useAxios from "@/hooks/use-axios"
+import Link from "next/link"
 
 type ReviewsProps = {
   productId: number
+  productSlug: string
   ratingStatistics: RatingStatisticsType | undefined
   reviewsData: ReviewType[] | undefined
 }
 
 export default function Reviews({
   productId,
+  productSlug,
   ratingStatistics,
   reviewsData,
 }: ReviewsProps) {
   const locale = useLocale()
   const { t } = getTranslator(locale)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const Axios = useAxios()
+
+  const { data: user } = useQuery({
+    queryKey: ["currentUser"],
+    queryFn: () => getUserClient(Axios),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  })
 
   const renderStars = (rating: number) => {
     const fullStars = Math.floor(rating)
@@ -68,11 +85,19 @@ export default function Reviews({
     <div>
       <div className="flex justify-between gap-x-5 flex-wrap">
         <SpecialHeader size="large" title={t("reviews.title")} />
-        {!isLoading && (
-          <Button onClick={() => setIsDialogOpen(true)}>
-            {t("reviews.makeReview")}
-          </Button>
-        )}
+        {!isLoading &&
+          (user ? (
+            <Button onClick={() => setIsDialogOpen(true)}>
+              {t("reviews.makeReview")}
+            </Button>
+          ) : (
+            <Link
+              className="cursor-pointer h-fit rounded-md py-2 px-4 flex justify-between items-center text-sm bg-(--main-color) text-white border border-(--main-color) hover:bg-(--main-hover-color)"
+              href={`/login?redirect=/product-details/${productSlug}`}
+            >
+              {t("reviews.makeReview")}
+            </Link>
+          ))}
       </div>
 
       <MakeReviewDialog

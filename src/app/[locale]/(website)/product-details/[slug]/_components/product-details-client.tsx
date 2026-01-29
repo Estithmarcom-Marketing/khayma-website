@@ -338,6 +338,7 @@ export default function ProductDetailsClient({
       <div>
         <Reviews
           productId={product.id}
+          productSlug={RenderElementLocale("slug", locale, product)}
           ratingStatistics={ratingStatistics}
           reviewsData={reviewsData}
         />

@@ -10,40 +10,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { ListFilter } from "lucide-react"
 import Filters from "@/components/filters"
 import dynamic from "next/dynamic"
 
-export const Drawer = dynamic(
-  () => import("@/components/ui/drawer").then((mod) => mod.Drawer),
-  { ssr: false },
-)
-
-export const DrawerContent = dynamic(
-  () => import("@/components/ui/drawer").then((mod) => mod.DrawerContent),
-  { ssr: false },
-)
-
-export const DrawerDescription = dynamic(
-  () => import("@/components/ui/drawer").then((mod) => mod.DrawerDescription),
-  { ssr: false },
-)
-
-export const DrawerHeader = dynamic(
-  () => import("@/components/ui/drawer").then((mod) => mod.DrawerHeader),
-  { ssr: false },
-)
-
-export const DrawerTitle = dynamic(
-  () => import("@/components/ui/drawer").then((mod) => mod.DrawerTitle),
-  { ssr: false },
-)
-
-export const DrawerTrigger = dynamic(
-  () => import("@/components/ui/drawer").then((mod) => mod.DrawerTrigger),
-  { ssr: false },
-)
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer"
 import { useSearchParams, useRouter, usePathname } from "next/navigation"
 import useAxios from "@/hooks/use-axios"
 import { useQuery } from "@tanstack/react-query"
@@ -61,6 +40,7 @@ export default function ShopClient() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
+  const [openDrawer, setOpenDrawer] = useState<boolean>(false)
   const Axios = useAxios()
   const search = searchParams.get("search")
   const sortBy = searchParams.get("sort_by")
@@ -159,13 +139,13 @@ export default function ShopClient() {
         </p>
       )}
       <div className="flex flex-wrap gap-2 items-center justify-end">
-        <Drawer>
+        <Drawer open={openDrawer} onOpenChange={setOpenDrawer}>
           <DrawerTrigger className="text-[12px] text-[#666] sm:hidden group px-4 py-2 border cursor-pointer hover:bg-black hover:text-white duration-300 rounded-sm flex gap-2 items-center">
             <ListFilter size={14} />
             <span>{t("filters.title")}</span>
           </DrawerTrigger>
           <DrawerContent className="h-[90vh]">
-            <DrawerHeader className="sr-only">
+            <DrawerHeader>
               <DrawerTitle>{t("filters.header")}</DrawerTitle>
               <DrawerDescription>{t("filters.description")}</DrawerDescription>
             </DrawerHeader>
@@ -175,6 +155,7 @@ export default function ShopClient() {
               ) : (
                 <Filters
                   isDrawer
+                  closeDrawer={setOpenDrawer}
                   categories={categories}
                   colors={colors}
                   brands={brands}

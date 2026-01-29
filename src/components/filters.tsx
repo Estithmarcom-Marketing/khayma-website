@@ -22,13 +22,15 @@ interface FiltersProps {
   colors: ColorType[]
   categories: CategoryType[]
   brands: BrandType[]
+  closeDrawer?: any
 }
 
 export default function Filters({
   isDrawer = false,
   colors,
   categories,
-  brands
+  brands,
+  closeDrawer
 }: FiltersProps) {
   const [priceRange, setPriceRange] = useState([0, 5000])
   const [selectedCategories, setSelectedCategories] = useState<number[]>([])
@@ -253,7 +255,7 @@ export default function Filters({
     console.log(`?${queryString}`)
 
     window.history.pushState({}, "", `?${queryString}`)
-    
+    closeDrawer(false);
     window.scrollTo(0, 0)
   }
 

@@ -20,7 +20,7 @@ interface LoginFormProps {
 
 export default function LoginForm({ onSuccess }: LoginFormProps) {
   const locale = useLocale()
-  const code = process.env.NEXT_PUBLIC_CODE
+  const code = "+20"
   const { t } = getTranslator(locale)
   const Axios = useAxios()
   const {

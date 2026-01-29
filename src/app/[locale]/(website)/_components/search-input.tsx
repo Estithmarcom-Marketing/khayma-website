@@ -131,7 +131,7 @@ export default function SearchInput() {
               {filteredProducts.map((product) => (
                 <Link
                   key={product.id}
-                  href={`/product/${product.id}`}
+                  href={`/product-details/${RenderElementLocale("slug", locale, product)}`}
                   className="flex gap-3 p-3 hover:bg-gray-50 transition-colors"
                   onClick={() => setShowDropdown(false)}
                 >

@@ -29,7 +29,7 @@ export interface ProductType {
     average: number
     count: number
   }
-  min_price: number
-  max_offer: number
+  price: number
+  offer: number
   variations: ProductVariationType[]
 }

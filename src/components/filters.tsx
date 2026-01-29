@@ -255,7 +255,9 @@ export default function Filters({
     console.log(`?${queryString}`)
 
     window.history.pushState({}, "", `?${queryString}`)
-    closeDrawer(false);
+    if(isDrawer){
+      closeDrawer(false);
+    }
     window.scrollTo(0, 0)
   }
 

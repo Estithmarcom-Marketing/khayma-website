@@ -13,7 +13,7 @@ export default async function LocaleLayout({
   return (
     <ClientLayoutHome>
       <NavBar />
-      {children}
+      <div className="pb-10">{children}</div>
       <Footer />
     </ClientLayoutHome>
   )

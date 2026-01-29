@@ -149,12 +149,12 @@ export default function SearchInput() {
                     {renderStars(0)}
                     <div className="flex items-end gap-2">
                       <p className="text-sm text-(--main-color) font-semibold mt-1">
-                        {product.min_price - product.max_offer}{" "}
+                        {product.price - product.offer}{" "}
                         {t("currency") || "ريال"}
                       </p>
-                      {product.max_offer && (
+                      {product.offer && (
                         <del className="text-[11px] text-gray-900 font-semibold mt-1">
-                          {product.min_price} {t("currency") || "ريال"}
+                          {product.price} {t("currency") || "ريال"}
                         </del>
                       )}
                     </div>

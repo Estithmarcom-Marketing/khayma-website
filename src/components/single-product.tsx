@@ -40,15 +40,15 @@ export default function SingleProduct({ product }: { product?: ProductType }) {
   }, [product?.variations])
 
   const discountPercentage = useMemo(() => {
-    if (!product?.max_offer || !product?.min_price) return 0
-    return Math.round((product.max_offer / product.min_price) * 100)
-  }, [product?.max_offer, product?.min_price])
+    if (!product?.offer || !product?.price) return 0
+    return Math.round((product.offer / product.price) * 100)
+  }, [product?.offer, product?.price])
 
   const hasStock = useMemo(() => {
     return product?.variations?.some((v) => v.is_active && v.stock_quantity > 0)
   }, [product?.variations])
 
-  const finalPrice = (product?.min_price || 0) - (product?.max_offer || 0)
+  const finalPrice = (product?.price || 0) - (product?.offer || 0)
 
   return (
     <div className="group relative overflow-hidden rounded-2xl bg-white border border-gray-100 hover:border-gray-200 transition-all duration-500 hover:shadow-2xl hover:shadow-gray-200/50">
@@ -142,9 +142,9 @@ export default function SingleProduct({ product }: { product?: ProductType }) {
           <p className="text-2xl font-bold text-(--main-color) bg-clip-text">
             {finalPrice} {t("currency")}
           </p>
-          {product?.max_offer && product.max_offer > 0 && (
+          {product?.offer && product.offer > 0 && (
             <span className="text-xs text-gray-400 line-through">
-              {product?.min_price} {t("currency")}
+              {product?.price} {t("currency")}
             </span>
           )}
         </div>

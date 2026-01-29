@@ -23,6 +23,5 @@ export async function getUserClient(
 }
 
 export async function updateProfile(axiosInstance: AxiosInstance, values: any) {
-  console.log(values)
   return await axiosInstance.post("/profile", values)
 }

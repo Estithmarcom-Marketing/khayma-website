@@ -1,0 +1,12 @@
+import { AxiosInstance } from "axios";
+import { RatingStatisticsType, ReviewType } from "../types/review";
+
+export async function getReviews(axiosInstance: AxiosInstance, id: number): Promise<ReviewType[]>{
+  const res =  await axiosInstance.get(`/reviews/products/${id}`);
+  return res.data.data.reviews
+}
+
+export async function getRatingStatistics(axiosInstance: AxiosInstance, id: number): Promise<RatingStatisticsType>{
+  const res =  await axiosInstance.get(`/reviews/statistics/${id}`);
+  return res.data.data.statistics
+}

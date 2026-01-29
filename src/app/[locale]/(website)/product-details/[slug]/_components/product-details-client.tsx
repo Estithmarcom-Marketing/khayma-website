@@ -21,6 +21,8 @@ import { getProductVariation } from "@/lib/apis/productsClient"
 import ProductDetailsSkeleton from "./product-details-skeleton"
 import { ShoppingCart } from "lucide-react"
 import SimilarProducts from "./similar-products"
+import Reviews from "./reviews"
+import { getRatingStatistics, getReviews } from "@/lib/apis/reviewsClient"
 
 export default function ProductDetailsClient({
   product,
@@ -37,6 +39,16 @@ export default function ProductDetailsClient({
   const { data: variations, isLoading: isLoadingVariations } = useQuery({
     queryKey: ["variations", product.id],
     queryFn: () => getProductVariation(Axios, product.id),
+  })
+
+  const { data: reviewsData, isLoading: isLoadingReviewsData } = useQuery({
+    queryKey: ["reviews", product.id],
+    queryFn: () => getReviews(Axios, product.id),
+  })
+
+  const { data: ratingStatistics, isLoading: isLoadingRatingsStatistics } = useQuery({
+    queryKey: ["rating-statistics", product.id],
+    queryFn: () => getRatingStatistics(Axios, product.id),
   })
 
   const selectedVariation = useMemo(() => {
@@ -120,11 +132,11 @@ export default function ProductDetailsClient({
   }))
 
   return (
-    <>
+    <div className="space-y-10">
       {isLoadingVariations ? (
         <ProductDetailsSkeleton />
       ) : (
-        <div className="py-10 flex flex-col md:flex-row gap-20">
+        <div className="pt-10 flex flex-col md:flex-row gap-15">
           <div className="max-w-2xl">
             <div
               className="mb-4 relative aspect-square w-full md:w-100 cursor-pointer flex justify-center overflow-hidden rounded-md"
@@ -179,7 +191,7 @@ export default function ProductDetailsClient({
                   {selectedVariation.offer ? (
                     <>
                       <span className="text-2xl font-bold text-(--main-color)">
-                        {selectedVariation.offer} {t("currency")}
+                        {selectedVariation.price - selectedVariation.offer} {t("currency")}
                       </span>
                       <span className="text-lg text-gray-400 line-through">
                         {selectedVariation.price} {t("currency")}
@@ -300,7 +312,7 @@ export default function ProductDetailsClient({
       )}
 
       {isLightboxOpen && (
-        <div className="fixed inset-0 max-h-screen z-50 bg-black/95 flex items-center justify-center p-4">
+        <div className="fixed inset-0 mb-0 max-h-screen z-50 bg-black/95 flex items-center justify-center p-4">
           <button
             onClick={() => setIsLightboxOpen(false)}
             className="absolute top-4 cursor-pointer right-4 text-white text-4xl font-bold hover:text-gray-300 z-50"
@@ -322,8 +334,13 @@ export default function ProductDetailsClient({
       )}
 
       <div>
+        <Reviews ratingStatistics={ratingStatistics} reviewsData={reviewsData} />
+      </div>
+
+      <div>
         <SimilarProducts />
       </div>
-    </>
+
+    </div>
   )
 }

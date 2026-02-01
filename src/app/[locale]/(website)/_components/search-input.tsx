@@ -25,7 +25,7 @@ export default function SearchInput() {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const Axios = useAxios();
 
-  const { data: searchProducts } = useQuery({
+  const { data: searchProductsRes } = useQuery({
     queryKey: ["products", debouncedQuery],
     queryFn: () =>
       getFilteredProductsClient(
@@ -37,7 +37,7 @@ export default function SearchInput() {
 
   useEffect(() => {
     setLoading(false);
-  }, [searchProducts]);
+  }, [searchProductsRes]);
 
   const debouncedSearch = useCallback(
     debounce((query: string) => {
@@ -79,7 +79,7 @@ export default function SearchInput() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const filteredProducts = searchProducts || [];
+  const filteredProducts = searchProductsRes?.products || [];
 
   return (
     <div className="relative" ref={dropdownRef}>

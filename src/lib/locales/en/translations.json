@@ -21,6 +21,8 @@
   "common.save": "Save",
   "common.saving": "Saving...",
   "currency": "SAR",
+  "pagination.previous": "Previous",
+  "pagination.next": "Next",
   "error": "Something went wrong",
   "breadCrumb.home": "Home",
   "breadCrumb.shop": "Shop",

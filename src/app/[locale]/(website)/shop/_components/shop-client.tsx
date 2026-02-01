@@ -33,6 +33,9 @@ import SpecialBreadCrumb from "@/components/bread-crumb-component"
 import { getFilteredProductsClient } from "@/lib/apis/productsClient"
 import SingleProductSkeleton from "@/components/single-product-skeleton"
 import { getBrands } from "@/lib/apis/brand"
+import { ProductType } from "@/lib/types/product"
+import { PaginationType } from "@/lib/types/pagination"
+import Pagination from "@/components/pagination"
 
 export default function ShopClient() {
   const locale = useLocale()
@@ -45,6 +48,7 @@ export default function ShopClient() {
   const search = searchParams.get("search")
   const sortBy = searchParams.get("sort_by")
   const orderBy = searchParams.get("order_by")
+  const currentPage = parseInt(searchParams.get("page") || "1")
 
   const sortType = useMemo(() => {
     if (sortBy === "min_price" && orderBy === "desc") return "highest"
@@ -64,6 +68,7 @@ export default function ShopClient() {
     "search",
     "order_by",
     "sort_by",
+    "page",
   ] as const
 
   const filterParams = useMemo(() => {
@@ -123,10 +128,15 @@ export default function ShopClient() {
     retry: false,
   })
 
-  const { data: products, isLoading: isLoadingProducts } = useQuery({
+  const { data: productsRes, isLoading: isLoadingProducts } = useQuery({
     queryKey: ["products", filterParams],
     queryFn: async () => getFilteredProductsClient(Axios, filterParams),
   })
+
+  const products: ProductType[] | undefined = productsRes?.products
+  const paginationLinks: PaginationType | undefined = productsRes?.links
+
+  console.log(paginationLinks);
 
   return (
     <>
@@ -208,11 +218,16 @@ export default function ShopClient() {
               ))}
             </div>
           ) : products?.length !== 0 ? (
-            <div className="special-grid">
-              {products?.map((product) => (
-                <SingleProduct key={product.id} product={product} />
-              ))}
-            </div>
+            <>
+              <div className="special-grid">
+                {products?.map((product) => (
+                  <SingleProduct key={product.id} product={product} />
+                ))}
+              </div>
+              {paginationLinks && (
+                <Pagination links={paginationLinks} currentPage={currentPage} />
+              )}
+            </>
           ) : (
             <p className="text-center mt-10 text-[#666] text-sm">
               {t("shop.noProducts")}

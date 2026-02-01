@@ -21,6 +21,8 @@
   "common.save": "حفظ",
   "common.saving": "جاري الحفظ...",
   "currency": "ريال",
+  "pagination.previous": "السابق",
+  "pagination.next": "التالي",
   "error": "حدث خطأ ما",
   "breadCrumb.home": "الرئيسية",
   "breadCrumb.shop": "المتجر",

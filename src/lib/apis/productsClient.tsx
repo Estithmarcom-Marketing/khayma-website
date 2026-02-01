@@ -1,14 +1,14 @@
 import { AxiosInstance } from "axios"
-import { ProductType } from "../types/product"
+import { ProductRes, ProductType } from "../types/product"
 import { fetcherClient } from "@/lib/fetch-client"
 import { ProductVariationType } from "../types/product-variation"
 
 export async function getFilteredProductsClient(
   axiosInstance: AxiosInstance,
   filterParams: string | null,
-): Promise<ProductType[]> {
+): Promise<ProductRes> {
   const res = await axiosInstance.get(`/products${filterParams ? filterParams : ""}`)
-  return res.data.data.products
+  return res.data.data
 }
 
 export async function getProductVariation(

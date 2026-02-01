@@ -1,12 +1,12 @@
 import { fetcher } from "../fetch-server"
-import { ProductType } from "../types/product"
+import { ProductRes, ProductType } from "../types/product"
 
-export async function getFilteredProductsServer(filterParams: string | null): Promise<ProductType[]> {
+export async function getFilteredProductsServer(filterParams: string | null): Promise<ProductRes> {
   const res = await fetcher<any>(`/products${filterParams ? filterParams : ""}`, {
     revalidate: 60,
     tags: ["products", filterParams ? filterParams : ""],
   })
-  return res.data.products
+  return res.data
 }
 
 export async function getSingleProduct(slug: string): Promise<ProductType | null> {

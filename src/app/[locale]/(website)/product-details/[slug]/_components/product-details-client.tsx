@@ -29,7 +29,6 @@ import {
   removeFavouriteItem,
 } from "@/lib/apis/favourite";
 import Skeleton from "react-loading-skeleton";
-import { remove } from "lodash";
 import Spinner from "@/components/spinner";
 export default function ProductDetailsClient({
   product,
@@ -42,7 +41,7 @@ export default function ProductDetailsClient({
   const locale = useLocale();
   const Axios = useAxios();
   const { t } = getTranslator(locale);
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
 
   const addItem = useCartStore((state) => state.addItem);
   const removeItem = useCartStore((state) => state.removeItem);
@@ -80,7 +79,8 @@ export default function ProductDetailsClient({
     mutationFn: (id: number) => addFavouriteItem(Axios, id),
     onSuccess: () => {
       toast.success(t("product.addToFavSuccessfully"));
-      queryClient.invalidateQueries({queryKey: ["currentuser", "favorites"]})
+      queryClient.removeQueries({ queryKey: ["currentuser", "favorites"] });
+      queryClient.refetchQueries({ queryKey: ["currentuser", "favorites"] });
     },
     onError: () => {
       toast.error(t("error"));
@@ -91,7 +91,8 @@ export default function ProductDetailsClient({
     mutationFn: (id: number) => removeFavouriteItem(Axios, id),
     onSuccess: () => {
       toast.success(t("product.removeFromFavSuccessfully"));
-      queryClient.invalidateQueries({queryKey: ["currentuser", "favorites"]})
+      queryClient.removeQueries({ queryKey: ["currentuser", "favorites"] });
+      queryClient.refetchQueries({ queryKey: ["currentuser", "favorites"] });
     },
     onError: () => {
       toast.error(t("error"));
@@ -380,35 +381,33 @@ export default function ProductDetailsClient({
             </div>
 
             <div className="md:max-w-150 space-y-4">
-              {isLoadingFavourites ? (
-                <Skeleton className="w-full! mb-4 h-12!" />
-              ) : (
-                <button
-                  onClick={() => handleFavorite(product.id)}
-                  disabled={
-                    removeFavoriteMutation.isPending ||
-                    addFavoriteMutation.isPending
-                  }
-                  className="p-2 disabled:cursor-not-allowed disabled:opacity-50 w-full border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 border-(--main-hover-color) text-(--main-color) group hover:bg-(--main-color)"
-                >
-                  {removeFavoriteMutation.isPending ||
-                  addFavoriteMutation.isPending ? (
-                    <Spinner />
-                  ) : (
-                    <>
-                      <Heart
-                        size={20}
-                        className={`duration-300 group-hover:text-white ${isFavorite ? "fill-(--main-color)" : ""}`}
-                      />
-                      <p className="group-hover:text-white duration-300">
-                        {isFavorite
-                          ? t("product.removeFromFav")
-                          : t("product.addToFav")}
-                      </p>
-                    </>
-                  )}
-                </button>
-              )}
+              <button
+                onClick={() => handleFavorite(product.id)}
+                disabled={
+                  removeFavoriteMutation.isPending ||
+                  addFavoriteMutation.isPending ||
+                  isLoadingFavourites
+                }
+                className="p-2 disabled:cursor-not-allowed disabled:opacity-50 w-full border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 border-(--main-hover-color) text-(--main-color) group hover:bg-(--main-color)"
+              >
+                {removeFavoriteMutation.isPending ||
+                addFavoriteMutation.isPending ||
+                isLoadingFavourites ? (
+                  <Spinner />
+                ) : (
+                  <>
+                    <Heart
+                      size={20}
+                      className={`duration-300 group-hover:text-white ${isFavorite ? "fill-(--main-color)" : ""}`}
+                    />
+                    <p className="group-hover:text-white duration-300">
+                      {isFavorite
+                        ? t("product.removeFromFav")
+                        : t("product.addToFav")}
+                    </p>
+                  </>
+                )}
+              </button>
 
               {cartQuantity > 0 ? (
                 <div className="flex items-center w-full h-12 border border-(--main-hover-color) rounded-md overflow-hidden">

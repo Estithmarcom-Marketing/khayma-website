@@ -24,6 +24,7 @@ const ALLOWED_PARAMS = [
   "search",
   "order_by",
   "sort_by",
+  "page",
 ] as const
 
 export async function generateMetadata({

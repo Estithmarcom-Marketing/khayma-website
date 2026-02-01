@@ -1,5 +1,6 @@
 import { BrandType } from "./brand"
 import { CategoryType } from "./category"
+import { PaginationType } from "./pagination"
 import { ProductVariationType } from "./product-variation"
 
 export interface imagesType {
@@ -32,4 +33,9 @@ export interface ProductType {
   price: number
   offer: number
   variations: ProductVariationType[]
+}
+
+export interface ProductRes {
+  products: ProductType[]
+  links: PaginationType
 }

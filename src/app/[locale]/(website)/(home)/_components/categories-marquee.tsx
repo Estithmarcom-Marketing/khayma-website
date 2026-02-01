@@ -7,49 +7,16 @@ import {
   MarqueeFade,
   MarqueeItem,
 } from "@/components/ui/shadcn-io/marquee"
+import { RenderElementLocale } from "@/helper/render-element-locale"
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
+import { CategoryType } from "@/lib/types/category"
 import { Tent } from "lucide-react"
 import Link from "next/link"
 
-export default function CategoriesMarquee() {
+export default function CategoriesMarquee({categories}: {categories: CategoryType[]}) {
   const locale = useLocale()
   const { t } = getTranslator(locale)
-
-  const categories = [
-    {
-      title: "خيمة",
-      icon: Tent,
-    },
-    {
-      title: "خيمة",
-      icon: Tent,
-    },
-    {
-      title: "خيمة",
-      icon: Tent,
-    },
-    {
-      title: "خيمة",
-      icon: Tent,
-    },
-    {
-      title: "خيمة",
-      icon: Tent,
-    },
-    {
-      title: "خيمة",
-      icon: Tent,
-    },
-    {
-      title: "خيمة",
-      icon: Tent,
-    },
-    {
-      title: "test",
-      icon: Tent,
-    },
-  ]
 
   return (
     <div>
@@ -71,15 +38,15 @@ export default function CategoriesMarquee() {
           {categories.map((category, index) => (
             <MarqueeItem>
               <Link
-                href={``}
+                href={`/shop?categories%5B%5D=${category.id}`}
                 className="flex flex-col gap-2 mx-16 items-center"
                 key={index}
               >
                 <div className="rounded-full bg-(--main-color) gap-2 px-6 py-6 shadow-sm">
-                  <category.icon size={30} className="text-white" />
+                  <Tent size={30} className="text-white" />
                 </div>
                 <span className="font-medium text-sm text-[#666]">
-                  {category.title}
+                  {RenderElementLocale("name", locale, category)}
                 </span>
               </Link>
             </MarqueeItem>

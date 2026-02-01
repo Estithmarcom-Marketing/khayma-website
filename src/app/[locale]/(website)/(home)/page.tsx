@@ -14,6 +14,7 @@ import FAQ from "./_components/faq"
 import { getFeaturedProducts, getMostOrderedProducts, getRecentProducts } from "@/lib/apis/products"
 import { getFAQ } from "@/lib/apis/faq"
 import { Metadata } from "next"
+import { getCategories } from "@/lib/apis/category"
 
 interface HomePageProps {
   params: Promise<{ locale: Locale }>
@@ -45,11 +46,12 @@ export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params
   const { t } = getTranslator(locale)
 
-  const [recent, mostOrdered, featured, faq] = await Promise.all([
+  const [recent, mostOrdered, featured, faq, categories] = await Promise.all([
     getRecentProducts(),
     getMostOrderedProducts(),
     getFeaturedProducts(),
     getFAQ(),
+    getCategories()
   ])
 
   return (
@@ -59,7 +61,7 @@ export default async function HomePage({ params }: HomePageProps) {
       </section>
 
       <section>
-        <CategoriesMarquee />
+        <CategoriesMarquee categories={categories} />
       </section>
 
       <section>

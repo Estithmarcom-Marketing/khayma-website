@@ -10,20 +10,28 @@ import {
   EyeOff,
   Heart,
   Home,
+  Minus,
+  Plus,
   ShoppingCart,
   Store,
   Tent,
   TicketCheck,
   User,
+  X,
+  Trash2,
 } from "lucide-react";
 import SearchInput from "./search-input";
 import WebsiteSideBar from "./side-bar";
 import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import useAxios from "@/hooks/use-axios";
-import { UserType } from "@/lib/types/user";
 import { getUserClient } from "@/lib/apis/authClient";
 import { useCartStore } from "@/store/cart";
+import { toast } from "sonner";
+import { RenderElementLocale } from "@/helper/render-element-locale";
+import { useState, useMemo } from "react";
+import { Button } from "@/components/ui/button";
+
 const LanguageSelector = dynamic(
   () =>
     import("@/components/language-selector").then((mod) => ({
@@ -37,6 +45,11 @@ export default function NavBar() {
   const { t } = getTranslator(locale);
   const Axios = useAxios();
   const cartLength = useCartStore((state) => state.items.length);
+  const cartItems = useCartStore((state) => state.items);
+  const addItem = useCartStore((state) => state.addItem);
+  const decrementItem = useCartStore((state) => state.decrementItem);
+  const removeItem = useCartStore((state) => state.removeItem);
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   const { data: user } = useQuery({
     queryKey: ["currentUser"],
@@ -81,6 +94,41 @@ export default function NavBar() {
     },
   ];
 
+  const subtotal = useMemo(() => {
+    return cartItems.reduce((acc, item) => {
+      const price = item.variation.offer
+        ? item.variation.price - item.variation.offer
+        : item.variation.price;
+      return acc + price * item.quantity;
+    }, 0);
+  }, [cartItems]);
+
+  const handleIncrease = (item: (typeof cartItems)[0]) => {
+    if (item.quantity >= item.variation.stock_quantity) return;
+    addItem({
+      id: item.id,
+      quantity: 1,
+      name_ar: item.name_ar,
+      name_en: item.name_en,
+      images: item.images,
+      variation: item.variation,
+    });
+    toast.success(t("cart.quantityUpdated"));
+  };
+
+  const handleDecrease = (item: (typeof cartItems)[0]) => {
+    const willRemove = item.quantity <= 1;
+    decrementItem(item.id);
+    toast.success(
+      willRemove ? t("cart.itemRemoved") : t("cart.quantityUpdated"),
+    );
+  };
+
+  const handleRemove = (id: number) => {
+    removeItem(id);
+    toast.success(t("cart.itemRemoved"));
+  };
+
   return (
     <>
       <nav className="bg-white py-1 border-b">
@@ -123,20 +171,28 @@ export default function NavBar() {
 
               <span className="text-[#666] hidden sm:block text-sm">|</span>
 
-              <Link className="text-[#666]" aria-label={locale === "ar" ? "المفضلة" : "favorite"} href={`/`}>
+              <Link
+                className="text-[#666]"
+                aria-label={locale === "ar" ? "المفضلة" : "favorite"}
+                href={`/`}
+              >
                 <Heart size={18} />
               </Link>
 
               <span className="text-[#666] text-sm">|</span>
 
-              <Link className="text-[#666] relative" aria-label={locale === "ar" ? "عربة التسوق" : "shopping cart"} href={`/cart`}>
+              <button
+                className="text-[#666] relative cursor-pointer flex items-center"
+                aria-label={locale === "ar" ? "عربة التسوق" : "shopping cart"}
+                onClick={() => setIsCartOpen(true)}
+              >
                 {cartLength !== 0 && (
                   <span className="absolute -top-2 -end-2 text-[10px] min-w-4.5 h-4.5 flex justify-center items-center bg-(--main-color) rounded-full text-white">
                     {cartLength}
                   </span>
                 )}
                 <ShoppingCart size={18} />
-              </Link>
+              </button>
 
               <div className="hidden sm:block">
                 <LanguageSelector />
@@ -158,6 +214,195 @@ export default function NavBar() {
           </ul>
         </div>
       </nav>
+      <div
+        className={`fixed inset-0 bg-black/40 z-40 transition-opacity duration-500 ${
+          isCartOpen ? "opacity-100 visible" : "opacity-0 invisible"
+        }`}
+        onClick={() => setIsCartOpen(false)}
+      />
+
+      <aside
+        className={`fixed top-0 end-0 h-full w-90 max-w-[90vw] bg-white shadow-xl z-50 flex flex-col transition-transform duration-500 ease-out ${
+          isCartOpen
+            ? "translate-x-0"
+            : locale === "ar"
+              ? "-translate-x-full"
+              : "translate-x-full"
+        }`}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b">
+          <h3 className="text-sm font-semibold text-gray-800">
+            {locale === "ar" ? "عربة التسوق" : "Your Cart"}
+          </h3>
+          <div className="flex items-center gap-3">
+            {cartLength > 0 && (
+              <span className="text-[11px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">
+                {cartLength}{" "}
+                {locale === "ar" ? "منتج" : cartLength === 1 ? "item" : "items"}
+              </span>
+            )}
+            <button
+              onClick={() => setIsCartOpen(false)}
+              className="text-gray-400 hover:text-gray-600 transition-colors"
+              aria-label={locale === "ar" ? "إغلاق" : "Close"}
+            >
+              <X size={20} />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-5 py-4">
+          {cartItems.length > 0 ? (
+            <div className="flex flex-col gap-4">
+              {cartItems.map((item) => {
+                const effectivePrice = item.variation.offer
+                  ? item.variation.price - item.variation.offer
+                  : item.variation.price;
+
+                return (
+                  <div
+                    key={item.id}
+                    className="flex flex-col gap-3 border rounded-lg p-3"
+                  >
+                    <Image
+                      src={item.images[0]?.url}
+                      alt={RenderElementLocale("name", locale, item)}
+                      width={80}
+                      height={80}
+                      className="rounded-md aspect-square object-cover shrink-0"
+                    />
+
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] font-medium text-gray-800 truncate">
+                        {RenderElementLocale("name", locale, item)}
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                        {item.variation.color && (
+                          <span className="flex items-center gap-1.5 text-[11px] text-gray-500">
+                            <span
+                              className="inline-block w-3 h-3 rounded-full border border-gray-300 shrink-0"
+                              style={{
+                                backgroundColor: item.variation.color.code,
+                              }}
+                            />
+                            {RenderElementLocale(
+                              "name",
+                              locale,
+                              item.variation.color,
+                            )}
+                          </span>
+                        )}
+                        {item.variation.color && item.variation.size && (
+                          <span className="text-gray-300">|</span>
+                        )}
+                        {item.variation.size && (
+                          <span className="text-[11px] text-gray-500">
+                            {RenderElementLocale(
+                              "name",
+                              locale,
+                              item.variation.size,
+                            )}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-[12px] font-semibold text-gray-800">
+                          {effectivePrice} {t("currency")}
+                        </span>
+                        {item.variation.offer !== 0 && (
+                          <span className="text-[11px] text-gray-400 line-through">
+                            {item.variation.price} {t("currency")}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between mt-4">
+                        <div className="flex items-center border border-(--main-hover-color) rounded-md gap-3">
+                          <Button
+                            size="sm"
+                            className="p-0 rounded-s-sm border border-(--main-color) rounded-e-none"
+                            onClick={() => handleDecrease(item)}
+                            aria-label="Decrease quantity"
+                          >
+                            <Minus size={16} />
+                          </Button>
+
+                          <span className="font-semibold text-base min-w-7.5 text-center select-none">
+                            {item.quantity}
+                          </span>
+
+                          <Button
+                            size="sm"
+                            className="p-0 rounded-s-none border border-(--main-color) rounded-e-sm"
+                            onClick={() => handleIncrease(item)}
+                            disabled={
+                              item.quantity >= item.variation.stock_quantity
+                            }
+                            aria-label="Increase quantity"
+                          >
+                            <Plus size={16} />
+                          </Button>
+                        </div>
+
+                        <button
+                          className="text-red-500 cursor-pointer text-sm hover:underline flex items-center gap-1"
+                          onClick={() => handleRemove(item.id)}
+                        >
+                          <Trash2 size={14} />
+                          {t("cart.remove")}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center h-full py-16 gap-3">
+              <ShoppingCart size={40} className="text-gray-200" />
+              <p className="text-[13px] text-gray-400">
+                {locale === "ar" ? "عربتك فارغة" : "Your cart is empty"}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Sticky Footer */}
+        {cartItems.length > 0 && (
+          <div className="px-5 py-4 border-t bg-white flex flex-col gap-3">
+            {/* Subtotal */}
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] text-gray-500">
+                {locale === "ar" ? "المجموع الفرعي" : "Subtotal"}
+              </span>
+              <span className="text-[13px] font-semibold text-gray-800">
+                {subtotal} {t("currency")}
+              </span>
+            </div>
+
+            {/* Buttons */}
+            <div className="flex flex-col gap-2">
+              <Link
+                href="/cart"
+                onClick={() => setIsCartOpen(false)}
+                className="w-full text-center text-[13px] font-medium text-(--main-color) border border-gray-200 rounded-lg py-2.5 hover:bg-gray-50 transition-colors"
+              >
+                {locale === "ar" ? "عرض كل العربة" : "View All Cart"}
+              </Link>
+              <Link
+                href="/checkout"
+                onClick={() => setIsCartOpen(false)}
+                className="w-full text-center text-[13px] font-semibold text-white bg-(--main-color) rounded-lg py-2.5 hover:opacity-90 transition-opacity"
+              >
+                {locale === "ar" ? "الدفع" : "Checkout"}
+              </Link>
+            </div>
+          </div>
+        )}
+      </aside>
     </>
   );
 }

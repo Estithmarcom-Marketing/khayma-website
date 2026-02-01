@@ -5,7 +5,7 @@ export const loginSchema = z.object({
     .string()
     .trim()
     .min(1, "login.phoneRequired")
-    .min(10, "login.phoneMinLength")
+    .min(9, "login.phoneMinLength")
     .max(15, "login.phoneMaxLength")
     .regex(/^[0-9]+$/, "login.phoneInvalid"),
 })

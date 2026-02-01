@@ -24,7 +24,7 @@ export async function getSingleProduct(slug: string): Promise<ProductType | null
 }
 
 export async function getRecentProducts(): Promise<ProductType[]> {
-  const res = await fetcher<any>("/home/latest-products", {
+  const res = await fetcher<any>("/home/products/latest", {
     revalidate: 60,
     tags: ["recent-products"],
   })
@@ -32,7 +32,7 @@ export async function getRecentProducts(): Promise<ProductType[]> {
 }
 
 export async function getFeaturedProducts(): Promise<ProductType[]> {
-  const res = await fetcher<any>("/home/common-products", {
+  const res = await fetcher<any>("/home/products/common", {
     revalidate: 60,
     tags: ["featured-products"],
   })
@@ -40,7 +40,7 @@ export async function getFeaturedProducts(): Promise<ProductType[]> {
 }
 
 export async function getMostOrderedProducts(): Promise<ProductType[]> {
-  const res = await fetcher<any>("/home/most-ordered-products", {
+  const res = await fetcher<any>("/home/products/most-orderd", {
     revalidate: 60,
     tags: ["mostOrdered-products"],
   })

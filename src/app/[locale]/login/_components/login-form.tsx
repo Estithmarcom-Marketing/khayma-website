@@ -20,7 +20,7 @@ interface LoginFormProps {
 
 export default function LoginForm({ onSuccess }: LoginFormProps) {
   const locale = useLocale()
-  const code = "+20"
+  const code = process.env.NEXT_PUBLIC_CODE
   const { t } = getTranslator(locale)
   const Axios = useAxios()
   const {
@@ -66,7 +66,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
           />
           <div className="absolute end-4 top-1/2 -translate-y-1/2">
             <div className="flex gap-2 items-center">
-              <span className="font-bold text-sm text-[#666]">{code}</span>
+              <span className="font-bold text-sm text-[#666]">+{code}</span>
               <Flag_AR size={20} />
             </div>
           </div>

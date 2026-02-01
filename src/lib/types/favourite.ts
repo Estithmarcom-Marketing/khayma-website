@@ -1,0 +1,17 @@
+export interface FavoriteType {
+  id: number;
+  product: {
+    id: number;
+    name_ar: string;
+    name_en: string;
+    description_ar: string;
+    description_en: string;
+    slug_ar: string;
+    slug_en: string;
+    is_published: boolean;
+    rating: {
+      average: number;
+      count: number;
+    };
+  };
+}

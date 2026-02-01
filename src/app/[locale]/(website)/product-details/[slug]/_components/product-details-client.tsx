@@ -1,100 +1,100 @@
-"use client"
+"use client";
 
-import { ProductType } from "@/lib/types/product"
-import productImg from "@/assets/product.jpg"
-import Image from "next/image"
-import { useState, useMemo, useEffect } from "react"
-import ImageGallery from "react-image-gallery"
-import "react-image-gallery/styles/css/image-gallery.css"
-import { Swiper, SwiperSlide } from "swiper/react"
-import { FreeMode } from "swiper/modules"
-import "swiper/css"
-import "swiper/css/free-mode"
-import { RenderElementLocale } from "@/helper/render-element-locale"
-import { useLocale } from "@/hooks/use-locale"
-import { getTranslator } from "@/lib/i18n"
-import { Button } from "@/components/ui/button"
-import PaymentMethods from "@/components/payment-methods"
-import { useQuery } from "@tanstack/react-query"
-import useAxios from "@/hooks/use-axios"
-import { getProductVariation } from "@/lib/apis/productsClient"
-import ProductDetailsSkeleton from "./product-details-skeleton"
-import { ShoppingCart } from "lucide-react"
-import SimilarProducts from "./similar-products"
-import Reviews from "./reviews"
-import { getRatingStatistics, getReviews } from "@/lib/apis/reviewsClient"
+import { ProductType } from "@/lib/types/product";
+import productImg from "@/assets/product.jpg";
+import Image from "next/image";
+import { useState, useMemo, useEffect } from "react";
+import ImageGallery from "react-image-gallery";
+import "react-image-gallery/styles/css/image-gallery.css";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { FreeMode } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/free-mode";
+import { RenderElementLocale } from "@/helper/render-element-locale";
+import { useLocale } from "@/hooks/use-locale";
+import { getTranslator } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
+import PaymentMethods from "@/components/payment-methods";
+import { useQuery } from "@tanstack/react-query";
+import useAxios from "@/hooks/use-axios";
+import { getProductVariation } from "@/lib/apis/productsClient";
+import ProductDetailsSkeleton from "./product-details-skeleton";
+import { ShoppingCart } from "lucide-react";
+import SimilarProducts from "./similar-products";
+import Reviews from "./reviews";
+import { getRatingStatistics, getReviews } from "@/lib/apis/reviewsClient";
 
 export default function ProductDetailsClient({
   product,
 }: {
-  product: ProductType
+  product: ProductType;
 }) {
-  const [selectedImage, setSelectedImage] = useState(0)
-  const [isLightboxOpen, setIsLightboxOpen] = useState(false)
-  const [selectedVariationId, setSelectedVariationId] = useState<number>(0)
-  const locale = useLocale()
-  const Axios = useAxios()
-  const { t } = getTranslator(locale)
+  const [selectedImage, setSelectedImage] = useState(0);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [selectedVariationId, setSelectedVariationId] = useState<number>(0);
+  const locale = useLocale();
+  const Axios = useAxios();
+  const { t } = getTranslator(locale);
 
   const { data: variations, isLoading: isLoadingVariations } = useQuery({
     queryKey: ["variations", product.id],
     queryFn: () => getProductVariation(Axios, product.id),
-  })
+  });
 
   const { data: reviewsData, isLoading: isLoadingReviewsData } = useQuery({
     queryKey: ["reviews", product.id],
     queryFn: () => getReviews(Axios, product.id),
-  })
+  });
 
   const { data: ratingStatistics, isLoading: isLoadingRatingsStatistics } =
     useQuery({
       queryKey: ["rating-statistics", product.id],
       queryFn: () => getRatingStatistics(Axios, product.id),
-    })
+    });
 
   const selectedVariation = useMemo(() => {
-    return variations?.find((v) => v.id === selectedVariationId)
-  }, [variations, selectedVariationId])
+    return variations?.find((v) => v.id === selectedVariationId);
+  }, [variations, selectedVariationId]);
 
   const availableColors = useMemo(() => {
-    const colorMap = new Map()
+    const colorMap = new Map();
     variations?.forEach((variation) => {
       if (variation.color && !colorMap.has(variation.color.id)) {
-        colorMap.set(variation.color.id, variation.color)
+        colorMap.set(variation.color.id, variation.color);
       }
-    })
-    return Array.from(colorMap.values())
-  }, [variations])
+    });
+    return Array.from(colorMap.values());
+  }, [variations]);
 
   const availableSizes = useMemo(() => {
-    const sizeMap = new Map()
+    const sizeMap = new Map();
     variations?.forEach((variation) => {
       if (variation.size && !sizeMap.has(variation.size.id)) {
-        sizeMap.set(variation.size.id, variation.size)
+        sizeMap.set(variation.size.id, variation.size);
       }
-    })
-    return Array.from(sizeMap.values())
-  }, [variations])
+    });
+    return Array.from(sizeMap.values());
+  }, [variations]);
 
   useEffect(() => {
     if (variations && variations.length > 0 && selectedVariationId === 0) {
-      setSelectedVariationId(variations[0].id)
+      setSelectedVariationId(variations[0].id);
     }
-  }, [variations, selectedVariationId])
+  }, [variations, selectedVariationId]);
 
   const isColorAvailable = (colorId: number) => {
-    if (!selectedVariation) return false
+    if (!selectedVariation) return false;
     return variations?.some(
       (v) =>
         v.color.id === colorId &&
         v.size.id === selectedVariation.size.id &&
         v.is_active &&
         v.stock_quantity > 0,
-    )
-  }
+    );
+  };
 
   const handleColorSelect = (colorId: number) => {
-    if (!selectedVariation) return
+    if (!selectedVariation) return;
 
     let newVariation = variations?.find(
       (v) =>
@@ -102,22 +102,22 @@ export default function ProductDetailsClient({
         v.size.id === selectedVariation.size.id &&
         v.is_active &&
         v.stock_quantity > 0,
-    )
+    );
 
     if (newVariation) {
-      setSelectedVariationId(newVariation.id)
+      setSelectedVariationId(newVariation.id);
     }
-  }
+  };
 
   const handleSizeSelect = (sizeId: number) => {
     const newVariation = variations?.find(
       (v) => v.size.id === sizeId && v.is_active && v.stock_quantity > 0,
-    )
+    );
 
     if (newVariation) {
-      setSelectedVariationId(newVariation.id)
+      setSelectedVariationId(newVariation.id);
     }
-  }
+  };
 
   // if (!variations || variations.length === 0) {
   //   return (
@@ -130,7 +130,7 @@ export default function ProductDetailsClient({
   const galleryImages = product.images.map((img) => ({
     original: img.url,
     thumbnail: img.url,
-  }))
+  }));
 
   return (
     <div className="space-y-10">
@@ -178,9 +178,9 @@ export default function ProductDetailsClient({
             </Swiper>
           </div>
           <div>
-            <h1 className="text-3xl duration-300 sm:text-4xl font-bold">
-              {RenderElementLocale("name", locale, product)}
-            </h1>
+              <h1 className="text-3xl duration-300 sm:text-4xl font-bold">
+                {RenderElementLocale("name", locale, product)}
+              </h1>
             <p className="py-4 text-sm text-[#666]">
               {RenderElementLocale("description", locale, product)}
             </p>
@@ -213,7 +213,7 @@ export default function ProductDetailsClient({
               <h4 className="text-sm text-[#666] mb-2">{t("product.sizes")}</h4>
               <ul className="flex flex-wrap gap-2">
                 {availableSizes.map((size) => {
-                  const isSelected = selectedVariation?.size.id === size.id
+                  const isSelected = selectedVariation?.size.id === size.id;
 
                   return (
                     <li key={size.id}>
@@ -228,7 +228,7 @@ export default function ProductDetailsClient({
                         {RenderElementLocale("name", locale, size)}
                       </button>
                     </li>
-                  )
+                  );
                 })}
               </ul>
             </div>
@@ -240,8 +240,8 @@ export default function ProductDetailsClient({
               </h4>
               <ul className="flex flex-wrap gap-4">
                 {availableColors.map((color) => {
-                  const isAvailable = isColorAvailable(color.id)
-                  const isSelected = selectedVariation?.color.id === color.id
+                  const isAvailable = isColorAvailable(color.id);
+                  const isSelected = selectedVariation?.color.id === color.id;
 
                   return (
                     <li key={color.id}>
@@ -274,7 +274,7 @@ export default function ProductDetailsClient({
                         )}
                       </button>
                     </li>
-                  )
+                  );
                 })}
               </ul>
             </div>
@@ -348,5 +348,5 @@ export default function ProductDetailsClient({
         <SimilarProducts />
       </div>
     </div>
-  )
+  );
 }

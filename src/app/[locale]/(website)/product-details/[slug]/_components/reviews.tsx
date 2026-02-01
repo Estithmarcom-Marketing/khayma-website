@@ -14,6 +14,7 @@ import { useQuery } from "@tanstack/react-query"
 import { getUserClient } from "@/lib/apis/authClient"
 import useAxios from "@/hooks/use-axios"
 import Link from "next/link"
+import RenderStars from "@/helper/render-stars"
 
 type ReviewsProps = {
   productId: number
@@ -42,42 +43,6 @@ export default function Reviews({
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   })
-
-  const renderStars = (rating: number) => {
-    const fullStars = Math.floor(rating)
-    const hasHalfStar = rating % 1 >= 0.5
-    const stars = []
-
-    for (let i = 0; i < fullStars; i++) {
-      stars.push(
-        <li key={`full-${i}`}>
-          <Star size={18} className="fill-yellow-500 text-yellow-500" />
-        </li>,
-      )
-    }
-
-    if (hasHalfStar) {
-      stars.push(
-        <li key="half">
-          <StarHalf
-            size={18}
-            className={`fill-yellow-500 text-yellow-500 ${locale === "ar" ? "rotate-180" : ""}`}
-          />
-        </li>,
-      )
-    }
-
-    const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0)
-    for (let i = 0; i < emptyStars; i++) {
-      stars.push(
-        <li key={`empty-${i}`}>
-          <Star size={18} className="text-yellow-500" />
-        </li>,
-      )
-    }
-
-    return stars
-  }
 
   const isLoading = ratingStatistics === undefined
 
@@ -135,7 +100,7 @@ export default function Reviews({
                 {ratingStatistics.averageRating.toFixed(1)}
               </h3>
               <ul className="flex gap-2 justify-center items-center">
-                {renderStars(ratingStatistics.averageRating)}
+                {RenderStars(ratingStatistics.averageRating, "large")}
               </ul>
               <p className="text-sm text-[#666]">
                 ({ratingStatistics.totalReviews}) {t("reviews.reviewsCount")}

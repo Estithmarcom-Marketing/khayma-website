@@ -1,29 +1,29 @@
-"use client"
+"use client";
 
-import { useState, useCallback, useRef, useEffect } from "react"
-import { Input } from "@/components/ui/input"
-import { useLocale } from "@/hooks/use-locale"
-import { getTranslator } from "@/lib/i18n"
-import { Search, Star } from "lucide-react"
-import Link from "next/link"
-import { debounce } from "lodash"
-import { getFilteredProductsClient } from "@/lib/apis/productsClient"
-import { ProductType } from "@/lib/types/product"
-import { RenderElementLocale } from "@/helper/render-element-locale"
-import Image from "next/image"
-import image_placeholder from "@/assets/image_placeholder.jpg"
-import useAxios from "@/hooks/use-axios"
-import { useQuery } from "@tanstack/react-query"
+import { useState, useCallback, useRef, useEffect } from "react";
+import { Input } from "@/components/ui/input";
+import { useLocale } from "@/hooks/use-locale";
+import { getTranslator } from "@/lib/i18n";
+import { Search, Star } from "lucide-react";
+import Link from "next/link";
+import { debounce } from "lodash";
+import { getFilteredProductsClient } from "@/lib/apis/productsClient";
+import { RenderElementLocale } from "@/helper/render-element-locale";
+import Image from "next/image";
+import image_placeholder from "@/assets/image_placeholder.jpg";
+import useAxios from "@/hooks/use-axios";
+import { useQuery } from "@tanstack/react-query";
+import RenderStars from "@/helper/render-stars";
 
 export default function SearchInput() {
-  const locale = useLocale()
-  const { t } = getTranslator(locale)
-  const [searchQuery, setSearchQuery] = useState<string>("")
-  const [debouncedQuery, setDebouncedQuery] = useState<string>("")
-  const [showDropdown, setShowDropdown] = useState<boolean>(false)
-  const [loading, setLoading] = useState<boolean>(false)
-  const dropdownRef = useRef<HTMLDivElement>(null)
-  const Axios = useAxios()
+  const locale = useLocale();
+  const { t } = getTranslator(locale);
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [debouncedQuery, setDebouncedQuery] = useState<string>("");
+  const [showDropdown, setShowDropdown] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const Axios = useAxios();
 
   const { data: searchProducts } = useQuery({
     queryKey: ["products", debouncedQuery],
@@ -33,37 +33,37 @@ export default function SearchInput() {
         `?search=${encodeURIComponent(debouncedQuery)}`,
       ),
     enabled: !!debouncedQuery.trim(),
-  })
+  });
 
   useEffect(() => {
-    setLoading(false)
-  }, [searchProducts])
+    setLoading(false);
+  }, [searchProducts]);
 
   const debouncedSearch = useCallback(
     debounce((query: string) => {
-      setDebouncedQuery(query)
+      setDebouncedQuery(query);
     }, 500),
     [],
-  )
+  );
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setLoading(true)
-    const value = e.target.value
-    setSearchQuery(value)
-    setShowDropdown(true)
+    setLoading(true);
+    const value = e.target.value;
+    setSearchQuery(value);
+    setShowDropdown(true);
 
     if (value.trim()) {
-      debouncedSearch(value)
+      debouncedSearch(value);
     } else {
-      setDebouncedQuery("")
+      setDebouncedQuery("");
     }
-  }
+  };
 
   useEffect(() => {
     return () => {
-      debouncedSearch.cancel()
-    }
-  }, [debouncedSearch])
+      debouncedSearch.cancel();
+    };
+  }, [debouncedSearch]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -71,33 +71,15 @@ export default function SearchInput() {
         dropdownRef.current &&
         !dropdownRef.current.contains(event.target as Node)
       ) {
-        setShowDropdown(false)
+        setShowDropdown(false);
       }
-    }
+    };
 
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
-  }, [])
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
-  const renderStars = (rating: number) => {
-    return (
-      <div className="flex items-center gap-0.5">
-        {[...Array(5)].map((_, index) => (
-          <Star
-            key={index}
-            size={12}
-            className={
-              index < Math.floor(rating)
-                ? "fill-yellow-500 text-yellow-500"
-                : "text-gray-300"
-            }
-          />
-        ))}
-      </div>
-    )
-  }
-
-  const filteredProducts = searchProducts || []
+  const filteredProducts = searchProducts || [];
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -146,7 +128,7 @@ export default function SearchInput() {
                     <h3 className="font-medium text-sm text-gray-900">
                       {RenderElementLocale("name", locale, product)}
                     </h3>
-                    {renderStars(0)}
+                    <ul className="flex gap-2 mt-1">{RenderStars(product.rating.average, "small")}</ul>
                     <div className="flex items-end gap-2">
                       <p className="text-sm text-(--main-color) font-semibold mt-1">
                         {product.price - product.offer}{" "}
@@ -176,5 +158,5 @@ export default function SearchInput() {
         </div>
       )}
     </div>
-  )
+  );
 }

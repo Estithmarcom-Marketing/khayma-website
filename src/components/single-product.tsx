@@ -1,54 +1,56 @@
-"use client"
+"use client";
 
-import Image from "next/image"
-import { Button } from "./ui/button"
-import { Heart, Star, Package } from "lucide-react"
-import { useLocale } from "@/hooks/use-locale"
-import { getTranslator } from "@/lib/i18n"
-import { ProductType } from "@/lib/types/product"
-import { RenderElementLocale } from "@/helper/render-element-locale"
-import image_placeholder from "@/assets/image_placeholder.jpg"
-import { useMemo } from "react"
-import Link from "next/link"
-import { ColorType } from "@/lib/types/color"
+import Image from "next/image";
+import { Button } from "./ui/button";
+import { Heart, Star, Package } from "lucide-react";
+import { useLocale } from "@/hooks/use-locale";
+import { getTranslator } from "@/lib/i18n";
+import { ProductType } from "@/lib/types/product";
+import { RenderElementLocale } from "@/helper/render-element-locale";
+import image_placeholder from "@/assets/image_placeholder.jpg";
+import { useMemo } from "react";
+import Link from "next/link";
+import { ColorType } from "@/lib/types/color";
 
 export default function SingleProduct({ product }: { product?: ProductType }) {
-  const locale = useLocale()
-  const { t } = getTranslator(locale)
-  const hasTwoImages: boolean = !!product?.images[1]
+  const locale = useLocale();
+  const { t } = getTranslator(locale);
+  const hasTwoImages: boolean = !!product?.images[1];
 
   const uniqueColors: ColorType[] = useMemo(() => {
-    if (!product?.variations) return []
-    const colorMap = new Map()
+    if (!product?.variations) return [];
+    const colorMap = new Map();
     product.variations.forEach((variation) => {
       if (variation.is_active && !colorMap.has(variation.color.id)) {
-        colorMap.set(variation.color.id, variation.color)
+        colorMap.set(variation.color.id, variation.color);
       }
-    })
-    return Array.from(colorMap.values())
-  }, [product?.variations])
+    });
+    return Array.from(colorMap.values());
+  }, [product?.variations]);
 
   const availableSizes = useMemo(() => {
-    if (!product?.variations) return []
-    const sizeMap = new Map()
+    if (!product?.variations) return [];
+    const sizeMap = new Map();
     product.variations.forEach((variation) => {
       if (variation.is_active && !sizeMap.has(variation.size.id)) {
-        sizeMap.set(variation.size.id, variation.size)
+        sizeMap.set(variation.size.id, variation.size);
       }
-    })
-    return Array.from(sizeMap.values())
-  }, [product?.variations])
+    });
+    return Array.from(sizeMap.values());
+  }, [product?.variations]);
 
   const discountPercentage = useMemo(() => {
-    if (!product?.offer || !product?.price) return 0
-    return Math.round((product.offer / product.price) * 100)
-  }, [product?.offer, product?.price])
+    if (!product?.offer || !product?.price) return 0;
+    return Math.round((product.offer / product.price) * 100);
+  }, [product?.offer, product?.price]);
 
   const hasStock = useMemo(() => {
-    return product?.variations?.some((v) => v.is_active && v.stock_quantity > 0)
-  }, [product?.variations])
+    return product?.variations?.some(
+      (v) => v.is_active && v.stock_quantity > 0,
+    );
+  }, [product?.variations]);
 
-  const finalPrice = (product?.price || 0) - (product?.offer || 0)
+  const finalPrice = (product?.price || 0) - (product?.offer || 0);
 
   return (
     <div className="group relative overflow-hidden rounded-2xl bg-white border border-gray-100 hover:border-gray-200 transition-all duration-500 hover:shadow-2xl hover:shadow-gray-200/50">
@@ -119,17 +121,15 @@ export default function SingleProduct({ product }: { product?: ProductType }) {
             {RenderElementLocale("name", locale, product?.category)}
           </span>
 
-          {product?.rating && product.rating.average > 0 && (
-            <div className="flex items-center gap-1">
-              <Star size={12} className="fill-amber-400 text-amber-400" />
-              <span className="text-xs font-semibold text-gray-700">
-                {product.rating.average.toFixed(1)}
-              </span>
-              <span className="text-[10px] text-gray-500">
-                ({product.rating.count})
-              </span>
-            </div>
-          )}
+          <div className="flex items-center gap-1">
+            <Star size={12} className="fill-amber-400 text-amber-400" />
+            <span className="text-xs font-semibold text-gray-700">
+              {product?.rating.average.toFixed(1)}
+            </span>
+            <span className="text-[10px] text-gray-500">
+              ({product?.rating.count})
+            </span>
+          </div>
         </div>
 
         {/* Product Name */}
@@ -213,5 +213,5 @@ export default function SingleProduct({ product }: { product?: ProductType }) {
         </Link>
       </div>
     </div>
-  )
+  );
 }

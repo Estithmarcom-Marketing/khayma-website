@@ -136,8 +136,6 @@ export default function ShopClient() {
   const products: ProductType[] | undefined = productsRes?.products
   const paginationLinks: PaginationType | undefined = productsRes?.links
 
-  console.log(paginationLinks);
-
   return (
     <>
       <SpecialBreadCrumb locale={locale} />

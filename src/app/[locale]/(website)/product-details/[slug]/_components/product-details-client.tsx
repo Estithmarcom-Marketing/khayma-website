@@ -19,7 +19,7 @@ import { useQuery } from "@tanstack/react-query";
 import useAxios from "@/hooks/use-axios";
 import { getProductVariation } from "@/lib/apis/productsClient";
 import ProductDetailsSkeleton from "./product-details-skeleton";
-import { ShoppingCart } from "lucide-react";
+import { Heart, ShoppingCart } from "lucide-react";
 import SimilarProducts from "./similar-products";
 import Reviews from "./reviews";
 import { getRatingStatistics, getReviews } from "@/lib/apis/reviewsClient";
@@ -177,10 +177,10 @@ export default function ProductDetailsClient({
               ))}
             </Swiper>
           </div>
-          <div>
-              <h1 className="text-3xl duration-300 sm:text-4xl font-bold">
-                {RenderElementLocale("name", locale, product)}
-              </h1>
+          <div className="flex-1">
+            <h1 className="text-3xl duration-300 sm:text-4xl font-bold">
+              {RenderElementLocale("name", locale, product)}
+            </h1>
             <p className="py-4 text-sm text-[#666]">
               {RenderElementLocale("description", locale, product)}
             </p>
@@ -279,24 +279,37 @@ export default function ProductDetailsClient({
               </ul>
             </div>
 
-            <Button
-              className="py-4 w-full font-bold text-xl h-12"
-              disabled={
-                !selectedVariation ||
-                selectedVariation.stock_quantity === 0 ||
-                !selectedVariation.is_active
-              }
-            >
-              <span>
-                <ShoppingCart />
-              </span>{" "}
-              <p>{t("product.addToCart")}</p>
-            </Button>
-            <div className="py-4">
-              <div className="p-2 bg-[#F7F7F7]">
-                <PaymentMethods />
+            <div className="md:max-w-150 space-y-4">
+              <button className="p-2 w-full border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 border-(--main-hover-color) text-(--main-color) group hover:bg-(--main-color)">
+                <Heart
+                  size={20}
+                  className="duration-300 group-hover:text-white"
+                />
+                <p className="group-hover:text-white duration-300">
+                  {t("product.addToFav")}
+                </p>
+              </button>
+              <button
+                className="p-2 w-full bg-(--main-color) border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 border-(--main-hover-color) text-white group hover:bg-(--main-hover-color)"
+                disabled={
+                  !selectedVariation ||
+                  selectedVariation.stock_quantity === 0 ||
+                  !selectedVariation.is_active
+                }
+              >
+                <span>
+                  <ShoppingCart size={20} />
+                </span>{" "}
+                <p>{t("product.addToCart")}</p>
+              </button>
+
+              <div>
+                <div className="p-2 bg-[#F7F7F7]">
+                  <PaymentMethods />
+                </div>
               </div>
             </div>
+
             {selectedVariation && (
               <div className="mt-2 text-[12px] text-[#666]">
                 <span>

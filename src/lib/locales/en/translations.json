@@ -138,6 +138,7 @@
   "cart.empty": "Your cart is empty",
   "cart.itemRemoved": "Item removed from cart",
   "cart.quantityUpdated": "Quantity updated",
+  "cart.successfully": "Item added to cart successfully",
   "address.create": "Add New Address",
   "address.edit": "Edit Address",
   "address.createDescription": "Fill in the details to add a new address",

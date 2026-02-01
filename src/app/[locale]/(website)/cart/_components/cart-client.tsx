@@ -3,8 +3,8 @@
 import SpecialBreadCrumb from "@/components/bread-crumb-component"
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
+import { RenderElementLocale } from "@/helper/render-element-locale"
 import Image from "next/image"
-import image_placeholder from "@/assets/image_placeholder.jpg" 
 import SpecialHeader from "@/components/special-header"
 import { Button } from "@/components/ui/button"
 import { Minus, Plus, Trash2 } from "lucide-react"
@@ -12,53 +12,40 @@ import { toast } from "sonner"
 import { useMemo } from "react"
 import { useCartStore } from "@/store/cart"
 
-// You'll need to replace this with your actual products fetching logic
-// This is just a placeholder to demonstrate the structure
-const useProducts = () => {
-  // TODO: Replace with actual API call or product context
-  // For now, returning empty array - you should fetch your products here
-  return []
-}
-
 export default function CartClient() {
   const locale = useLocale()
   const { t } = getTranslator(locale)
-  const { items, addItem, removeItem } = useCartStore()
-  
-  // TODO: Fetch actual products based on cart item IDs
-  // You'll need to implement this based on your product fetching logic
-  const products = useProducts()
-  
-  // Map cart items to product details
-  const cartItemsWithDetails = useMemo(() => {
-    return items.map(item => {
-      // TODO: Find the actual product from your products array/API
-      // const product = products.find(p => String(p.id) === item.id)
-      
-      // Placeholder until you implement product fetching
-      return {
-        id: item.id,
-        name: "Product Name", // TODO: Get from product
-        price: 0, // TODO: Get from product
-        quantity: item.quantity,
-        image: image_placeholder as any, // TODO: Get from product.images[0]?.url
-      }
-    })
+  const { items, addItem, decrementItem, removeItem } = useCartStore()
+
+  const subtotal = useMemo(() => {
+    return items.reduce((acc, item) => {
+      const price = item.variation.offer
+        ? item.variation.price - item.variation.offer
+        : item.variation.price
+      return acc + price * item.quantity
+    }, 0)
   }, [items])
 
-  const handleIncrease = (id: number) => {
-    addItem(id, 1)
+  const shipping = items.length > 0 ? 100 : 0
+  const total = subtotal + shipping
+
+  const handleIncrease = (item: (typeof items)[0]) => {
+    if (item.quantity >= item.variation.stock_quantity) return
+    addItem({
+      id: item.id,
+      quantity: 1,
+      name_ar: item.name_ar,
+      name_en: item.name_en,
+      images: item.images,
+      variation: item.variation,
+    })
     toast.success(t("cart.quantityUpdated"))
   }
 
-  const handleDecrease = (id: number, currentQuantity: number) => {
-    if (currentQuantity === 1) {
-      removeItem(id)
-      toast.success(t("cart.itemRemoved"))
-    } else {
-      addItem(id, -1)
-      toast.success(t("cart.quantityUpdated"))
-    }
+  const handleDecrease = (item: (typeof items)[0]) => {
+    const willRemove = item.quantity <= 1
+    decrementItem(item.id)
+    toast.success(willRemove ? t("cart.itemRemoved") : t("cart.quantityUpdated"))
   }
 
   const handleRemove = (id: number) => {
@@ -66,15 +53,7 @@ export default function CartClient() {
     toast.success(t("cart.itemRemoved"))
   }
 
-  const subtotal = cartItemsWithDetails.reduce(
-    (acc, item) => acc + item.price * item.quantity,
-    0
-  )
-
-  const shipping = cartItemsWithDetails.length > 0 ? 100 : 0
-  const total = subtotal + shipping
-
-  if (cartItemsWithDetails.length === 0) {
+  if (items.length === 0) {
     return (
       <>
         <SpecialBreadCrumb locale={locale} />
@@ -92,61 +71,101 @@ export default function CartClient() {
       <SpecialHeader size="large" title={t("cart.title")} />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
         <div className="lg:col-span-2 space-y-4">
-          {cartItemsWithDetails.map(item => (
-            <div
-              key={item.id}
-              className="flex gap-4 border rounded-lg p-4"
-            >
-              <Image
-                src={item.image}
-                alt={item.name}
-                width={120}
-                height={100}
-                className="rounded-md aspect-square object-cover"
-              />
+          {items.map((item) => {
+            const effectivePrice = item.variation.offer
+              ? item.variation.price - item.variation.offer
+              : item.variation.price
 
-              <div className="flex-1">
-                <h3 className="font-medium">{item.name}</h3>
-                <p className="text-sm text-gray-500">
-                  {t("cart.price")}: {item.price} {t("currency")}
-                </p>
+            return (
+              <div
+                key={item.id}
+                className="flex gap-4 border rounded-lg p-4"
+              >
+                <Image
+                  src={item.images[0]?.url}
+                  alt={RenderElementLocale("name", locale, item)}
+                  width={120}
+                  height={100}
+                  className="rounded-md aspect-square object-cover"
+                />
 
-                <div className="flex items-center justify-between mt-4">
-                  <div className="flex items-center gap-3">
-                    <Button 
-                      size="sm"
-                      variant="outline"
-                      className="h-8 w-8 p-0" 
-                      onClick={() => handleDecrease(item.id, item.quantity)}
-                    >
-                      <Minus size={16} />
-                    </Button>
-                    
-                    <span className="font-semibold text-base min-w-7.5 text-center select-none">
-                      {item.quantity}
-                    </span>
-                    
-                    <Button 
-                      size="sm"
-                      variant="outline"
-                      className="h-8 w-8 p-0" 
-                      onClick={() => handleIncrease(item.id)}
-                    >
-                      <Plus size={16} />
-                    </Button>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-medium truncate">
+                    {RenderElementLocale("name", locale, item)}
+                  </h3>
+
+                  {/* Variation details: color + size */}
+                  <div className="flex flex-wrap items-center gap-2 mt-1">
+                    {item.variation.color && (
+                      <span className="flex items-center gap-1.5 text-sm text-gray-500">
+                        <span
+                          className="inline-block w-4 h-4 rounded-full border border-gray-300"
+                          style={{ backgroundColor: item.variation.color.code }}
+                        />
+                        {RenderElementLocale("name", locale, item.variation.color)}
+                      </span>
+                    )}
+                    {item.variation.color && item.variation.size && (
+                      <span className="text-gray-300">|</span>
+                    )}
+                    {item.variation.size && (
+                      <span className="text-sm text-gray-500">
+                        {RenderElementLocale("name", locale, item.variation.size)}
+                      </span>
+                    )}
                   </div>
 
-                  <button 
-                    className="text-red-500 text-sm hover:underline flex items-center gap-1"
-                    onClick={() => handleRemove(item.id)}
-                  >
-                    <Trash2 size={14} />
-                    {t("cart.remove")}
-                  </button>
+                  {/* Price row */}
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-sm font-medium">
+                      {effectivePrice} {t("currency")}
+                    </span>
+                    {item.variation.offer !== 0 && (
+                      <span className="text-xs text-gray-400 line-through">
+                        {item.variation.price} {t("currency")}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Controls */}
+                  <div className="flex items-center justify-between mt-4">
+                    <div className="flex items-center border border-(--main-hover-color) rounded-md gap-3">
+                      <Button
+                        size="sm"
+                        className="p-0 rounded-s-sm border border-(--main-color) rounded-e-none"
+                        onClick={() => handleDecrease(item)}
+                        aria-label="Decrease quantity"
+                      >
+                        <Minus size={16} />
+                      </Button>
+
+                      <span className="font-semibold text-base min-w-7.5 text-center select-none">
+                        {item.quantity}
+                      </span>
+
+                      <Button
+                        size="sm"
+                        className="p-0 rounded-s-none border border-(--main-color) rounded-e-sm"
+                        onClick={() => handleIncrease(item)}
+                        disabled={item.quantity >= item.variation.stock_quantity}
+                        aria-label="Increase quantity"
+                      >
+                        <Plus size={16} />
+                      </Button>
+                    </div>
+
+                    <button
+                      className="text-red-500 cursor-pointer text-sm hover:underline flex items-center gap-1"
+                      onClick={() => handleRemove(item.id)}
+                    >
+                      <Trash2 size={14} />
+                      {t("cart.remove")}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
 
         {/* RIGHT – CHECKOUT */}
@@ -174,7 +193,7 @@ export default function CartClient() {
             </div>
           </div>
 
-          <Button className="mt-4 w-full py-2 rounded-md">
+          <Button className="mt-4 h-12 font-bold w-full py-2 rounded-md">
             {t("cart.checkout")}
           </Button>
         </div>

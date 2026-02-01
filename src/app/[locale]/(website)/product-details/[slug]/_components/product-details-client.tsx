@@ -1,7 +1,6 @@
 "use client";
 
 import { ProductType } from "@/lib/types/product";
-import productImg from "@/assets/product.jpg";
 import Image from "next/image";
 import { useState, useMemo, useEffect } from "react";
 import ImageGallery from "react-image-gallery";
@@ -13,16 +12,17 @@ import "swiper/css/free-mode";
 import { RenderElementLocale } from "@/helper/render-element-locale";
 import { useLocale } from "@/hooks/use-locale";
 import { getTranslator } from "@/lib/i18n";
-import { Button } from "@/components/ui/button";
 import PaymentMethods from "@/components/payment-methods";
 import { useQuery } from "@tanstack/react-query";
 import useAxios from "@/hooks/use-axios";
 import { getProductVariation } from "@/lib/apis/productsClient";
 import ProductDetailsSkeleton from "./product-details-skeleton";
-import { Heart, ShoppingCart } from "lucide-react";
+import { Heart, ShoppingCart, Minus, Plus } from "lucide-react";
 import SimilarProducts from "./similar-products";
 import Reviews from "./reviews";
-import { getRatingStatistics, getReviews } from "@/lib/apis/reviewsClient";
+import { getRatingStatistics, getReviews } from "@/lib/apis/reviewsClient";import { useCartStore } from "@/store/cart";
+import { toast } from "sonner";
+;
 
 export default function ProductDetailsClient({
   product,
@@ -35,6 +35,11 @@ export default function ProductDetailsClient({
   const locale = useLocale();
   const Axios = useAxios();
   const { t } = getTranslator(locale);
+
+  const addItem = useCartStore((state) => state.addItem);
+  const removeItem = useCartStore((state) => state.removeItem);
+  const decrementItem = useCartStore((state) => state.decrementItem);
+  const cartItems = useCartStore((state) => state.items);
 
   const { data: variations, isLoading: isLoadingVariations } = useQuery({
     queryKey: ["variations", product.id],
@@ -55,6 +60,11 @@ export default function ProductDetailsClient({
   const selectedVariation = useMemo(() => {
     return variations?.find((v) => v.id === selectedVariationId);
   }, [variations, selectedVariationId]);
+
+  const cartQuantity = useMemo(() => {
+    if (!selectedVariationId) return 0;
+    return cartItems.find((i) => i.id === selectedVariationId)?.quantity ?? 0;
+  }, [cartItems, selectedVariationId]);
 
   const availableColors = useMemo(() => {
     const colorMap = new Map();
@@ -96,7 +106,7 @@ export default function ProductDetailsClient({
   const handleColorSelect = (colorId: number) => {
     if (!selectedVariation) return;
 
-    let newVariation = variations?.find(
+    const newVariation = variations?.find(
       (v) =>
         v.color.id === colorId &&
         v.size.id === selectedVariation.size.id &&
@@ -119,13 +129,44 @@ export default function ProductDetailsClient({
     }
   };
 
-  // if (!variations || variations.length === 0) {
-  //   return (
-  //     <div className="py-10">
-  //       <p className="text-center text-gray-500">{t("product.noVariations")}</p>
-  //     </div>
-  //   )
-  // }
+  const handleAddToCart = () => {
+    if (!selectedVariation) return;
+    addItem({
+      id: selectedVariation.id,
+      quantity: 1,
+      name_ar: product.name_ar,
+      name_en: product.name_en,
+      images: product.images,
+      variation: selectedVariation,
+    });
+    toast.success(t("cart.successfully"));
+  };
+
+  const handleIncrement = () => {
+    if (!selectedVariation) return;
+    if (cartQuantity >= selectedVariation.stock_quantity) return;
+    addItem({
+      id: selectedVariation.id,
+      quantity: 1,
+      name_ar: product.name_ar,
+      name_en: product.name_en,
+      images: product.images,
+      variation: selectedVariation,
+    });
+    toast.success(t("cart.quantityUpdated"));
+  };
+
+  const handleDecrement = () => {
+    if (!selectedVariation) return;
+    const willRemove = cartQuantity <= 1;
+    decrementItem(selectedVariation.id);
+    toast.success(willRemove ? t("cart.itemRemoved") : t("cart.quantityUpdated"));
+  };
+
+  const isOutOfStock =
+    !selectedVariation ||
+    selectedVariation.stock_quantity === 0 ||
+    !selectedVariation.is_active;
 
   const galleryImages = product.images.map((img) => ({
     original: img.url,
@@ -289,19 +330,45 @@ export default function ProductDetailsClient({
                   {t("product.addToFav")}
                 </p>
               </button>
-              <button
-                className="p-2 w-full bg-(--main-color) border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 border-(--main-hover-color) text-white group hover:bg-(--main-hover-color)"
-                disabled={
-                  !selectedVariation ||
-                  selectedVariation.stock_quantity === 0 ||
-                  !selectedVariation.is_active
-                }
-              >
-                <span>
+
+              {/* Add to Cart / Quantity Controls */}
+              {cartQuantity > 0 ? (
+                <div className="flex items-center w-full h-12 border border-(--main-hover-color) rounded-md overflow-hidden">
+                  <button
+                    onClick={handleDecrement}
+                    disabled={isOutOfStock}
+                    className="w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    aria-label="Decrease quantity"
+                  >
+                    <Minus size={18} />
+                  </button>
+
+                  <div className="flex-1 h-full flex items-center justify-center text-xl font-bold text-gray-900">
+                    {cartQuantity}
+                  </div>
+
+                  <button
+                    onClick={handleIncrement}
+                    disabled={
+                      isOutOfStock ||
+                      cartQuantity >= (selectedVariation?.stock_quantity ?? 0)
+                    }
+                    className=" w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    aria-label="Increase quantity"
+                  >
+                    <Plus size={18} />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={handleAddToCart}
+                  disabled={isOutOfStock}
+                  className="p-2 w-full bg-(--main-color) border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 border-(--main-hover-color) text-white group hover:bg-(--main-hover-color) disabled:opacity-50 disabled:cursor-not-allowed"
+                >
                   <ShoppingCart size={20} />
-                </span>{" "}
-                <p>{t("product.addToCart")}</p>
-              </button>
+                  <p>{t("product.addToCart")}</p>
+                </button>
+              )}
 
               <div>
                 <div className="p-2 bg-[#F7F7F7]">

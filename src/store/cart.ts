@@ -1,15 +1,22 @@
+import { imagesType } from "@/lib/types/product"
+import { ProductVariationType } from "@/lib/types/product-variation"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
 type CartItem = {
   id: number
   quantity: number
+  name_ar: string
+  name_en: string
+  images: imagesType[]
+  variation: ProductVariationType
 }
 
 type CartState = {
   items: CartItem[]
-  addItem: (id: number, qty?: number) => void
+  addItem: (item: CartItem) => void
   removeItem: (id: number) => void
+  decrementItem: (id: number) => void
   clearCart: () => void
   setCart: (items: CartItem[]) => void
 }
@@ -19,20 +26,36 @@ export const useCartStore = create<CartState>()(
     (set, get) => ({
       items: [],
 
-      addItem: (id, qty = 1) => {
+      addItem: (item) => {
         const items = get().items
-        const existing = items.find(i => i.id === id)
+        const existing = items.find(i => i.id === item.id)
 
         if (existing) {
           set({
             items: items.map(i =>
-              i.id === id
-                ? { ...i, quantity: i.quantity + qty }
+              i.id === item.id
+                ? { ...i, quantity: i.quantity + (item.quantity ?? 1) }
                 : i
             ),
           })
         } else {
-          set({ items: [...items, { id, quantity: qty }] })
+          set({ items: [...items, { ...item, quantity: item.quantity ?? 1 }] })
+        }
+      },
+
+      decrementItem: (id) => {
+        const items = get().items
+        const existing = items.find(i => i.id === id)
+        if (!existing) return
+
+        if (existing.quantity <= 1) {
+          set({ items: items.filter(i => i.id !== id) })
+        } else {
+          set({
+            items: items.map(i =>
+              i.id === id ? { ...i, quantity: i.quantity - 1 } : i
+            ),
+          })
         }
       },
 

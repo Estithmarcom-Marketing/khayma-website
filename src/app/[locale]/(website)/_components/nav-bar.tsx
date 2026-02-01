@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import Image from "next/image"
-import Link from "next/link"
-import { useLocale } from "@/hooks/use-locale"
-import { getTranslator } from "@/lib/i18n"
-import logoImg from "@/assets/alkhimah-logo-1.png"
+import Image from "next/image";
+import Link from "next/link";
+import { useLocale } from "@/hooks/use-locale";
+import { getTranslator } from "@/lib/i18n";
+import logoImg from "@/assets/alkhimah-logo-1.png";
 import {
   BadgeInfo,
   EyeOff,
@@ -15,26 +15,28 @@ import {
   Tent,
   TicketCheck,
   User,
-} from "lucide-react"
-import SearchInput from "./search-input"
-import WebsiteSideBar from "./side-bar"
-import dynamic from "next/dynamic"
-import { useQuery } from "@tanstack/react-query"
-import useAxios from "@/hooks/use-axios"
-import { UserType } from "@/lib/types/user"
-import { getUserClient } from "@/lib/apis/authClient"
+} from "lucide-react";
+import SearchInput from "./search-input";
+import WebsiteSideBar from "./side-bar";
+import dynamic from "next/dynamic";
+import { useQuery } from "@tanstack/react-query";
+import useAxios from "@/hooks/use-axios";
+import { UserType } from "@/lib/types/user";
+import { getUserClient } from "@/lib/apis/authClient";
+import { useCartStore } from "@/store/cart";
 const LanguageSelector = dynamic(
   () =>
     import("@/components/language-selector").then((mod) => ({
       default: mod.LanguageSelector,
     })),
   { ssr: false },
-)
+);
 
 export default function NavBar() {
-  const locale = useLocale()
-  const { t } = getTranslator(locale)
-  const Axios = useAxios()
+  const locale = useLocale();
+  const { t } = getTranslator(locale);
+  const Axios = useAxios();
+  const cartLength = useCartStore((state) => state.items.length);
 
   const { data: user } = useQuery({
     queryKey: ["currentUser"],
@@ -44,7 +46,7 @@ export default function NavBar() {
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
-  })
+  });
 
   const navigation = [
     {
@@ -77,7 +79,7 @@ export default function NavBar() {
       url: "/",
       icon: BadgeInfo,
     },
-  ]
+  ];
 
   return (
     <>
@@ -121,13 +123,18 @@ export default function NavBar() {
 
               <span className="text-[#666] hidden sm:block text-sm">|</span>
 
-              <Link className="text-[#666]" href={`/`}>
+              <Link className="text-[#666]" aria-label={locale === "ar" ? "المفضلة" : "favorite"} href={`/`}>
                 <Heart size={18} />
               </Link>
 
               <span className="text-[#666] text-sm">|</span>
 
-              <Link className="text-[#666]" href={`/cart`}>
+              <Link className="text-[#666] relative" aria-label={locale === "ar" ? "عربة التسوق" : "shopping cart"} href={`/cart`}>
+                {cartLength !== 0 && (
+                  <span className="absolute -top-2 -end-2 text-[10px] min-w-4.5 h-4.5 flex justify-center items-center bg-(--main-color) rounded-full text-white">
+                    {cartLength}
+                  </span>
+                )}
                 <ShoppingCart size={18} />
               </Link>
 
@@ -136,9 +143,6 @@ export default function NavBar() {
               </div>
             </div>
           </div>
-          {/* <div className="block md:hidden w-full my-2">
-            <SearchInput />
-          </div> */}
           <ul className="gap-6 hidden sm:flex flex-wrap py-3 items-center">
             {navigation.map((item, index) => (
               <li key={index}>
@@ -155,5 +159,5 @@ export default function NavBar() {
         </div>
       </nav>
     </>
-  )
+  );
 }

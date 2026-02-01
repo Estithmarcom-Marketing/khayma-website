@@ -34,6 +34,7 @@ export default function Footer() {
                 <Link
                   className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block"
                   href="/"
+                  aria-label={locale === "ar" ? "فيسبوك" : "facebook"}
                 >
                   <Facebook size={14} />
                 </Link>
@@ -42,6 +43,7 @@ export default function Footer() {
                 <Link
                   className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block"
                   href="/"
+                  aria-label={locale === "ar" ? "اكس" : "X"}
                 >
                   <Twitter size={14} />
                 </Link>
@@ -50,6 +52,7 @@ export default function Footer() {
                 <Link
                   className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block"
                   href="/"
+                  aria-label={locale === "ar" ? "انستجرام" : "instagram"}
                 >
                   <Instagram size={14} />
                 </Link>
@@ -58,6 +61,7 @@ export default function Footer() {
                 <Link
                   className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block"
                   href="/"
+                  aria-label={locale === "ar" ? "لينكد ان" : "linkedin"}
                 >
                   <Linkedin size={14} />
                 </Link>

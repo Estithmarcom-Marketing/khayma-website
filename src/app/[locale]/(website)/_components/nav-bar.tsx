@@ -32,6 +32,7 @@ import { RenderElementLocale } from "@/helper/render-element-locale";
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { getCartItems } from "@/lib/apis/cart";
+import truncateText from "@/helper/truncate-text";
 
 const LanguageSelector = dynamic(
   () =>
@@ -282,13 +283,22 @@ export default function NavBar() {
                     key={item.id}
                     className="flex flex-col gap-3 border rounded-lg p-3"
                   >
-                    <Image
-                      src={item.product.images[0]?.url}
-                      alt={RenderElementLocale("name", locale, item)}
-                      width={80}
-                      height={80}
-                      className="rounded-md aspect-square object-cover shrink-0"
-                    />
+                    <div className="flex gap-4">
+                      <Link
+                        className="w-20 h-20 shrink-0"
+                        onClick={() => setIsCartOpen(false)}
+                        href={`/product-details/${RenderElementLocale("slug", locale, item.product)}`}
+                      >
+                        <Image
+                          src={item.product.images[0]?.url}
+                          alt={RenderElementLocale("name", locale, item)}
+                          width={80}
+                          height={80}
+                          className="rounded-md aspect-square object-cover"
+                        />
+                      </Link>
+                      <h4>{truncateText(RenderElementLocale("name", locale, item.product), 60)}</h4>
+                    </div>
 
                     <div className="flex-1 min-w-0">
                       <p className="text-[13px] font-medium text-gray-800 truncate">

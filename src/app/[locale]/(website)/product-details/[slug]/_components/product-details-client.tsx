@@ -20,10 +20,9 @@ import ProductDetailsSkeleton from "./product-details-skeleton";
 import { Heart, ShoppingCart, Minus, Plus } from "lucide-react";
 import SimilarProducts from "./similar-products";
 import Reviews from "./reviews";
-import { getRatingStatistics, getReviews } from "@/lib/apis/reviewsClient";import { useCartStore } from "@/store/cart";
+import { getRatingStatistics, getReviews } from "@/lib/apis/reviewsClient";
+import { useCartStore } from "@/store/cart";
 import { toast } from "sonner";
-;
-
 export default function ProductDetailsClient({
   product,
 }: {
@@ -134,10 +133,14 @@ export default function ProductDetailsClient({
     addItem({
       id: selectedVariation.id,
       quantity: 1,
-      name_ar: product.name_ar,
-      name_en: product.name_en,
-      images: product.images,
-      variation: selectedVariation,
+      product: {
+        name_ar: product.name_ar,
+        name_en: product.name_en,
+        slug_ar: product.slug_ar,
+        slug_en: product.slug_en,
+        images: product.images,
+      },
+      product_variation: selectedVariation,
     });
     toast.success(t("cart.successfully"));
   };
@@ -148,10 +151,14 @@ export default function ProductDetailsClient({
     addItem({
       id: selectedVariation.id,
       quantity: 1,
-      name_ar: product.name_ar,
-      name_en: product.name_en,
-      images: product.images,
-      variation: selectedVariation,
+      product: {
+        name_ar: product.name_ar,
+        name_en: product.name_en,
+        slug_ar: product.slug_ar,
+        slug_en: product.slug_en,
+        images: product.images,
+      },
+      product_variation: selectedVariation,
     });
     toast.success(t("cart.quantityUpdated"));
   };
@@ -160,7 +167,9 @@ export default function ProductDetailsClient({
     if (!selectedVariation) return;
     const willRemove = cartQuantity <= 1;
     decrementItem(selectedVariation.id);
-    toast.success(willRemove ? t("cart.itemRemoved") : t("cart.quantityUpdated"));
+    toast.success(
+      willRemove ? t("cart.itemRemoved") : t("cart.quantityUpdated"),
+    );
   };
 
   const isOutOfStock =

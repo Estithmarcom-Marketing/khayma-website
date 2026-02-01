@@ -31,6 +31,7 @@ import { toast } from "sonner";
 import { RenderElementLocale } from "@/helper/render-element-locale";
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
+import { getCartItems } from "@/lib/apis/cart";
 
 const LanguageSelector = dynamic(
   () =>
@@ -44,8 +45,7 @@ export default function NavBar() {
   const locale = useLocale();
   const { t } = getTranslator(locale);
   const Axios = useAxios();
-  const cartLength = useCartStore((state) => state.items.length);
-  const cartItems = useCartStore((state) => state.items);
+  const zustandCartItems = useCartStore((state) => state.items);
   const addItem = useCartStore((state) => state.addItem);
   const decrementItem = useCartStore((state) => state.decrementItem);
   const removeItem = useCartStore((state) => state.removeItem);
@@ -60,6 +60,19 @@ export default function NavBar() {
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
+
+  const { data: cart } = useQuery({
+    queryKey: ["currentUser", "cart"],
+    queryFn: () => getCartItems(Axios),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+
+  const cartItems = user && cart ? cart : zustandCartItems;
+  const cartLength = cartItems.length;
 
   const navigation = [
     {
@@ -96,22 +109,26 @@ export default function NavBar() {
 
   const subtotal = useMemo(() => {
     return cartItems.reduce((acc, item) => {
-      const price = item.variation.offer
-        ? item.variation.price - item.variation.offer
-        : item.variation.price;
+      const price = item.product_variation.offer
+        ? item.product_variation.price - item.product_variation.offer
+        : item.product_variation.price;
       return acc + price * item.quantity;
     }, 0);
   }, [cartItems]);
 
   const handleIncrease = (item: (typeof cartItems)[0]) => {
-    if (item.quantity >= item.variation.stock_quantity) return;
+    if (item.quantity >= item.product_variation.stock_quantity) return;
     addItem({
       id: item.id,
       quantity: 1,
-      name_ar: item.name_ar,
-      name_en: item.name_en,
-      images: item.images,
-      variation: item.variation,
+      product: {
+        name_ar: item.product.name_ar,
+        name_en: item.product.name_en,
+        slug_ar: item.product.slug_ar,
+        slug_en: item.product.slug_en,
+        images: item.product.images,
+      },
+      product_variation: item.product_variation,
     });
     toast.success(t("cart.quantityUpdated"));
   };
@@ -256,9 +273,9 @@ export default function NavBar() {
           {cartItems.length > 0 ? (
             <div className="flex flex-col gap-4">
               {cartItems.map((item) => {
-                const effectivePrice = item.variation.offer
-                  ? item.variation.price - item.variation.offer
-                  : item.variation.price;
+                const effectivePrice = item.product_variation.offer
+                  ? item.product_variation.price - item.product_variation.offer
+                  : item.product_variation.price;
 
                 return (
                   <div
@@ -266,7 +283,7 @@ export default function NavBar() {
                     className="flex flex-col gap-3 border rounded-lg p-3"
                   >
                     <Image
-                      src={item.images[0]?.url}
+                      src={item.product.images[0]?.url}
                       alt={RenderElementLocale("name", locale, item)}
                       width={80}
                       height={80}
@@ -279,30 +296,32 @@ export default function NavBar() {
                       </p>
 
                       <div className="flex flex-wrap items-center gap-2 mt-0.5">
-                        {item.variation.color && (
+                        {item.product_variation.color && (
                           <span className="flex items-center gap-1.5 text-[11px] text-gray-500">
                             <span
                               className="inline-block w-3 h-3 rounded-full border border-gray-300 shrink-0"
                               style={{
-                                backgroundColor: item.variation.color.code,
+                                backgroundColor:
+                                  item.product_variation.color.code,
                               }}
                             />
                             {RenderElementLocale(
                               "name",
                               locale,
-                              item.variation.color,
+                              item.product_variation.color,
                             )}
                           </span>
                         )}
-                        {item.variation.color && item.variation.size && (
-                          <span className="text-gray-300">|</span>
-                        )}
-                        {item.variation.size && (
+                        {item.product_variation.color &&
+                          item.product_variation.size && (
+                            <span className="text-gray-300">|</span>
+                          )}
+                        {item.product_variation.size && (
                           <span className="text-[11px] text-gray-500">
                             {RenderElementLocale(
                               "name",
                               locale,
-                              item.variation.size,
+                              item.product_variation.size,
                             )}
                           </span>
                         )}
@@ -312,9 +331,9 @@ export default function NavBar() {
                         <span className="text-[12px] font-semibold text-gray-800">
                           {effectivePrice} {t("currency")}
                         </span>
-                        {item.variation.offer !== 0 && (
+                        {item.product_variation.offer !== 0 && (
                           <span className="text-[11px] text-gray-400 line-through">
-                            {item.variation.price} {t("currency")}
+                            {item.product_variation.price} {t("currency")}
                           </span>
                         )}
                       </div>
@@ -339,7 +358,8 @@ export default function NavBar() {
                             className="p-0 rounded-s-none border border-(--main-color) rounded-e-sm"
                             onClick={() => handleIncrease(item)}
                             disabled={
-                              item.quantity >= item.variation.stock_quantity
+                              item.quantity >=
+                              item.product_variation.stock_quantity
                             }
                             aria-label="Increase quantity"
                           >

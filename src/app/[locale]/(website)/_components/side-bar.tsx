@@ -81,7 +81,7 @@ export default function WebsiteSideBar({
                 {t("sidebar.greeting")}{" "}
                 <span>{user ? user.name : t("sidebar.guest")}</span>
               </h1>
-              {user && <p className="text-sm text-[#666]">{user.phone}</p>}
+              {user && <p className="text-sm text-[#666]">+{user.phone}</p>}
             </div>
           </div>
         </SidebarHeader>

@@ -14,7 +14,6 @@ export async function getSingleProduct(slug: string): Promise<ProductType | null
     const res = await fetcher<any>(`/products/${slug}`, {
       next: {
         revalidate: 60,
-        tags: ["product", slug],
       }
     })
     return res.data?.product || null

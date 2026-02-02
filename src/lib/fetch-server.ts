@@ -25,7 +25,6 @@ export async function fetcher<T>(
     method = "GET",
     body,
     headers: customHeaders,
-    cache = "force-cache",
     revalidate,
     tags,
   } = options
@@ -42,7 +41,6 @@ export async function fetcher<T>(
       ...(token && { Authorization: `Bearer ${token}` }),
       ...customHeaders,
     },
-    cache,
     ...(revalidate !== undefined && {
       next: { revalidate, tags },
     }),

@@ -258,7 +258,7 @@ export default function ProductDetailsClient({
       {isLoadingVariations ? (
         <ProductDetailsSkeleton />
       ) : (
-        <div className="pt-10 flex flex-col md:flex-row gap-15">
+        <div className="pt-10 flex flex-col md:flex-row gap-10">
           <div className="max-w-2xl">
             <div
               className="mb-4 relative aspect-square w-full md:w-100 cursor-pointer flex justify-center overflow-hidden rounded-md"
@@ -306,12 +306,51 @@ export default function ProductDetailsClient({
                 </span>
               </div>
             )}
-            <h1 className="text-3xl duration-300 sm:text-4xl font-bold">
-              {RenderElementLocale("name", locale, product)}
-            </h1>
-            <p className="py-4 text-sm text-[#666]">
-              {RenderElementLocale("description", locale, product)}
-            </p>
+            <div className="flex flex-col-reverse sm:flex-row md:flex-col-reverse lg:flex-row gap-y-4 justify-between">
+              <div>
+                <h1 className="text-3xl duration-300 sm:text-4xl font-bold">
+                  {RenderElementLocale("name", locale, product)}
+                </h1>
+                <p className="py-4 text-sm text-[#666]">
+                  {RenderElementLocale("description", locale, product)}
+                </p>
+              </div>
+              <button
+                onClick={() => handleFavorite(product.id)}
+                disabled={
+                  removeFavoriteMutation.isPending ||
+                  addFavoriteMutation.isPending ||
+                  isLoadingFavourites ||
+                  isFetchingFavourites
+                }
+                className={`relative p-2 px-3 w-14 h-14 disabled:cursor-not-allowed disabled:opacity-50 flex justify-center gap-3 items-center rounded-md cursor-pointer border ${
+                  isFavorite
+                    ? "bg-red-50 border-red-500 text-red-600"
+                    : "bg-white border-gray-300 text-gray-600 hover:border-red-300 hover:bg-gray-50"
+                }`}
+              >
+                {removeFavoriteMutation.isPending ||
+                addFavoriteMutation.isPending ||
+                isFetchingFavourites ||
+                isLoadingFavourites ? (
+                  <Spinner />
+                ) : (
+                  <>
+                    <div className="relative">
+                      <Heart
+                        size={30}
+                        className={
+                          isFavorite
+                            ? "fill-red-500 text-red-500"
+                            : "text-gray-600"
+                        }
+                        strokeWidth={2}
+                      />
+                    </div>
+                  </>
+                )}
+              </button>
+            </div>
 
             {/* Price */}
             {selectedVariation && (
@@ -408,36 +447,6 @@ export default function ProductDetailsClient({
             </div>
 
             <div className="md:max-w-150 space-y-4">
-              <button
-                onClick={() => handleFavorite(product.id)}
-                disabled={
-                  removeFavoriteMutation.isPending ||
-                  addFavoriteMutation.isPending ||
-                  isLoadingFavourites ||
-                  isFetchingFavourites
-                }
-                className="p-2 disabled:cursor-not-allowed disabled:opacity-50 w-full border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 border-(--main-hover-color) text-(--main-color) group hover:bg-(--main-color)"
-              >
-                {removeFavoriteMutation.isPending ||
-                addFavoriteMutation.isPending ||
-                isFetchingFavourites ||
-                isLoadingFavourites ? (
-                  <Spinner />
-                ) : (
-                  <>
-                    <Heart
-                      size={20}
-                      className={`duration-300 group-hover:text-white ${isFavorite ? "fill-(--main-color)" : ""}`}
-                    />
-                    <p className="group-hover:text-white duration-300">
-                      {isFavorite
-                        ? t("product.removeFromFav")
-                        : t("product.addToFav")}
-                    </p>
-                  </>
-                )}
-              </button>
-
               {isOutOfStock ? (
                 <button
                   onClick={handleNotifyMe}

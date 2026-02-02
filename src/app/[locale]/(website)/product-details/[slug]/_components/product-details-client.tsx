@@ -31,6 +31,7 @@ import Spinner from "@/components/spinner";
 import { useRouter } from "next/navigation";
 import { useCartOperations } from "@/hooks/use-cart-operations";
 import { useCartStore } from "@/store/cart";
+import image_placeholder from '@/assets/image_placeholder.jpg'
 
 export default function ProductDetailsClient({
   product,
@@ -88,8 +89,6 @@ export default function ProductDetailsClient({
     retry: false,
     refetchOnWindowFocus: false,
   });
-
-  console.log(product);
 
   const isFavorite = useMemo(() => {
     if (!favourites) return false;
@@ -307,8 +306,8 @@ export default function ProductDetailsClient({
               onClick={() => setIsLightboxOpen(true)}
             >
               <Image
-                src={product.images[selectedImage].url}
-                alt={product.images[selectedImage].name}
+                src={product.images[selectedImage]?.url || image_placeholder}
+                alt={product.images[selectedImage]?.name || "product_image"}
                 className="aspect-square object-cover hover:scale-105 transition-transform duration-300"
                 fill
               />

@@ -57,6 +57,7 @@ export default function Filters({
     const ratingParam = params.get("rating")
     const salesOnlyParam = params.get("has_offer")
     const colorsParam = params.get("colors[]")
+    const searchParam = params.get("search")
 
     if (minPrice || maxPrice) {
       setPriceRange([

@@ -6,7 +6,7 @@ import useAxios from "@/hooks/use-axios";
 import { useLocale } from "@/hooks/use-locale";
 import { getUserClient } from "@/lib/apis/authClient";
 import { deleteCartItem } from "@/lib/apis/cart";
-import { removeFavouriteItem } from "@/lib/apis/favourite";
+import image_placeholder from "@/assets/image_placeholder.jpg";
 import { getTranslator } from "@/lib/i18n";
 import { CartItemType } from "@/lib/types/cart";
 import { useCartStore } from "@/store/cart";
@@ -107,6 +107,7 @@ export default function Cart({
       setDeletingItemId(null);
     },
   });
+  console.log(cartItems);
 
   return (
     <aside
@@ -162,8 +163,8 @@ export default function Cart({
                       href={`/product-details/${RenderElementLocale("slug", locale, item.product)}`}
                     >
                       <Image
-                        src={item.product.images[0]?.url}
-                        alt={RenderElementLocale("name", locale, item)}
+                        src={item.product.images?.[0]?.url || image_placeholder}
+                        alt={RenderElementLocale("name", locale, item) || "image placeholder"}
                         width={80}
                         height={80}
                         className="rounded-md aspect-square object-cover"

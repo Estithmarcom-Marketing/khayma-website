@@ -17,7 +17,7 @@ import useAxios from "@/hooks/use-axios";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
-export default function SingleProduct({ product, isFavorite }: { product?: ProductType, isFavorite: boolean }) {
+export default function SingleProduct({ product, isFavorite }: { product?: ProductType, isFavorite?: boolean }) {
   const locale = useLocale();
   const { t } = getTranslator(locale);
   const hasTwoImages: boolean = !!product?.images[1];

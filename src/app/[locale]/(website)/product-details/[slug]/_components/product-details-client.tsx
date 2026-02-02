@@ -89,6 +89,8 @@ export default function ProductDetailsClient({
     refetchOnWindowFocus: false,
   });
 
+  console.log(product);
+
   const isFavorite = useMemo(() => {
     if (!favourites) return false;
     const favoriteIds = new Set(favourites.map((fav) => fav.product.id));

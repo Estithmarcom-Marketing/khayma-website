@@ -17,7 +17,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import useAxios from "@/hooks/use-axios";
 import { getProductVariation } from "@/lib/apis/productsClient";
 import ProductDetailsSkeleton from "./product-details-skeleton";
-import { Heart, ShoppingCart, Minus, Plus } from "lucide-react";
+import { Heart, ShoppingCart, Minus, Plus, Bell } from "lucide-react";
 import SimilarProducts from "./similar-products";
 import Reviews from "./reviews";
 import { getRatingStatistics, getReviews } from "@/lib/apis/reviewsClient";
@@ -30,6 +30,8 @@ import {
 } from "@/lib/apis/favourite";
 import Skeleton from "react-loading-skeleton";
 import Spinner from "@/components/spinner";
+import { useRouter } from "next/navigation";
+
 export default function ProductDetailsClient({
   product,
 }: {
@@ -42,9 +44,9 @@ export default function ProductDetailsClient({
   const Axios = useAxios();
   const { t } = getTranslator(locale);
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   const addItem = useCartStore((state) => state.addItem);
-  const removeItem = useCartStore((state) => state.removeItem);
   const decrementItem = useCartStore((state) => state.decrementItem);
   const cartItems = useCartStore((state) => state.items);
 
@@ -64,9 +66,18 @@ export default function ProductDetailsClient({
       queryFn: () => getRatingStatistics(Axios, product.id),
     });
 
-  const { data: favourites, isLoading: isLoadingFavourites } = useQuery({
-    queryKey: ["currentuser", "favorites"],
+  const {
+    data: favourites,
+    isLoading: isLoadingFavourites,
+    isFetching: isFetchingFavourites,
+  } = useQuery({
+    queryKey: ["currentUser", "favorites"],
     queryFn: () => getFavouriteItems(Axios),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   const isFavorite = useMemo(() => {
@@ -79,8 +90,7 @@ export default function ProductDetailsClient({
     mutationFn: (id: number) => addFavouriteItem(Axios, id),
     onSuccess: () => {
       toast.success(t("product.addToFavSuccessfully"));
-      queryClient.removeQueries({ queryKey: ["currentuser", "favorites"] });
-      queryClient.refetchQueries({ queryKey: ["currentuser", "favorites"] });
+      queryClient.invalidateQueries({ queryKey: ["currentUser", "favorites"] });
     },
     onError: () => {
       toast.error(t("error"));
@@ -91,8 +101,7 @@ export default function ProductDetailsClient({
     mutationFn: (id: number) => removeFavouriteItem(Axios, id),
     onSuccess: () => {
       toast.success(t("product.removeFromFavSuccessfully"));
-      queryClient.removeQueries({ queryKey: ["currentuser", "favorites"] });
-      queryClient.refetchQueries({ queryKey: ["currentuser", "favorites"] });
+      queryClient.invalidateQueries({ queryKey: ["currentUser", "favorites"] });
     },
     onError: () => {
       toast.error(t("error"));
@@ -100,6 +109,11 @@ export default function ProductDetailsClient({
   });
 
   function handleFavorite(id: number) {
+    if (!favourites) {
+      return router.push(
+        `/login?redirect=/product-details/${RenderElementLocale("slug", locale, product)}`,
+      );
+    }
     if (isFavorite) {
       removeFavoriteMutation.mutate(id);
     } else {
@@ -148,8 +162,7 @@ export default function ProductDetailsClient({
       (v) =>
         v.color.id === colorId &&
         v.size.id === selectedVariation.size.id &&
-        v.is_active &&
-        v.stock_quantity > 0,
+        v.is_active,
     );
   };
 
@@ -160,8 +173,7 @@ export default function ProductDetailsClient({
       (v) =>
         v.color.id === colorId &&
         v.size.id === selectedVariation.size.id &&
-        v.is_active &&
-        v.stock_quantity > 0,
+        v.is_active,
     );
 
     if (newVariation) {
@@ -171,7 +183,7 @@ export default function ProductDetailsClient({
 
   const handleSizeSelect = (sizeId: number) => {
     const newVariation = variations?.find(
-      (v) => v.size.id === sizeId && v.is_active && v.stock_quantity > 0,
+      (v) => v.size.id === sizeId && v.is_active,
     );
 
     if (newVariation) {
@@ -220,6 +232,15 @@ export default function ProductDetailsClient({
     decrementItem(selectedVariation.id);
     toast.success(
       willRemove ? t("cart.itemRemoved") : t("cart.quantityUpdated"),
+    );
+  };
+
+  const handleNotifyMe = () => {
+    // TODO: Implement notify me functionality
+    toast.success(
+      locale === "ar"
+        ? "سنخبرك عندما يتوفر هذا المنتج"
+        : "We'll notify you when this product is available",
     );
   };
 
@@ -279,6 +300,13 @@ export default function ProductDetailsClient({
             </Swiper>
           </div>
           <div className="flex-1">
+            {isOutOfStock && (
+              <div>
+                <span className="inline-block text-red-600 text-[12px] font-semibold">
+                  {t("product.outofstock")}
+                </span>
+              </div>
+            )}
             <h1 className="text-3xl duration-300 sm:text-4xl font-bold">
               {RenderElementLocale("name", locale, product)}
             </h1>
@@ -386,12 +414,14 @@ export default function ProductDetailsClient({
                 disabled={
                   removeFavoriteMutation.isPending ||
                   addFavoriteMutation.isPending ||
-                  isLoadingFavourites
+                  isLoadingFavourites ||
+                  isFetchingFavourites
                 }
                 className="p-2 disabled:cursor-not-allowed disabled:opacity-50 w-full border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 border-(--main-hover-color) text-(--main-color) group hover:bg-(--main-color)"
               >
                 {removeFavoriteMutation.isPending ||
                 addFavoriteMutation.isPending ||
+                isFetchingFavourites ||
                 isLoadingFavourites ? (
                   <Spinner />
                 ) : (
@@ -409,12 +439,19 @@ export default function ProductDetailsClient({
                 )}
               </button>
 
-              {cartQuantity > 0 ? (
+              {isOutOfStock ? (
+                <button
+                  onClick={handleNotifyMe}
+                  className="p-2 w-full bg-gray-600 border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 border-gray-700 text-white group hover:bg-gray-700"
+                >
+                  <Bell size={20} />
+                  <p>{t("product.notifyme")}</p>
+                </button>
+              ) : cartQuantity > 0 ? (
                 <div className="flex items-center w-full h-12 border border-(--main-hover-color) rounded-md overflow-hidden">
                   <button
                     onClick={handleDecrement}
-                    disabled={isOutOfStock}
-                    className="w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 cursor-pointer"
                     aria-label="Decrease quantity"
                   >
                     <Minus size={18} />
@@ -427,10 +464,9 @@ export default function ProductDetailsClient({
                   <button
                     onClick={handleIncrement}
                     disabled={
-                      isOutOfStock ||
                       cartQuantity >= (selectedVariation?.stock_quantity ?? 0)
                     }
-                    className=" w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     aria-label="Increase quantity"
                   >
                     <Plus size={18} />
@@ -439,8 +475,7 @@ export default function ProductDetailsClient({
               ) : (
                 <button
                   onClick={handleAddToCart}
-                  disabled={isOutOfStock}
-                  className="p-2 w-full bg-(--main-color) border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 border-(--main-hover-color) text-white group hover:bg-(--main-hover-color) disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="p-2 w-full bg-(--main-color) border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 border-(--main-hover-color) text-white group hover:bg-(--main-hover-color)"
                 >
                   <ShoppingCart size={20} />
                   <p>{t("product.addToCart")}</p>
@@ -459,11 +494,13 @@ export default function ProductDetailsClient({
                 <span>
                   {t("product.sku")} {selectedVariation.sku}
                 </span>
-                {selectedVariation.stock_quantity < 10 && (
-                  <span className="ml-4">
-                    ({selectedVariation.stock_quantity} {t("product.onlyLeft")})
-                  </span>
-                )}
+                {selectedVariation.stock_quantity > 0 &&
+                  selectedVariation.stock_quantity < 10 && (
+                    <span className="ml-4">
+                      ({selectedVariation.stock_quantity}{" "}
+                      {t("product.onlyLeft")})
+                    </span>
+                  )}
               </div>
             )}
           </div>

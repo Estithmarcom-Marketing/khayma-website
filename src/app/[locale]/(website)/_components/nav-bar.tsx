@@ -33,6 +33,7 @@ import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { getCartItems } from "@/lib/apis/cart";
 import truncateText from "@/helper/truncate-text";
+import { getFavouriteItems } from "@/lib/apis/favourite";
 
 const LanguageSelector = dynamic(
   () =>
@@ -70,6 +71,14 @@ export default function NavBar() {
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
+  });
+
+  const { data: favourites, isLoading: isLoadingFavourites } = useQuery({
+    queryKey: ["currentUser", "favorites"],
+    queryFn: () => getFavouriteItems(Axios),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
   });
 
   const cartItems = user && cart ? cart : zustandCartItems;
@@ -190,11 +199,16 @@ export default function NavBar() {
               <span className="text-[#666] hidden sm:block text-sm">|</span>
 
               <Link
-                className="text-[#666]"
+                className="text-[#666] relative cursor-pointer flex items-center"
                 aria-label={locale === "ar" ? "المفضلة" : "favorite"}
                 href={`/`}
               >
                 <Heart size={18} />
+                {(favourites?.length ?? 0) > 0 && (
+                  <span className="absolute -top-2 -end-2 text-[10px] min-w-4.5 h-4.5 flex justify-center items-center bg-(--main-color) rounded-full text-white">
+                    {favourites!.length}
+                  </span>
+                )}
               </Link>
 
               <span className="text-[#666] text-sm">|</span>
@@ -297,7 +311,12 @@ export default function NavBar() {
                           className="rounded-md aspect-square object-cover"
                         />
                       </Link>
-                      <h4>{truncateText(RenderElementLocale("name", locale, item.product), 60)}</h4>
+                      <h4>
+                        {truncateText(
+                          RenderElementLocale("name", locale, item.product),
+                          60,
+                        )}
+                      </h4>
                     </div>
 
                     <div className="flex-1 min-w-0">

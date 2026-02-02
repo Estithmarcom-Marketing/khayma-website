@@ -128,7 +128,7 @@ export default function Reviews({
                           className="absolute h-full bg-orange-500 transition-all duration-300"
                         ></div>
                       </div>
-                      <span className="text-[#666] text-sm w-8 text-end">
+                      <span className="text-[#666] text-sm w-12 text-end">
                         {percentage}%
                       </span>
                     </li>

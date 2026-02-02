@@ -1,21 +1,18 @@
+"use client";
+
 import Spinner from "@/components/spinner";
 import { Button } from "@/components/ui/button";
 import { RenderElementLocale } from "@/helper/render-element-locale";
 import truncateText from "@/helper/truncate-text";
-import useAxios from "@/hooks/use-axios";
-import { useLocale } from "@/hooks/use-locale";
-import { getUserClient } from "@/lib/apis/authClient";
-import { deleteCartItem } from "@/lib/apis/cart";
 import image_placeholder from "@/assets/image_placeholder.jpg";
 import { getTranslator } from "@/lib/i18n";
+import { useLocale } from "@/hooks/use-locale";
 import { CartItemType } from "@/lib/types/cart";
-import { useCartStore } from "@/store/cart";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { toast } from "sonner";
+import { useMemo } from "react";
+import { useCartOperations } from "@/hooks/use-cart-operations";
 
 type CartProps = {
   isCartOpen: boolean;
@@ -34,22 +31,15 @@ export default function Cart({
 }: CartProps) {
   const locale = useLocale();
   const { t } = getTranslator(locale);
-  const addItem = useCartStore((state) => state.addItem);
-  const decrementItem = useCartStore((state) => state.decrementItem);
-  const removeItem = useCartStore((state) => state.removeItem);
-  const Axios = useAxios();
-  const queryClient = useQueryClient();
-  const [deletingItemId, setDeletingItemId] = useState<number | null>(null);
 
-  const { data: user } = useQuery({
-    queryKey: ["currentUser"],
-    queryFn: () => getUserClient(Axios),
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
+  const {
+    incrementQuantity,
+    decrementQuantity,
+    removeFromCart,
+    isItemLoading,
+    isUpdatingCart,
+    isDeletingFromCart,
+  } = useCartOperations(t);
 
   const subtotal = useMemo(() => {
     return cartItems.reduce((acc, item) => {
@@ -62,52 +52,48 @@ export default function Cart({
 
   const handleIncrease = (item: (typeof cartItems)[0]) => {
     if (item.quantity >= item.product_variation.stock_quantity) return;
-    addItem({
-      id: item.id,
-      quantity: 1,
-      product: {
-        name_ar: item.product.name_ar,
-        name_en: item.product.name_en,
-        slug_ar: item.product.slug_ar,
-        slug_en: item.product.slug_en,
-        images: item.product.images,
+
+    incrementQuantity(
+      {
+        id: item.id,
+        quantity: item.quantity,
+        product: {
+          name_ar: item.product.name_ar,
+          name_en: item.product.name_en,
+          slug_ar: item.product.slug_ar,
+          slug_en: item.product.slug_en,
+          images: item.product.images,
+        },
+        product_variation: item.product_variation,
       },
-      product_variation: item.product_variation,
-    });
-    toast.success(t("cart.quantityUpdated"));
+      t("cart.quantityUpdated"),
+    );
   };
 
   const handleDecrease = (item: (typeof cartItems)[0]) => {
-    const willRemove = item.quantity <= 1;
-    decrementItem(item.id);
-    toast.success(
-      willRemove ? t("cart.itemRemoved") : t("cart.quantityUpdated"),
+    decrementQuantity(
+      {
+        id: item.id,
+        quantity: item.quantity,
+        product: {
+          name_ar: item.product.name_ar,
+          name_en: item.product.name_en,
+          slug_ar: item.product.slug_ar,
+          slug_en: item.product.slug_en,
+          images: item.product.images,
+        },
+        product_variation: item.product_variation,
+      },
+      t("cart.quantityUpdated"),
+      t("cart.itemRemoved"),
     );
   };
 
   const handleRemove = (id: number, variation_id: number) => {
-    if (user) {
-      setDeletingItemId(id);
-      removeFavoriteMutation.mutate(variation_id);
-    } else {
-      removeItem(id);
-      toast.success(t("cart.itemRemoved"));
-    }
+    removeFromCart(id, variation_id, t("cart.itemRemoved"));
   };
 
-  const removeFavoriteMutation = useMutation({
-    mutationFn: (id: number) => deleteCartItem(Axios, id),
-    onSuccess: () => {
-      toast.success(t("cart.itemRemoved"));
-      queryClient.invalidateQueries({ queryKey: ["currentUser", "cart"] });
-      setDeletingItemId(null);
-    },
-    onError: () => {
-      toast.error(t("error"));
-      setDeletingItemId(null);
-    },
-  });
-  console.log(cartItems);
+  const isCartLoading = isUpdatingCart || isDeletingFromCart;
 
   return (
     <aside
@@ -149,7 +135,7 @@ export default function Cart({
                 ? item.product_variation.price - item.product_variation.offer
                 : item.product_variation.price;
 
-              const isDeleting = deletingItemId === item.id;
+              const isLoading = isItemLoading(item.id);
 
               return (
                 <div
@@ -164,7 +150,10 @@ export default function Cart({
                     >
                       <Image
                         src={item.product.images?.[0]?.url || image_placeholder}
-                        alt={RenderElementLocale("name", locale, item) || "image placeholder"}
+                        alt={
+                          RenderElementLocale("name", locale, item) ||
+                          "image placeholder"
+                        }
                         width={80}
                         height={80}
                         className="rounded-md aspect-square object-cover"
@@ -232,9 +221,14 @@ export default function Cart({
                           size="sm"
                           className="p-0 rounded-s-sm border border-(--main-color) rounded-e-none"
                           onClick={() => handleDecrease(item)}
+                          disabled={isLoading || isFetchingCart}
                           aria-label="Decrease quantity"
                         >
-                          <Minus size={16} />
+                          {isLoading ? (
+                            <Spinner size={16} />
+                          ) : (
+                            <Minus size={16} />
+                          )}
                         </Button>
 
                         <span className="font-semibold text-base min-w-7.5 text-center select-none">
@@ -246,23 +240,29 @@ export default function Cart({
                           className="p-0 rounded-s-none border border-(--main-color) rounded-e-sm"
                           onClick={() => handleIncrease(item)}
                           disabled={
+                            isLoading ||
+                            isFetchingCart ||
                             item.quantity >=
-                            item.product_variation.stock_quantity
+                              item.product_variation.stock_quantity
                           }
                           aria-label="Increase quantity"
                         >
-                          <Plus size={16} />
+                          {isLoading ? (
+                            <Spinner size={16} />
+                          ) : (
+                            <Plus size={16} />
+                          )}
                         </Button>
                       </div>
 
                       <button
                         className="text-red-500 cursor-pointer text-sm hover:underline flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
-                        disabled={isDeleting || isFetchingCart}
+                        disabled={isLoading || isFetchingCart}
                         onClick={() =>
                           handleRemove(item.id, item.product_variation.id)
                         }
                       >
-                        {isDeleting ? (
+                        {isLoading ? (
                           <Spinner size={14} />
                         ) : (
                           <Trash2 size={14} />

@@ -21,7 +21,6 @@ import { Heart, ShoppingCart, Minus, Plus, Bell } from "lucide-react";
 import SimilarProducts from "./similar-products";
 import Reviews from "./reviews";
 import { getRatingStatistics, getReviews } from "@/lib/apis/reviewsClient";
-import { useCartStore } from "@/store/cart";
 import { toast } from "sonner";
 import {
   addFavouriteItem,
@@ -30,6 +29,8 @@ import {
 } from "@/lib/apis/favourite";
 import Spinner from "@/components/spinner";
 import { useRouter } from "next/navigation";
+import { useCartOperations } from "@/hooks/use-cart-operations";
+import { useCartStore } from "@/store/cart";
 
 export default function ProductDetailsClient({
   product,
@@ -45,9 +46,19 @@ export default function ProductDetailsClient({
   const queryClient = useQueryClient();
   const router = useRouter();
 
-  const addItem = useCartStore((state) => state.addItem);
-  const decrementItem = useCartStore((state) => state.decrementItem);
   const cartItems = useCartStore((state) => state.items);
+
+  const {
+    user,
+    cart,
+    addToCart,
+    incrementQuantity,
+    decrementQuantity,
+    isAddingToCart,
+    isFetchingCart,
+    isUpdatingCart,
+    isDeletingFromCart,
+  } = useCartOperations(t);
 
   const { data: variations, isLoading: isLoadingVariations } = useQuery({
     queryKey: ["variations", product.id],
@@ -76,7 +87,6 @@ export default function ProductDetailsClient({
     gcTime: Infinity,
     retry: false,
     refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
   });
 
   const isFavorite = useMemo(() => {
@@ -126,8 +136,18 @@ export default function ProductDetailsClient({
 
   const cartQuantity = useMemo(() => {
     if (!selectedVariationId) return 0;
-    return cartItems.find((i) => i.id === selectedVariationId)?.quantity ?? 0;
-  }, [cartItems, selectedVariationId]);
+
+    if (user && cart) {
+      // Read from API cart data for authenticated users
+      const cartItem = cart.find(
+        (item: any) => item.product_variation?.id === selectedVariationId,
+      );
+      return cartItem?.quantity ?? 0;
+    } else {
+      // Read from Zustand store for guests
+      return cartItems.find((i) => i.id === selectedVariationId)?.quantity ?? 0;
+    }
+  }, [cartItems, selectedVariationId, user, cart]);
 
   const availableColors = useMemo(() => {
     const colorMap = new Map();
@@ -192,45 +212,63 @@ export default function ProductDetailsClient({
 
   const handleAddToCart = () => {
     if (!selectedVariation) return;
-    addItem({
-      id: selectedVariation.id,
-      quantity: 1,
-      product: {
-        name_ar: product.name_ar,
-        name_en: product.name_en,
-        slug_ar: product.slug_ar,
-        slug_en: product.slug_en,
-        images: product.images,
+
+    addToCart(
+      {
+        id: selectedVariation.id,
+        quantity: 1,
+        product: {
+          name_ar: product.name_ar,
+          name_en: product.name_en,
+          slug_ar: product.slug_ar,
+          slug_en: product.slug_en,
+          images: product.images,
+        },
+        product_variation: selectedVariation,
       },
-      product_variation: selectedVariation,
-    });
-    toast.success(t("cart.successfully"));
+      t("cart.successfully"),
+    );
   };
 
   const handleIncrement = () => {
     if (!selectedVariation) return;
     if (cartQuantity >= selectedVariation.stock_quantity) return;
-    addItem({
-      id: selectedVariation.id,
-      quantity: 1,
-      product: {
-        name_ar: product.name_ar,
-        name_en: product.name_en,
-        slug_ar: product.slug_ar,
-        slug_en: product.slug_en,
-        images: product.images,
+
+    incrementQuantity(
+      {
+        id: selectedVariation.id,
+        quantity: cartQuantity,
+        product: {
+          name_ar: product.name_ar,
+          name_en: product.name_en,
+          slug_ar: product.slug_ar,
+          slug_en: product.slug_en,
+          images: product.images,
+        },
+        product_variation: selectedVariation,
       },
-      product_variation: selectedVariation,
-    });
-    toast.success(t("cart.quantityUpdated"));
+      t("cart.quantityUpdated"),
+    );
   };
 
   const handleDecrement = () => {
     if (!selectedVariation) return;
-    const willRemove = cartQuantity <= 1;
-    decrementItem(selectedVariation.id);
-    toast.success(
-      willRemove ? t("cart.itemRemoved") : t("cart.quantityUpdated"),
+
+    decrementQuantity(
+      {
+        id: selectedVariation.id,
+        quantity: cartQuantity,
+        product: {
+          name_ar: product.name_ar,
+          name_en: product.name_en,
+          slug_ar: product.slug_ar,
+          slug_en: product.slug_en,
+          images: product.images,
+        },
+        product_variation: selectedVariation,
+      },
+      t("cart.quantityUpdated"),
+      t("cart.itemRemoved"),
     );
   };
 
@@ -252,6 +290,8 @@ export default function ProductDetailsClient({
     original: img.url,
     thumbnail: img.url,
   }));
+
+  const isCartLoading = isAddingToCart || isUpdatingCart || isDeletingFromCart;
 
   return (
     <div className="space-y-10">
@@ -459,10 +499,15 @@ export default function ProductDetailsClient({
                 <div className="flex items-center w-full h-12 border border-(--main-hover-color) rounded-md overflow-hidden">
                   <button
                     onClick={handleDecrement}
-                    className="w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 cursor-pointer"
+                    disabled={isCartLoading || isFetchingCart}
+                    className="w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     aria-label="Decrease quantity"
                   >
-                    <Minus size={18} />
+                    {isCartLoading || isFetchingCart ? (
+                      <Spinner />
+                    ) : (
+                      <Minus size={18} />
+                    )}
                   </button>
 
                   <div className="flex-1 h-full flex items-center justify-center text-xl font-bold text-gray-900">
@@ -472,21 +517,34 @@ export default function ProductDetailsClient({
                   <button
                     onClick={handleIncrement}
                     disabled={
+                      isCartLoading ||
+                      isFetchingCart ||
                       cartQuantity >= (selectedVariation?.stock_quantity ?? 0)
                     }
                     className="w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     aria-label="Increase quantity"
                   >
-                    <Plus size={18} />
+                    {isCartLoading || isFetchingCart ? (
+                      <Spinner />
+                    ) : (
+                      <Plus size={18} />
+                    )}
                   </button>
                 </div>
               ) : (
                 <button
                   onClick={handleAddToCart}
-                  className="p-2 w-full bg-(--main-color) border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 border-(--main-hover-color) text-white group hover:bg-(--main-hover-color)"
+                  disabled={isCartLoading || isFetchingCart}
+                  className="p-2 w-full bg-(--main-color) border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 border-(--main-hover-color) text-white group hover:bg-(--main-hover-color) disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <ShoppingCart size={20} />
-                  <p>{t("product.addToCart")}</p>
+                  {isCartLoading || isFetchingCart ? (
+                    <Spinner />
+                  ) : (
+                    <>
+                      <ShoppingCart size={20} />
+                      <p>{t("product.addToCart")}</p>
+                    </>
+                  )}
                 </button>
               )}
 

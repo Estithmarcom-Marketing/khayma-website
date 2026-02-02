@@ -8,6 +8,21 @@ export async function getCartItems(
   return res.data.data.cart_items;
 }
 
+export async function addCartItem(
+  axiosInstance: AxiosInstance,
+  values: Record<number, number>
+): Promise<void> {
+  return await axiosInstance.post(`/cart`, values);
+}
+
+export async function updateCartItem(
+  axiosInstance: AxiosInstance,
+  id: number,
+  values: {quantity: number}
+): Promise<void> {
+  return await axiosInstance.patch(`/cart/${id}`, values);
+}
+
 export async function deleteCartItem(
   axiosInstance: AxiosInstance,
   id: number

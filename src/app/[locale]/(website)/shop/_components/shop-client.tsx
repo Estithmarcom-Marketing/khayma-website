@@ -1,19 +1,19 @@
-"use client"
-import SingleProduct from "@/components/single-product"
-import SpecialHeader from "@/components/special-header"
-import { useLocale } from "@/hooks/use-locale"
-import { getTranslator } from "@/lib/i18n"
+"use client";
+import SingleProduct from "@/components/single-product";
+import SpecialHeader from "@/components/special-header";
+import { useLocale } from "@/hooks/use-locale";
+import { getTranslator } from "@/lib/i18n";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { useMemo, useState } from "react"
-import { ListFilter } from "lucide-react"
-import Filters from "@/components/filters"
-import dynamic from "next/dynamic"
+} from "@/components/ui/select";
+import { useMemo, useState } from "react";
+import { ListFilter } from "lucide-react";
+import Filters from "@/components/filters";
+import dynamic from "next/dynamic";
 
 import {
   Drawer,
@@ -22,40 +22,41 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@/components/ui/drawer"
-import { useSearchParams, useRouter, usePathname } from "next/navigation"
-import useAxios from "@/hooks/use-axios"
-import { useQuery } from "@tanstack/react-query"
-import { getColors } from "@/lib/apis/colors"
-import { getCategories } from "@/lib/apis/categoryClient"
-import Skeleton from "react-loading-skeleton"
-import SpecialBreadCrumb from "@/components/bread-crumb-component"
-import { getFilteredProductsClient } from "@/lib/apis/productsClient"
-import SingleProductSkeleton from "@/components/single-product-skeleton"
-import { getBrands } from "@/lib/apis/brand"
-import { ProductType } from "@/lib/types/product"
-import { PaginationType } from "@/lib/types/pagination"
-import Pagination from "@/components/pagination"
+} from "@/components/ui/drawer";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import useAxios from "@/hooks/use-axios";
+import { useQuery } from "@tanstack/react-query";
+import { getColors } from "@/lib/apis/colors";
+import { getCategories } from "@/lib/apis/categoryClient";
+import Skeleton from "react-loading-skeleton";
+import SpecialBreadCrumb from "@/components/bread-crumb-component";
+import { getFilteredProductsClient } from "@/lib/apis/productsClient";
+import SingleProductSkeleton from "@/components/single-product-skeleton";
+import { getBrands } from "@/lib/apis/brand";
+import { ProductType } from "@/lib/types/product";
+import { PaginationType } from "@/lib/types/pagination";
+import Pagination from "@/components/pagination";
+import { getFavouriteItems } from "@/lib/apis/favourite";
 
 export default function ShopClient() {
-  const locale = useLocale()
-  const { t } = getTranslator(locale)
-  const searchParams = useSearchParams()
-  const router = useRouter()
-  const pathname = usePathname()
-  const [openDrawer, setOpenDrawer] = useState<boolean>(false)
-  const Axios = useAxios()
-  const search = searchParams.get("search")
-  const sortBy = searchParams.get("sort_by")
-  const orderBy = searchParams.get("order_by")
-  const currentPage = parseInt(searchParams.get("page") || "1")
+  const locale = useLocale();
+  const { t } = getTranslator(locale);
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [openDrawer, setOpenDrawer] = useState<boolean>(false);
+  const Axios = useAxios();
+  const search = searchParams.get("search");
+  const sortBy = searchParams.get("sort_by");
+  const orderBy = searchParams.get("order_by");
+  const currentPage = parseInt(searchParams.get("page") || "1");
 
   const sortType = useMemo(() => {
-    if (sortBy === "min_price" && orderBy === "desc") return "highest"
-    if (sortBy === "min_price" && orderBy === "asc") return "lowest"
-    if (orderBy === "asc" && !sortBy) return "oldest"
-    return "latest"
-  }, [sortBy, orderBy])
+    if (sortBy === "min_price" && orderBy === "desc") return "highest";
+    if (sortBy === "min_price" && orderBy === "asc") return "lowest";
+    if (orderBy === "asc" && !sortBy) return "oldest";
+    return "latest";
+  }, [sortBy, orderBy]);
 
   const ALLOWED_PARAMS = [
     "min_price",
@@ -69,72 +70,87 @@ export default function ShopClient() {
     "order_by",
     "sort_by",
     "page",
-  ] as const
+  ] as const;
 
   const filterParams = useMemo(() => {
-    const params = new URLSearchParams()
+    const params = new URLSearchParams();
 
     searchParams.forEach((value, key) => {
       if (ALLOWED_PARAMS.includes(key as any)) {
-        params.append(key, value)
+        params.append(key, value);
       }
-    })
+    });
 
-    return params.toString() ? `?${params.toString()}` : null
-  }, [searchParams])
+    return params.toString() ? `?${params.toString()}` : null;
+  }, [searchParams]);
 
   const sortOptions = [
     { value: "latest", label: t("shop.sortLatest") },
     { value: "oldest", label: t("shop.sortOldest") },
     { value: "highest", label: t("shop.sortHighestPrice") },
     { value: "lowest", label: t("shop.sortLowestPrice") },
-  ]
+  ];
 
   const handleSortChange = (value: string) => {
-    const params = new URLSearchParams(searchParams.toString())
+    const params = new URLSearchParams(searchParams.toString());
 
-    params.delete("sort_by")
-    params.delete("order_by")
+    params.delete("sort_by");
+    params.delete("order_by");
 
     if (value === "latest") {
     } else if (value === "oldest") {
-      params.set("order_by", "asc")
+      params.set("order_by", "asc");
     } else if (value === "highest") {
-      params.set("sort_by", "min_price")
-      params.set("order_by", "desc")
+      params.set("sort_by", "min_price");
+      params.set("order_by", "desc");
     } else if (value === "lowest") {
-      params.set("sort_by", "min_price")
-      params.set("order_by", "asc")
+      params.set("sort_by", "min_price");
+      params.set("order_by", "asc");
     }
 
-    router.push(`${pathname}?${params.toString()}`)
-  }
+    router.push(`${pathname}?${params.toString()}`);
+  };
 
   const { data: categories } = useQuery({
     queryKey: ["categories"],
     queryFn: () => getCategories(Axios),
     retry: false,
-  })
+  });
 
   const { data: colors } = useQuery({
     queryKey: ["colors"],
     queryFn: () => getColors(Axios),
     retry: false,
-  })
+  });
 
   const { data: brands } = useQuery({
     queryKey: ["brands"],
     queryFn: () => getBrands(Axios),
     retry: false,
-  })
+  });
 
   const { data: productsRes, isLoading: isLoadingProducts } = useQuery({
     queryKey: ["products", filterParams],
     queryFn: async () => getFilteredProductsClient(Axios, filterParams),
-  })
+  });
 
-  const products: ProductType[] | undefined = productsRes?.products
-  const paginationLinks: PaginationType | undefined = productsRes?.links
+  const { data: favourites } = useQuery({
+    queryKey: ["currentUser", "favorites"],
+    queryFn: () => getFavouriteItems(Axios),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+
+  const favoriteIds = useMemo(() => {
+    if (!favourites) return new Set<number>();
+    return new Set(favourites.map((fav) => fav.product.id));
+  }, [favourites]);
+
+  const products: ProductType[] | undefined = productsRes?.products;
+  const paginationLinks: PaginationType | undefined = productsRes?.links;
 
   return (
     <>
@@ -219,7 +235,11 @@ export default function ShopClient() {
             <>
               <div className="special-grid">
                 {products?.map((product) => (
-                  <SingleProduct key={product.id} product={product} />
+                  <SingleProduct
+                    key={product.id}
+                    product={product}
+                    isFavorite={favoriteIds.has(product.id)}
+                  />
                 ))}
               </div>
               {paginationLinks && (
@@ -234,5 +254,5 @@ export default function ShopClient() {
         </div>
       </div>
     </>
-  )
+  );
 }

@@ -7,3 +7,10 @@ export async function getCartItems(
   const res = await axiosInstance.get("/cart");
   return res.data.data.cart_items;
 }
+
+export async function deleteCartItem(
+  axiosInstance: AxiosInstance,
+  id: number
+): Promise<void> {
+  return await axiosInstance.delete(`/cart/${id}`);
+}

@@ -11,11 +11,19 @@ import image_placeholder from "@/assets/image_placeholder.jpg";
 import { useMemo } from "react";
 import Link from "next/link";
 import { ColorType } from "@/lib/types/color";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { addFavouriteItem, getFavouriteItems, removeFavouriteItem } from "@/lib/apis/favourite";
+import useAxios from "@/hooks/use-axios";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
-export default function SingleProduct({ product }: { product?: ProductType }) {
+export default function SingleProduct({ product, isFavorite }: { product?: ProductType, isFavorite: boolean }) {
   const locale = useLocale();
   const { t } = getTranslator(locale);
   const hasTwoImages: boolean = !!product?.images[1];
+  const Axios = useAxios()
+  const queryClient = useQueryClient()
+  const router = useRouter()
 
   const uniqueColors: ColorType[] = useMemo(() => {
     if (!product?.variations) return [];
@@ -51,6 +59,57 @@ export default function SingleProduct({ product }: { product?: ProductType }) {
   }, [product?.variations]);
 
   const finalPrice = (product?.price || 0) - (product?.offer || 0);
+
+  const {
+    data: favourites,
+    isLoading: isLoadingFavourites,
+    isFetching: isFetchingFavourites,
+  } = useQuery({
+    queryKey: ["currentUser", "favorites"],
+    queryFn: () => getFavouriteItems(Axios),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+
+  const addFavoriteMutation = useMutation({
+    mutationFn: (id: number) => addFavouriteItem(Axios, id),
+    onSuccess: () => {
+      toast.success(t("product.addToFavSuccessfully"));
+      queryClient.invalidateQueries({ queryKey: ["currentUser", "favorites"] });
+    },
+    onError: () => {
+      toast.error(t("error"));
+    },
+  });
+
+  const removeFavoriteMutation = useMutation({
+    mutationFn: (id: number) => removeFavouriteItem(Axios, id),
+    onSuccess: () => {
+      toast.success(t("product.removeFromFavSuccessfully"));
+      queryClient.invalidateQueries({ queryKey: ["currentUser", "favorites"] });
+    },
+    onError: () => {
+      toast.error(t("error"));
+    },
+  });
+
+  function handleFavorite(id: number) {
+    if (!favourites) {
+      return router.push(
+        `/login?redirect=/shop`,
+      );
+    }
+    if (isFavorite) {
+      removeFavoriteMutation.mutate(id);
+    } else {
+      addFavoriteMutation.mutate(id);
+    }
+  }
+
+  if(!product) return null
 
   return (
     <div className="group relative overflow-hidden rounded-2xl bg-white border border-gray-100 hover:border-gray-200 transition-all duration-500 hover:shadow-2xl hover:shadow-gray-200/50">
@@ -107,10 +166,17 @@ export default function SingleProduct({ product }: { product?: ProductType }) {
       <button
         className="absolute cursor-pointer top-4 start-4 z-10 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-(--main-light-color) hover:scale-110 group/heart"
         aria-label={t("product.addToWishlist")}
+        onClick={() => handleFavorite(product?.id)}
+                disabled={
+                  removeFavoriteMutation.isPending ||
+                  addFavoriteMutation.isPending ||
+                  isLoadingFavourites ||
+                  isFetchingFavourites
+                }
       >
         <Heart
           size={18}
-          className="text-gray-600 group-hover/heart:text-(--main-color) transition-colors duration-300"
+          className={`text-gray-600 group-hover/heart:text-(--main-color) transition-colors duration-300 ${isFavorite ? "fill-red-500 text-red-500!" : ""}`}
         />
       </button>
 

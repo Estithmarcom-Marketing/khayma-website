@@ -28,7 +28,6 @@ import {
   getFavouriteItems,
   removeFavouriteItem,
 } from "@/lib/apis/favourite";
-import Skeleton from "react-loading-skeleton";
 import Spinner from "@/components/spinner";
 import { useRouter } from "next/navigation";
 

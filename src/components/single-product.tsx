@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { Button } from "./ui/button";
 import { Heart, Star, Package } from "lucide-react";
 import { useLocale } from "@/hooks/use-locale";
 import { getTranslator } from "@/lib/i18n";
@@ -16,6 +15,7 @@ import { addFavouriteItem, getFavouriteItems, removeFavouriteItem } from "@/lib/
 import useAxios from "@/hooks/use-axios";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { queryKeys } from "@/lib/queries/queryKeys";
 
 export default function SingleProduct({ product, isFavorite }: { product?: ProductType, isFavorite?: boolean }) {
   const locale = useLocale();
@@ -78,7 +78,7 @@ export default function SingleProduct({ product, isFavorite }: { product?: Produ
     mutationFn: (id: number) => addFavouriteItem(Axios, id),
     onSuccess: () => {
       toast.success(t("product.addToFavSuccessfully"));
-      queryClient.invalidateQueries({ queryKey: ["currentUser", "favorites"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
     },
     onError: () => {
       toast.error(t("error"));
@@ -89,7 +89,7 @@ export default function SingleProduct({ product, isFavorite }: { product?: Produ
     mutationFn: (id: number) => removeFavouriteItem(Axios, id),
     onSuccess: () => {
       toast.success(t("product.removeFromFavSuccessfully"));
-      queryClient.invalidateQueries({ queryKey: ["currentUser", "favorites"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
     },
     onError: () => {
       toast.error(t("error"));

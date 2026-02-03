@@ -24,7 +24,6 @@ import { getRatingStatistics, getReviews } from "@/lib/apis/reviewsClient";
 import { toast } from "sonner";
 import {
   addFavouriteItem,
-  getFavouriteItems,
   removeFavouriteItem,
 } from "@/lib/apis/favourite";
 import Spinner from "@/components/spinner";
@@ -32,7 +31,13 @@ import { useRouter } from "next/navigation";
 import { useCartOperations } from "@/hooks/use-cart-operations";
 import { useCartStore } from "@/store/cart";
 import image_placeholder from "@/assets/image_placeholder.jpg";
-import { addProductReminder, getProductReminder, removeProductReminder } from "@/lib/apis/product_reminder";
+import {
+  addProductReminder,
+  removeProductReminder,
+} from "@/lib/apis/product_reminder";
+import { useUserFavorites } from "@/lib/queries/useUserFavorite";
+import { useProductReminders } from "@/lib/queries/useUserReminder";
+import { queryKeys } from "@/lib/queries/queryKeys";
 
 export default function ProductDetailsClient({
   product,
@@ -67,12 +72,12 @@ export default function ProductDetailsClient({
     queryFn: () => getProductVariation(Axios, product.id),
   });
 
-  const { data: reviewsData, isLoading: isLoadingReviewsData } = useQuery({
+  const { data: reviewsData } = useQuery({
     queryKey: ["reviews", product.id],
     queryFn: () => getReviews(Axios, product.id),
   });
 
-  const { data: ratingStatistics, isLoading: isLoadingRatingsStatistics } =
+  const { data: ratingStatistics } =
     useQuery({
       queryKey: ["rating-statistics", product.id],
       queryFn: () => getRatingStatistics(Axios, product.id),
@@ -82,27 +87,12 @@ export default function ProductDetailsClient({
     data: favourites,
     isLoading: isLoadingFavourites,
     isFetching: isFetchingFavourites,
-  } = useQuery({
-    queryKey: ["currentUser", "favorites"],
-    queryFn: () => getFavouriteItems(Axios),
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
+  } = useUserFavorites();
   const {
     data: productReminders,
     isLoading: isLoadingReminders,
     isFetching: isFetchingReminders,
-  } = useQuery({
-    queryKey: ["currentUser", "product-reminders"],
-    queryFn: () => getProductReminder(Axios),
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  } = useProductReminders();
 
   const isFavorite = useMemo(() => {
     if (!favourites) return false;
@@ -111,20 +101,24 @@ export default function ProductDetailsClient({
   }, [favourites, product.id]);
 
   const isReminderSet = useMemo(() => {
-  if (!productReminders || !selectedVariationId || productReminders.length === 0) {
-    return false;
-  }
-  const reminderVariationIds = new Set(
-    productReminders.map((reminder) => reminder.product_variation.id),
-  );
-  return reminderVariationIds.has(selectedVariationId);
-}, [productReminders, selectedVariationId]);
+    if (
+      !productReminders ||
+      !selectedVariationId ||
+      productReminders.length === 0
+    ) {
+      return false;
+    }
+    const reminderVariationIds = new Set(
+      productReminders.map((reminder) => reminder.product_variation.id),
+    );
+    return reminderVariationIds.has(selectedVariationId);
+  }, [productReminders, selectedVariationId]);
 
   const addFavoriteMutation = useMutation({
     mutationFn: (id: number) => addFavouriteItem(Axios, id),
     onSuccess: () => {
       toast.success(t("product.addToFavSuccessfully"));
-      queryClient.invalidateQueries({ queryKey: ["currentUser", "favorites"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
     },
     onError: () => {
       toast.error(t("error"));
@@ -135,7 +129,7 @@ export default function ProductDetailsClient({
     mutationFn: (id: number) => removeFavouriteItem(Axios, id),
     onSuccess: () => {
       toast.success(t("product.removeFromFavSuccessfully"));
-      queryClient.invalidateQueries({ queryKey: ["currentUser", "favorites"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
     },
     onError: () => {
       toast.error(t("error"));
@@ -147,7 +141,7 @@ export default function ProductDetailsClient({
     onSuccess: () => {
       toast.success(t("product.reminderAdded"));
       queryClient.invalidateQueries({
-        queryKey: ["currentUser", "product-reminders"],
+        queryKey: queryKeys.productReminders(),
       });
     },
     onError: () => {
@@ -161,7 +155,7 @@ export default function ProductDetailsClient({
     onSuccess: () => {
       toast.success(t("product.reminderRemoved"));
       queryClient.invalidateQueries({
-        queryKey: ["currentUser", "product-reminders"],
+        queryKey: queryKeys.productReminders(),
       });
     },
     onError: () => {
@@ -359,7 +353,7 @@ export default function ProductDetailsClient({
       {isLoadingVariations ? (
         <ProductDetailsSkeleton />
       ) : (
-        <div className="pt-10 flex flex-col md:flex-row gap-10">
+        <div className="pt-5 flex flex-col md:flex-row gap-10">
           <div className="max-w-2xl">
             <div
               className="mb-4 relative aspect-square w-full md:w-100 cursor-pointer flex justify-center overflow-hidden rounded-md"

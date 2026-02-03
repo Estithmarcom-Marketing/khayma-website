@@ -10,31 +10,22 @@ import {
   EyeOff,
   Heart,
   Home,
-  Minus,
-  Plus,
   ShoppingCart,
   Store,
   Tent,
   TicketCheck,
   User,
-  X,
-  Trash2,
 } from "lucide-react";
 import SearchInput from "./search-input";
 import WebsiteSideBar from "./side-bar";
 import dynamic from "next/dynamic";
-import { useQuery } from "@tanstack/react-query";
 import useAxios from "@/hooks/use-axios";
-import { getUserClient } from "@/lib/apis/authClient";
 import { useCartStore } from "@/store/cart";
-import { toast } from "sonner";
-import { RenderElementLocale } from "@/helper/render-element-locale";
-import { useState, useMemo } from "react";
-import { Button } from "@/components/ui/button";
-import { getCartItems } from "@/lib/apis/cart";
-import truncateText from "@/helper/truncate-text";
-import { getFavouriteItems } from "@/lib/apis/favourite";
+import { useState } from "react";
 import Cart from "./cart";
+import { useCurrentUser } from "@/lib/queries/useCurrentUser";
+import { useUserCart } from "@/lib/queries/useUserCart";
+import { useUserFavorites } from "@/lib/queries/useUserFavorite";
 
 const LanguageSelector = dynamic(
   () =>
@@ -47,37 +38,12 @@ const LanguageSelector = dynamic(
 export default function NavBar() {
   const locale = useLocale();
   const { t } = getTranslator(locale);
-  const Axios = useAxios();
   const zustandCartItems = useCartStore((state) => state.items);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
-  const { data: user } = useQuery({
-    queryKey: ["currentUser"],
-    queryFn: () => getUserClient(Axios),
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
-
-  const { data: cart, isFetching: isFetchingCart } = useQuery({
-    queryKey: ["currentUser", "cart"],
-    queryFn: () => getCartItems(Axios),
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
-
-  const { data: favourites, isLoading: isLoadingFavourites } = useQuery({
-    queryKey: ["currentUser", "favorites"],
-    queryFn: () => getFavouriteItems(Axios),
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: false,
-  });
+  const { data: user } = useCurrentUser();
+  const { data: cart, isFetching: isFetchingCart } = useUserCart();
+  const { data: favorites } = useUserFavorites();
 
   const cartItems = user && cart ? cart : zustandCartItems;
   const cartLength = cartItems.length;
@@ -163,9 +129,9 @@ export default function NavBar() {
                 href={`/`}
               >
                 <Heart size={18} />
-                {(favourites?.length ?? 0) > 0 && (
+                {(favorites?.length ?? 0) > 0 && (
                   <span className="absolute -top-2 -end-2 text-[10px] min-w-4.5 h-4.5 flex justify-center items-center bg-(--main-color) rounded-full text-white">
-                    {favourites!.length}
+                    {favorites!.length}
                   </span>
                 )}
               </Link>
@@ -211,7 +177,13 @@ export default function NavBar() {
         }`}
         onClick={() => setIsCartOpen(false)}
       />
-      <Cart cartItems={cartItems} cartLength={cartLength} setIsCartOpen={setIsCartOpen} isCartOpen={isCartOpen} isFetchingCart={isFetchingCart} />
+      <Cart
+        cartItems={cartItems}
+        cartLength={cartLength}
+        setIsCartOpen={setIsCartOpen}
+        isCartOpen={isCartOpen}
+        isFetchingCart={isFetchingCart}
+      />
     </>
   );
 }

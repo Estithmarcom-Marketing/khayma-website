@@ -31,7 +31,8 @@ import Spinner from "@/components/spinner";
 import { useRouter } from "next/navigation";
 import { useCartOperations } from "@/hooks/use-cart-operations";
 import { useCartStore } from "@/store/cart";
-import image_placeholder from '@/assets/image_placeholder.jpg'
+import image_placeholder from "@/assets/image_placeholder.jpg";
+import { addProductReminder, getProductReminder, removeProductReminder } from "@/lib/apis/product_reminder";
 
 export default function ProductDetailsClient({
   product,
@@ -90,11 +91,34 @@ export default function ProductDetailsClient({
     refetchOnWindowFocus: false,
   });
 
+  const {
+    data: productReminders,
+    isLoading: isLoadingReminders,
+    isFetching: isFetchingReminders,
+  } = useQuery({
+    queryKey: ["currentUser", "product-reminders"],
+    queryFn: () => getProductReminder(Axios),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+
   const isFavorite = useMemo(() => {
     if (!favourites) return false;
     const favoriteIds = new Set(favourites.map((fav) => fav.product.id));
     return favoriteIds.has(product.id);
   }, [favourites, product.id]);
+
+  const isReminderSet = useMemo(() => {
+  if (!productReminders || !selectedVariationId || productReminders.length === 0) {
+    return false;
+  }
+  const reminderVariationIds = new Set(
+    productReminders.map((reminder) => reminder.product_variation.id),
+  );
+  return reminderVariationIds.has(selectedVariationId);
+}, [productReminders, selectedVariationId]);
 
   const addFavoriteMutation = useMutation({
     mutationFn: (id: number) => addFavouriteItem(Axios, id),
@@ -118,6 +142,33 @@ export default function ProductDetailsClient({
     },
   });
 
+  const addReminderMutation = useMutation({
+    mutationFn: (variationId: number) => addProductReminder(Axios, variationId),
+    onSuccess: () => {
+      toast.success(t("product.reminderAdded"));
+      queryClient.invalidateQueries({
+        queryKey: ["currentUser", "product-reminders"],
+      });
+    },
+    onError: () => {
+      toast.error(t("error"));
+    },
+  });
+
+  const removeReminderMutation = useMutation({
+    mutationFn: (variationId: number) =>
+      removeProductReminder(Axios, variationId),
+    onSuccess: () => {
+      toast.success(t("product.reminderRemoved"));
+      queryClient.invalidateQueries({
+        queryKey: ["currentUser", "product-reminders"],
+      });
+    },
+    onError: () => {
+      toast.error(t("error"));
+    },
+  });
+
   function handleFavorite(id: number) {
     if (!favourites) {
       return router.push(
@@ -131,6 +182,21 @@ export default function ProductDetailsClient({
     }
   }
 
+  function handleNotifyMe() {
+    if (!productReminders) {
+      return router.push(
+        `/login?redirect=/product-details/${RenderElementLocale("slug", locale, product)}`,
+      );
+    }
+    if (!selectedVariationId) return;
+
+    if (isReminderSet) {
+      removeReminderMutation.mutate(selectedVariationId);
+    } else {
+      addReminderMutation.mutate(selectedVariationId);
+    }
+  }
+
   const selectedVariation = useMemo(() => {
     return variations?.find((v) => v.id === selectedVariationId);
   }, [variations, selectedVariationId]);
@@ -139,13 +205,11 @@ export default function ProductDetailsClient({
     if (!selectedVariationId) return 0;
 
     if (user && cart) {
-      // Read from API cart data for authenticated users
       const cartItem = cart.find(
         (item: any) => item.product_variation?.id === selectedVariationId,
       );
       return cartItem?.quantity ?? 0;
     } else {
-      // Read from Zustand store for guests
       return cartItems.find((i) => i.id === selectedVariationId)?.quantity ?? 0;
     }
   }, [cartItems, selectedVariationId, user, cart]);
@@ -273,15 +337,6 @@ export default function ProductDetailsClient({
     );
   };
 
-  const handleNotifyMe = () => {
-    // TODO: Implement notify me functionality
-    toast.success(
-      locale === "ar"
-        ? "سنخبرك عندما يتوفر هذا المنتج"
-        : "We'll notify you when this product is available",
-    );
-  };
-
   const isOutOfStock =
     !selectedVariation ||
     selectedVariation.stock_quantity === 0 ||
@@ -293,6 +348,11 @@ export default function ProductDetailsClient({
   }));
 
   const isCartLoading = isAddingToCart || isUpdatingCart || isDeletingFromCart;
+  const isReminderLoading =
+    addReminderMutation.isPending ||
+    removeReminderMutation.isPending ||
+    isLoadingReminders ||
+    isFetchingReminders;
 
   return (
     <div className="space-y-10">
@@ -491,10 +551,28 @@ export default function ProductDetailsClient({
               {isOutOfStock ? (
                 <button
                   onClick={handleNotifyMe}
-                  className="p-2 w-full bg-gray-600 border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 border-gray-700 text-white group hover:bg-gray-700"
+                  disabled={isReminderLoading}
+                  className={`p-2 w-full border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                    isReminderSet
+                      ? "bg-green-600 border-green-700 text-white hover:bg-green-700"
+                      : "bg-gray-600 border-gray-700 text-white hover:bg-gray-700"
+                  }`}
                 >
-                  <Bell size={20} />
-                  <p>{t("product.notifyme")}</p>
+                  {isReminderLoading ? (
+                    <Spinner />
+                  ) : (
+                    <>
+                      <Bell
+                        size={20}
+                        className={isReminderSet ? "fill-white" : ""}
+                      />
+                      <p>
+                        {isReminderSet
+                          ? t("product.reminderSet")
+                          : t("product.notifyme")}
+                      </p>
+                    </>
+                  )}
                 </button>
               ) : cartQuantity > 0 ? (
                 <div className="flex items-center w-full h-12 border border-(--main-hover-color) rounded-md overflow-hidden">

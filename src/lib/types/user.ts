@@ -1,7 +1,7 @@
 export interface UserType {
   id: number
   name: string
-  email: string
+  email: string | null
   phone: string
   image: string | null
   created_at: string

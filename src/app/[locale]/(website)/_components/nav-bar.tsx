@@ -85,22 +85,20 @@ export default function NavBar() {
     <>
       <nav className="bg-white py-1 border-b">
         <div className="container mx-auto px-4">
-          <div className="flex items-center flex-wrap gap-x-1 justify-between min-h-16">
+          <div className="flex items-center flex-wrap gap-x-1 sm:gap-x-5 justify-between min-h-16">
             <div className="sm:hidden min-w-[63.72px]">
               <WebsiteSideBar navigation={navigation} />
             </div>
-            <Link href={`/`} className="flex items-center">
+            <Link href={`/`} className="flex relative w-30 h-12.5 items-center">
               <Image
                 src={logoImg.src}
                 alt="alkimah logo"
-                width={120}
-                height={54}
-                style={{ width: "auto" }}
+                fill
                 className="object-contain"
               />
             </Link>
 
-            <div className="flex-1 my-2 min-w-75 search-wrapper sm:min-w-80.25 order-3 lg:order-0">
+            <div className="flex-1 my-2 search-wrapper min-w-85 order-3 lg:order-0">
               <SearchInput />
             </div>
 

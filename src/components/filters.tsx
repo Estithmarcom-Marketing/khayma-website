@@ -8,7 +8,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
 import { Button } from "@/components/ui/button"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react"
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
@@ -16,6 +16,7 @@ import { ColorType } from "@/lib/types/color"
 import { CategoryType } from "@/lib/types/category"
 import { RenderElementLocale } from "@/helper/render-element-locale"
 import { BrandType } from "@/lib/types/brand"
+import { useSearchParams } from "next/navigation"
 
 interface FiltersProps {
   isDrawer?: boolean
@@ -44,20 +45,34 @@ export default function Filters({
   const [selectedColors, setSelectedColors] = useState<number[]>([])
   const locale = useLocale()
   const { t } = getTranslator(locale)
+  const searchParams = useSearchParams()
+  
+  // Track previous search term to detect changes
+  const prevSearchRef = useRef<string | null>(null)
 
   useEffect(() => {
     if (typeof window === "undefined") return
 
     const params = new URLSearchParams(window.location.search)
+    const searchParam = params.get("search")
+
+    // Reset filters if search term has changed
+    if (prevSearchRef.current !== null && prevSearchRef.current !== searchParam) {
+      clearAllFilters()
+      prevSearchRef.current = searchParam
+      return
+    }
+
+    // Update the ref with current search term
+    prevSearchRef.current = searchParam
 
     const minPrice = params.get("min_price")
     const maxPrice = params.get("max_price")
     const categoriesParam = params.get("categories[]")
-    const brands = params.get("brands[]")
+    const brandsParam = params.get("brands[]")
     const ratingParam = params.get("rating")
     const salesOnlyParam = params.get("has_offer")
     const colorsParam = params.get("colors[]")
-    const searchParam = params.get("search")
 
     if (minPrice || maxPrice) {
       setPriceRange([
@@ -66,7 +81,7 @@ export default function Filters({
       ])
     }
 
-    if (brands) {
+    if (brandsParam) {
       const brandValues = params.getAll("brands[]")
       const brandIds = brandValues
         .map((v) => parseInt(v, 10))
@@ -79,7 +94,7 @@ export default function Filters({
       setRating(parseInt(ratingParam))
     }
 
-    if (salesOnlyParam === "true") {
+    if (salesOnlyParam === "true" || salesOnlyParam === "1") {
       setSalesOnly(true)
     }
 
@@ -126,7 +141,7 @@ export default function Filters({
         setSelectedSubcategories(subcategoryIds)
       }
     }
-  }, [categories])
+  }, [categories, searchParams])
 
   const handleCategoryToggle = (categoryId: number) => {
     const category = categories.find((cat) => cat.id === categoryId)
@@ -219,45 +234,53 @@ export default function Filters({
   const applyFilters = () => {
     if (typeof window === "undefined") return
 
-    const params = new URLSearchParams()
+    const params = new URLSearchParams(window.location.search)
+    
+    const searchParam = params.get("search")
+    
+    const newParams = new URLSearchParams()
+    
+    if (searchParam) {
+      newParams.append("search", searchParam)
+    }
 
-    if (priceRange[0] > 0) params.append("min_price", priceRange[0].toString())
-    if (priceRange[1] < 5000)
-      params.append("max_price", priceRange[1].toString())
+    // Add filter params
+    if (priceRange[0] > 0) newParams.append("min_price", priceRange[0].toString())
+    if (priceRange[1] < 5000) newParams.append("max_price", priceRange[1].toString())
 
     const allCategories = [...selectedCategories, ...selectedSubcategories]
     if (allCategories.length > 0) {
       allCategories.forEach((id) => {
-        params.append("categories[]", id.toString())
+        newParams.append("categories[]", id.toString())
       })
     }
 
     if (selectedBrands.length > 0) {
       selectedBrands.forEach((id) => {
-        params.append("brands[]", id.toString())
+        newParams.append("brands[]", id.toString())
       })
     }
 
     if (rating > 0) {
-      params.append("rating", rating.toString())
+      newParams.append("rating", rating.toString())
     }
 
     if (salesOnly) {
-      params.append("has_offer", "1")
+      newParams.append("has_offer", "1")
     }
 
     if (selectedColors.length > 0) {
       selectedColors.forEach((id) => {
-        params.append("colors[]", id.toString())
+        newParams.append("colors[]", id.toString())
       })
     }
 
-    const queryString = params.toString()
+    const queryString = newParams.toString()
     console.log(`?${queryString}`)
 
     window.history.pushState({}, "", `?${queryString}`)
-    if(isDrawer){
-      closeDrawer(false);
+    if (isDrawer) {
+      closeDrawer(false)
     }
     window.scrollTo(0, 0)
   }

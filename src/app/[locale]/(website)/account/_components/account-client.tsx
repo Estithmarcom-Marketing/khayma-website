@@ -16,6 +16,7 @@ import { useState } from "react"
 import AddressDialog from "./address-dialog"
 import { getAddresses } from "@/lib/apis/address"
 import ProfileImage from "./profile-image"
+import { useCurrentUser } from "@/lib/queries/useCurrentUser"
 
 export default function AccountClient() {
   const code = process.env.NEXT_PUBLIC_CODE
@@ -27,12 +28,7 @@ export default function AccountClient() {
   const [dialogMode, setDialogMode] = useState<"create" | "edit">("create")
   const [selectedAddress, setSelectedAddress] = useState<any>(null)
 
-  const { data: user, isLoading: isLoadingUser } = useQuery({
-    queryKey: ["currentUser"],
-    queryFn: () => getUserClient(Axios),
-    staleTime: 5 * 60 * 1000,
-    retry: false,
-  })
+  const { data: user, isLoading: isLoadingUser } = useCurrentUser();
 
   const { data: addresses, isLoading: isLoadingAddresses } = useQuery({
     queryKey: ["currentUser", "addresses"],

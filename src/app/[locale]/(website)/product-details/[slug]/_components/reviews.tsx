@@ -15,6 +15,7 @@ import { getUserClient } from "@/lib/apis/authClient"
 import useAxios from "@/hooks/use-axios"
 import Link from "next/link"
 import RenderStars from "@/helper/render-stars"
+import { useCurrentUser } from "@/lib/queries/useCurrentUser"
 
 type ReviewsProps = {
   productId: number
@@ -34,15 +35,7 @@ export default function Reviews({
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const Axios = useAxios()
 
-  const { data: user } = useQuery({
-    queryKey: ["currentUser"],
-    queryFn: () => getUserClient(Axios),
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  })
+  const { data: user } = useCurrentUser();
 
   const isLoading = ratingStatistics === undefined
 

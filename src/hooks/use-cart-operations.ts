@@ -3,8 +3,15 @@ import { toast } from "sonner";
 import { useState } from "react";
 import useAxios from "@/hooks/use-axios";
 import { getUserClient } from "@/lib/apis/authClient";
-import { addCartItem, updateCartItem, deleteCartItem, getCartItems } from "@/lib/apis/cart";
+import {
+  addCartItem,
+  updateCartItem,
+  deleteCartItem,
+  getCartItems,
+} from "@/lib/apis/cart";
 import { useCartStore } from "@/store/cart";
+import { useCurrentUser } from "@/lib/queries/useCurrentUser";
+import { useUserCart } from "@/lib/queries/useUserCart";
 
 type CartItemData = {
   id: number;
@@ -56,26 +63,8 @@ export function useCartOperations(
   const decrementItem = useCartStore((state) => state.decrementItem);
   const removeItem = useCartStore((state) => state.removeItem);
 
-  // Fetch user
-  const { data: user, isLoading: isLoadingUser } = useQuery({
-    queryKey: ["currentUser"],
-    queryFn: () => getUserClient(Axios),
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
-
-  const { data: cart, isFetching: isFetchingCart, isLoading: isLoadingCart } = useQuery({
-    queryKey: ["currentUser", "cart"],
-    queryFn: () => getCartItems(Axios),
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
+  const { data: user, isLoading: isLoadingUser } = useCurrentUser();
+  const { data: cart, isLoading: isLoadingCart, isFetching: isFetchingCart } = useUserCart();
 
   const addCartMutation = useMutation({
     mutationFn: (values: {

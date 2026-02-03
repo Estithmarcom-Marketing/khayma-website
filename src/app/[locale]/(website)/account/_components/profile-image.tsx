@@ -16,6 +16,7 @@ import useAxios from "@/hooks/use-axios"
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
 import { updateProfile } from "@/lib/apis/authClient"
+import { queryKeys } from "@/lib/queries/queryKeys"
 
 interface ProfileImageProps {
   currentImage?: string | null | undefined
@@ -98,7 +99,7 @@ export default function ProfileImage({ currentImage }: ProfileImageProps) {
       return await updateProfile(axios, values)
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["currentUser"] })
+      queryClient.invalidateQueries({ queryKey: queryKeys.currentUser })
       if (isEditing) handleClose()
     },
     onError: (err) => {

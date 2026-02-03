@@ -23,6 +23,7 @@ import { NavigationType } from "@/lib/types/navigation"
 import { useQuery } from "@tanstack/react-query"
 import { getUserClient } from "@/lib/apis/authClient"
 import useAxios from "@/hooks/use-axios"
+import { useCurrentUser } from "@/lib/queries/useCurrentUser"
 
 export default function WebsiteSideBar({
   navigation,
@@ -34,15 +35,7 @@ export default function WebsiteSideBar({
   const [isOpen, setIsOpen] = useState(false)
   const Axios = useAxios()
 
-  const { data: user } = useQuery({
-    queryKey: ["currentUser"],
-    queryFn: () => getUserClient(Axios),
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  })
+  const { data: user } = useCurrentUser();
 
   return (
     <>

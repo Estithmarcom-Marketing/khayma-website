@@ -19,6 +19,8 @@ import { toast } from "sonner"
 import { useRouter, useSearchParams } from "next/navigation"
 import Spinner from "@/components/spinner"
 import Cookies from "js-cookie"
+import { useCartStore } from "@/store/cart"
+import { addCartItem } from "@/lib/apis/cart"
 
 interface OtpFormProps {
   phone: string
@@ -40,6 +42,8 @@ export default function OtpForm({ phone, onBack }: OtpFormProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const redirect = searchParams.get("redirect")
+  const guestCartItems = useCartStore((state) => state.items)
+  const clearCart = useCartStore((state) => state.clearCart)
 
   const {
     setValue,
@@ -55,29 +59,53 @@ export default function OtpForm({ phone, onBack }: OtpFormProps) {
 
   const otp = watch("otp_code")
 
+  const mergeCartMutation = useMutation({
+    mutationFn: (values: {
+      items: Array<{ product_variation_id: number; quantity: number }>;
+    }) => addCartItem(Axios, values),
+    onSuccess: () => {
+      clearCart()
+    },
+    onError: (err: any) => {
+      console.error("Failed to merge cart:", err)
+      toast.error(t("cart.mergeFailed") || "Failed to sync cart")
+    },
+  })
+
   const loginMutation = useMutation<LoginResponse, any, { phone: string; otp_code: string }>({
-  mutationFn: (values: { phone: string; otp_code: string }) =>
-    login(Axios, values),
-  onError: (err: any) => {
-    toast.error(err.response?.data?.message || t("error"))
-  },
-  onSuccess: (data) => {
-    if (data?.data?.data?.token) {
-      Cookies.set("access_token", data.data.data.token, {
-        expires: 7,
-        // secure: process.env.NODE_ENV === "production",
-        secure: false,
-        sameSite: "strict",
-      })
-    }
-    toast.success(t("login.success"))
-    if(redirect){
-      router.push(redirect)
-    }else{
-    router.push(`/`)
-    }
-  },
-})
+    mutationFn: (values: { phone: string; otp_code: string }) =>
+      login(Axios, values),
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || t("error"))
+    },
+    onSuccess: (data) => {
+      if (data?.data?.data?.token) {
+        Cookies.set("access_token", data.data.data.token, {
+          expires: 7,
+          // secure: process.env.NODE_ENV === "production",
+          secure: false,
+          sameSite: "strict",
+        })
+      }
+      
+      toast.success(t("login.success"))
+      
+      if (guestCartItems.length > 0) {
+        const cartItemsToMerge = guestCartItems.map(item => ({
+          product_variation_id: item.product_variation.id,
+          quantity: item.quantity,
+        }))
+        
+        mergeCartMutation.mutate({ items: cartItemsToMerge })
+      }
+      
+      if (redirect) {
+        router.push(redirect)
+      } else {
+        router.push(`/`)
+      }
+    },
+  })
 
   const reSendOtpMutation = useMutation({
     mutationFn: (phone: string) => sendOtp(Axios, phone),
@@ -109,7 +137,7 @@ export default function OtpForm({ phone, onBack }: OtpFormProps) {
 
         <div dir="ltr">
           <InputOTP
-            maxLength={6}
+            maxLength={4}
             value={otp}
             onChange={(value) => setValue("otp_code", value)}
           >

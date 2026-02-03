@@ -181,6 +181,7 @@
   "product.removeFromFavSuccessfully": "تمت ازالة المنتج من المفضلة بنجاح",
   "product.removeFromFav": "ازاله من المفضلة",
   "cart.successfully": "تم اضافة المنتج للعربه بنجاح",
+  "cart.mergeFailed": "تعذر دمج سلة التسوق.",
   "product.closeGallery": "إغلاق",
   "reviews.makeReview": "أضف تقييم",
   "reviews.reviewsCount": "تقييم",

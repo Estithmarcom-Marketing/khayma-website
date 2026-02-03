@@ -2,16 +2,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useState } from "react";
 import useAxios from "@/hooks/use-axios";
-import { getUserClient } from "@/lib/apis/authClient";
 import {
   addCartItem,
   updateCartItem,
   deleteCartItem,
-  getCartItems,
 } from "@/lib/apis/cart";
 import { useCartStore } from "@/store/cart";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
 import { useUserCart } from "@/lib/queries/useUserCart";
+import { queryKeys } from "@/lib/queries/queryKeys";
 
 type CartItemData = {
   id: number;
@@ -71,7 +70,7 @@ export function useCartOperations(
       items: Array<{ product_variation_id: number; quantity: number }>;
     }) => addCartItem(Axios, values),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["currentUser", "cart"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
     },
     onError: () => {
       toast.error(t("error"));
@@ -82,7 +81,7 @@ export function useCartOperations(
     mutationFn: ({ id, quantity }: { id: number; quantity: number }) =>
       updateCartItem(Axios, id, { quantity }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["currentUser", "cart"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
       setUpdatingItemId(null);
     },
     onError: () => {
@@ -94,7 +93,7 @@ export function useCartOperations(
   const deleteCartMutation = useMutation({
     mutationFn: (id: number) => deleteCartItem(Axios, id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["currentUser", "cart"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
       setDeletingItemId(null);
     },
     onError: () => {

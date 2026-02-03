@@ -1,13 +1,12 @@
 "use client";
 
 import Spinner from "@/components/spinner";
-import { Button } from "@/components/ui/button";
 import { RenderElementLocale } from "@/helper/render-element-locale";
 import truncateText from "@/helper/truncate-text";
 import image_placeholder from "@/assets/image_placeholder.jpg";
 import { getTranslator } from "@/lib/i18n";
 import { useLocale } from "@/hooks/use-locale";
-import { Heart, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
+import { Heart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import SpecialBreadCrumb from "@/components/bread-crumb-component";

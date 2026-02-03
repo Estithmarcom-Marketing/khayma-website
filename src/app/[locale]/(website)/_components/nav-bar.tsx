@@ -15,6 +15,8 @@ import {
   Tent,
   TicketCheck,
   User,
+  LogOut,
+  Package,
 } from "lucide-react";
 import SearchInput from "./search-input";
 import WebsiteSideBar from "./side-bar";
@@ -26,6 +28,18 @@ import Cart from "./cart";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
 import { useUserCart } from "@/lib/queries/useUserCart";
 import { useUserFavorites } from "@/lib/queries/useUserFavorite";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { logout } from "@/lib/apis/authClient";
+import { queryKeys } from "@/lib/queries/queryKeys";
+import { toast } from "sonner";
+import Cookies from "js-cookie";
 
 const LanguageSelector = dynamic(
   () =>
@@ -38,6 +52,8 @@ const LanguageSelector = dynamic(
 export default function NavBar() {
   const locale = useLocale();
   const { t } = getTranslator(locale);
+  const Axios = useAxios();
+  const queryClient = useQueryClient();
   const zustandCartItems = useCartStore((state) => state.items);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
@@ -47,6 +63,22 @@ export default function NavBar() {
 
   const cartItems = user && cart ? cart : zustandCartItems;
   const cartLength = cartItems.length;
+
+  const logoutMutation = useMutation({
+    mutationFn: () => logout(Axios),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
+      window.location.reload();
+      Cookies.remove("access_token")
+    },
+    onError: () => {
+      toast.error(t("error"));
+    },
+  });
+
+  const handleLogout = () => {
+    logoutMutation.mutate();
+  };
 
   const navigation = [
     {
@@ -87,7 +119,7 @@ export default function NavBar() {
         <div className="container mx-auto px-4">
           <div className="flex items-center flex-wrap gap-x-5 justify-between min-h-16">
             <div className="sm:hidden min-w-[63.72px]">
-              <WebsiteSideBar navigation={navigation} />
+              <WebsiteSideBar handleLogout={handleLogout} navigation={navigation} />
             </div>
             <Link href={`/`} className="flex relative w-30 h-12.5 items-center">
               <Image
@@ -104,9 +136,48 @@ export default function NavBar() {
 
             <div className="flex items-center gap-3">
               {user ? (
-                <button className="text-[#666] cursor-pointer hidden sm:flex text-[12px] gap-2 items-center hover:underline">
-                  {t("welcome") + `, ${user.name}`}
-                </button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="text-[#666] cursor-pointer hidden sm:flex text-[12px] gap-2 items-center hover:underline focus:outline-none">
+                      {t("welcome") + `, ${user.name}`}
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align={locale === "ar" ? "end" : "start"} className="w-48 mt-2">
+                    <DropdownMenuItem
+                      dir={locale === "ar" ? "rtl" : "ltr"}
+                      asChild
+                    >
+                      <Link
+                        href="/account"
+                        className="cursor-pointer text-[12px] flex items-center gap-2"
+                      >
+                        <User size={16} />
+                        <span>{t("myAccount") || "My Account"}</span>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      dir={locale === "ar" ? "rtl" : "ltr"}
+                      asChild
+                    >
+                      <Link
+                        href="/orders"
+                        className="cursor-pointer text-[12px] flex items-center gap-2"
+                      >
+                        <Package size={16} />
+                        <span>{t("myPurchases") || "My Purchases"}</span>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      dir={locale === "ar" ? "rtl" : "ltr"}
+                      onClick={handleLogout}
+                      className="cursor-pointer text-[12px] flex items-center gap-2 text-red-600 focus:text-red-600"
+                    >
+                      <LogOut className={`${locale === "en" ? "rotate-180": ""}`} color="#ee4e56" size={16} />
+                      <span>{t("logout") || "Logout"}</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               ) : (
                 <Link
                   href={`/login`}

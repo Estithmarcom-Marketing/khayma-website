@@ -29,3 +29,7 @@ export async function updateProfile(axiosInstance: AxiosInstance, values: any) {
 export async function updateProfilePatch(axiosInstance: AxiosInstance, values: any) {
   return await axiosInstance.patch("/profile", values)
 }
+
+export async function logout(axiosInstance: AxiosInstance) {
+  return await axiosInstance.post("/auth/logout")
+}

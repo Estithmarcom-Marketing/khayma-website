@@ -4,7 +4,6 @@ import axios, { AxiosError } from "axios";
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo } from "react";
 import Cookies from "js-cookie";
-import { useCartStore } from "@/store/cart";
 
 export default function useAxios() {
   const pathname = usePathname();

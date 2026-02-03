@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Link from "next/link"
-import { Avatar, AvatarImage } from "@/components/ui/avatar"
+import { useState } from "react";
+import Link from "next/link";
+import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import {
   Sidebar,
   SidebarContent,
@@ -14,26 +14,25 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-} from "@/components/ui/sidebar"
+} from "@/components/ui/sidebar";
 
-import { useLocale } from "@/hooks/use-locale"
-import { LanguageSelector } from "@/components/language-selector"
-import { getTranslator } from "@/lib/i18n"
-import { NavigationType } from "@/lib/types/navigation"
-import { useQuery } from "@tanstack/react-query"
-import { getUserClient } from "@/lib/apis/authClient"
-import useAxios from "@/hooks/use-axios"
-import { useCurrentUser } from "@/lib/queries/useCurrentUser"
+import { useLocale } from "@/hooks/use-locale";
+import { LanguageSelector } from "@/components/language-selector";
+import { getTranslator } from "@/lib/i18n";
+import { NavigationType } from "@/lib/types/navigation";
+import { useCurrentUser } from "@/lib/queries/useCurrentUser";
+import { LogOut, Package, User } from "lucide-react";
 
 export default function WebsiteSideBar({
   navigation,
+  handleLogout,
 }: {
-  navigation: NavigationType[]
+  navigation: NavigationType[];
+  handleLogout: any;
 }) {
-  const locale = useLocale()
-  const { t } = getTranslator(locale)
-  const [isOpen, setIsOpen] = useState(false)
-  const Axios = useAxios()
+  const locale = useLocale();
+  const { t } = getTranslator(locale);
+  const [isOpen, setIsOpen] = useState(false);
 
   const { data: user } = useCurrentUser();
 
@@ -57,14 +56,14 @@ export default function WebsiteSideBar({
             ) : (
               <div className="h-12 w-12 rounded-full bg-(--main-light-color) flex items-center justify-center text-(--main-color) font-semibold text-lg">
                 {(() => {
-                  if (!user?.name) return "G"
+                  if (!user?.name) return "G";
 
-                  const parts = user.name.trim().split(" ")
+                  const parts = user.name.trim().split(" ");
 
-                  const first = parts[0]?.[0]?.toUpperCase() ?? ""
-                  const second = parts[1]?.[0]?.toUpperCase() ?? ""
+                  const first = parts[0]?.[0]?.toUpperCase() ?? "";
+                  const second = parts[1]?.[0]?.toUpperCase() ?? "";
 
-                  return first + second || "G"
+                  return first + second || "G";
                 })()}
               </div>
             )}
@@ -103,12 +102,65 @@ export default function WebsiteSideBar({
                 ))}
               </SidebarMenu>
             </SidebarGroupContent>
+
+            {user && (
+              <div>
+                <SidebarGroupLabel className="mt-4">
+                  {t("sidebar.personal")}
+                </SidebarGroupLabel>
+
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    <SidebarMenuItem onClick={() => setIsOpen(false)}>
+                      <SidebarMenuButton asChild>
+                        <Link
+                          className="py-5 flex gap-2 items-center"
+                          href={`/account`}
+                        >
+                          <User />
+                          <span>{t("myAccount")}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+
+                    <SidebarMenuItem onClick={() => setIsOpen(false)}>
+                      <SidebarMenuButton asChild>
+                        <Link
+                          className="py-5 flex gap-2 items-center"
+                          href={`/orders`}
+                        >
+                          <Package />
+                          <span>{t("myPurchases")}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+
+                    <SidebarMenuItem
+                      onClick={() => {
+                        setIsOpen(false);
+                        handleLogout();
+                      }}
+                    >
+                      <SidebarMenuButton asChild>
+                        <button className="py-5 text-red-500 hover:text-red-500! flex gap-2 items-center cursor-pointer">
+                          <LogOut
+                            className={`${locale === "en" ? "rotate-180" : ""}`}
+                          />
+                          <span>{t("logout")}</span>
+                        </button>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </div>
+            )}
           </SidebarGroup>
           <LanguageSelector width="full" />
           {!user && (
             <Link
               className="block bg-(--main-color) text-center font-bold text-white rounded-sm py-2"
               href="/login"
+              onClick={() => setIsOpen(false)}
             >
               {t("sidebar.login")}
             </Link>
@@ -116,5 +168,5 @@ export default function WebsiteSideBar({
         </SidebarContent>
       </Sidebar>
     </>
-  )
+  );
 }

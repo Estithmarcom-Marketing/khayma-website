@@ -23,6 +23,7 @@ import { updateProfilePatch } from "@/lib/apis/authClient";
 import { toast } from "sonner";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import Spinner from "@/components/spinner";
+import Link from "next/link";
 
 export default function AccountClient() {
   const code = process.env.NEXT_PUBLIC_CODE;
@@ -68,7 +69,8 @@ export default function AccountClient() {
   }, [user, reset]);
 
   const mutation = useMutation({
-    mutationFn: (values: ProfileFormValues) => updateProfilePatch(Axios, values),
+    mutationFn: (values: ProfileFormValues) =>
+      updateProfilePatch(Axios, values),
     onSuccess: () => {
       toast.success(t("account.info.updated"));
       queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
@@ -101,6 +103,13 @@ export default function AccountClient() {
 
       {isLoadingAddresses || isLoadingUser ? (
         <Skeleton className="w-full! h-100" />
+      ) : !user ? (
+        <div className="flex gap-2 items-center">
+          <p className="text-[#666]">{t("loginplease")}</p>
+          <Link href={`/login?redirect=/account`} className="text-(--main-color) hover:underline">
+            {t("login.title")}
+          </Link>
+        </div>
       ) : (
         <>
           <section className="bg-[#F8F8F8] py-8 px-4 rounded-md">
@@ -126,7 +135,7 @@ export default function AccountClient() {
                       type="number"
                       inputMode="numeric"
                       disabled={true}
-                      className="w-full bg-white pe-20"
+                      className="w-full bg-white pe-20 text-[#666]"
                       placeholder={t("login.phonePlaceholder")}
                       value={user?.phone || ""}
                     />

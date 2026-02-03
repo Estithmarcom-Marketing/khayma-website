@@ -59,6 +59,7 @@
   "sidebar.help": "المساعدة",
   "sidebar.login": "تسجيل الدخول",
   "login.title": "تسجيل الدخول",
+  "loginplease": "الرجاء تسجيل الدخول لعرض المحتوى",
   "login.phonePlaceholder": "رقم الهاتف +966 5x xxx xxxx",
   "login.continue": "متابعة",
   "login.phoneRequired": "رقم الهاتف مطلوب",

@@ -1,12 +1,14 @@
 "use client";
 
-import axios from "axios";
-import { usePathname } from "next/navigation";
+import axios, { AxiosError } from "axios";
+import { usePathname, useRouter } from "next/navigation";
 import { useMemo } from "react";
 import Cookies from "js-cookie";
+import { useCartStore } from "@/store/cart";
 
 export default function useAxios() {
   const pathname = usePathname();
+  const router = useRouter();
   const locale = pathname?.split("/")[1] || "ar";
 
   const instance = useMemo(() => {
@@ -18,6 +20,7 @@ export default function useAxios() {
       withCredentials: true,
     });
 
+    // Request interceptor
     axiosInstance.interceptors.request.use(
       (config) => {
         const token = Cookies.get("access_token");
@@ -36,8 +39,21 @@ export default function useAxios() {
       }
     );
 
+    axiosInstance.interceptors.response.use(
+      (response) => response,
+      (error: AxiosError) => {
+        const status = error.response?.status;
+
+        if (status === 401) {
+          Cookies.remove("access_token");
+        }
+
+        return Promise.reject(error);
+      }
+    );
+
     return axiosInstance;
-  }, [locale]);
+  }, [locale, router]);
 
   return instance;
 }

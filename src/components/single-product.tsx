@@ -24,10 +24,8 @@ import { useUserFavorites } from "@/lib/queries/useUserFavorite";
 
 export default function SingleProduct({
   product,
-  isFavorite,
 }: {
   product?: ProductType;
-  isFavorite?: boolean;
 }) {
   const locale = useLocale();
   const { t } = getTranslator(locale);
@@ -35,6 +33,13 @@ export default function SingleProduct({
   const Axios = useAxios();
   const queryClient = useQueryClient();
   const router = useRouter();
+  const { data: favorites } = useUserFavorites();
+
+  const isFavorite = useMemo(() => {
+    if (!favorites) return false;
+    const favoriteIds = new Set(favorites.map((fav) => fav.product.id));
+    return favoriteIds.has(product?.id as any);
+  }, [favorites, product?.id]);
 
   const uniqueColors: ColorType[] = useMemo(() => {
     if (!product?.variations) return [];

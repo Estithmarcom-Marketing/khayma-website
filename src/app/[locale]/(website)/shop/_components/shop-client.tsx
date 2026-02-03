@@ -37,6 +37,7 @@ import { ProductType } from "@/lib/types/product";
 import { PaginationType } from "@/lib/types/pagination";
 import Pagination from "@/components/pagination";
 import { getFavouriteItems } from "@/lib/apis/favourite";
+import { useUserFavorites } from "@/lib/queries/useUserFavorite";
 
 export default function ShopClient() {
   const locale = useLocale();
@@ -134,21 +135,6 @@ export default function ShopClient() {
     queryFn: async () => getFilteredProductsClient(Axios, filterParams),
   });
 
-  const { data: favourites } = useQuery({
-    queryKey: ["currentUser", "favorites"],
-    queryFn: () => getFavouriteItems(Axios),
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
-
-  const favoriteIds = useMemo(() => {
-    if (!favourites) return new Set<number>();
-    return new Set(favourites.map((fav) => fav.product.id));
-  }, [favourites]);
-
   const products: ProductType[] | undefined = productsRes?.products;
   const paginationLinks: PaginationType | undefined = productsRes?.links;
 
@@ -238,7 +224,6 @@ export default function ShopClient() {
                   <SingleProduct
                     key={product.id}
                     product={product}
-                    isFavorite={favoriteIds.has(product.id)}
                   />
                 ))}
               </div>

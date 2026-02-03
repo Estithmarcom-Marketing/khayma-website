@@ -70,7 +70,6 @@ export default function OtpForm({ phone, onBack }: OtpFormProps) {
         sameSite: "strict",
       })
     }
-    console.log(data);
     toast.success(t("login.success"))
     if(redirect){
       router.push(redirect)

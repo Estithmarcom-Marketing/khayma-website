@@ -123,6 +123,11 @@ body {
   font-family: var(--font-bukra), sans-serif;
 }
 
+::selection {
+  color: white;
+  background-color: var(--main-color);
+}
+
 .container {
   padding: 0px 20px 0px 20px;
   margin: 0px auto;

@@ -47,7 +47,6 @@ export default function Filters({
   const { t } = getTranslator(locale)
   const searchParams = useSearchParams()
   
-  // Track previous search term to detect changes
   const prevSearchRef = useRef<string | null>(null)
 
   useEffect(() => {
@@ -56,14 +55,12 @@ export default function Filters({
     const params = new URLSearchParams(window.location.search)
     const searchParam = params.get("search")
 
-    // Reset filters if search term has changed
     if (prevSearchRef.current !== null && prevSearchRef.current !== searchParam) {
       clearAllFilters()
       prevSearchRef.current = searchParam
       return
     }
 
-    // Update the ref with current search term
     prevSearchRef.current = searchParam
 
     const minPrice = params.get("min_price")
@@ -244,7 +241,6 @@ export default function Filters({
       newParams.append("search", searchParam)
     }
 
-    // Add filter params
     if (priceRange[0] > 0) newParams.append("min_price", priceRange[0].toString())
     if (priceRange[1] < 5000) newParams.append("max_price", priceRange[1].toString())
 

@@ -1,32 +1,39 @@
-"use client"
+"use client";
 
-import SpecialBreadCrumb from "@/components/bread-crumb-component"
-import Flag_AR from "@/components/flags/flag_ar"
-import SpecialHeader from "@/components/special-header"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import useAxios from "@/hooks/use-axios"
-import { useLocale } from "@/hooks/use-locale"
-import { getUserClient } from "@/lib/apis/authClient"
-import { getTranslator } from "@/lib/i18n"
-import { useQuery } from "@tanstack/react-query"
-import { Home, Plus } from "lucide-react"
-import Skeleton from "react-loading-skeleton"
-import { useState } from "react"
-import AddressDialog from "./address-dialog"
-import { getAddresses } from "@/lib/apis/address"
-import ProfileImage from "./profile-image"
-import { useCurrentUser } from "@/lib/queries/useCurrentUser"
+import SpecialBreadCrumb from "@/components/bread-crumb-component";
+import Flag_AR from "@/components/flags/flag_ar";
+import SpecialHeader from "@/components/special-header";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import useAxios from "@/hooks/use-axios";
+import { useLocale } from "@/hooks/use-locale";
+import { getTranslator } from "@/lib/i18n";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Home, Plus } from "lucide-react";
+import Skeleton from "react-loading-skeleton";
+import { useState, useEffect } from "react";
+import AddressDialog from "./address-dialog";
+import { getAddresses } from "@/lib/apis/address";
+import ProfileImage from "./profile-image";
+import { useCurrentUser } from "@/lib/queries/useCurrentUser";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ProfileFormValues, profileSchema } from "@/lib/schemas/profile.schema";
+import { updateProfilePatch } from "@/lib/apis/authClient";
+import { toast } from "sonner";
+import { queryKeys } from "@/lib/queries/queryKeys";
+import Spinner from "@/components/spinner";
 
 export default function AccountClient() {
-  const code = process.env.NEXT_PUBLIC_CODE
-  const locale = useLocale()
-  const { t } = getTranslator(locale)
-  const Axios = useAxios()
+  const code = process.env.NEXT_PUBLIC_CODE;
+  const locale = useLocale();
+  const { t } = getTranslator(locale);
+  const Axios = useAxios();
+  const queryClient = useQueryClient();
 
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [dialogMode, setDialogMode] = useState<"create" | "edit">("create")
-  const [selectedAddress, setSelectedAddress] = useState<any>(null)
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
+  const [selectedAddress, setSelectedAddress] = useState<any>(null);
 
   const { data: user, isLoading: isLoadingUser } = useCurrentUser();
 
@@ -36,19 +43,56 @@ export default function AccountClient() {
     staleTime: 5 * 60 * 1000,
     retry: false,
     enabled: !!user,
-  })
+  });
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+    },
+  });
+
+  useEffect(() => {
+    if (user) {
+      reset({
+        name: user.name || "",
+        email: user.email || "",
+      });
+    }
+  }, [user, reset]);
+
+  const mutation = useMutation({
+    mutationFn: (values: ProfileFormValues) => updateProfilePatch(Axios, values),
+    onSuccess: () => {
+      toast.success(t("account.info.updated"));
+      queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
+    },
+    onError: () => {
+      toast.error(t("error"));
+    },
+  });
+
+  const onSubmit = (values: ProfileFormValues) => {
+    mutation.mutate(values);
+  };
 
   const handleAddNewAddress = () => {
-    setDialogMode("create")
-    setSelectedAddress(null)
-    setIsDialogOpen(true)
-  }
+    setDialogMode("create");
+    setSelectedAddress(null);
+    setIsDialogOpen(true);
+  };
 
   const handleEditAddress = (address: any) => {
-    setDialogMode("edit")
-    setSelectedAddress(address)
-    setIsDialogOpen(true)
-  }
+    setDialogMode("edit");
+    setSelectedAddress(address);
+    setIsDialogOpen(true);
+  };
 
   return (
     <>
@@ -63,13 +107,36 @@ export default function AccountClient() {
             <h2 className="text-[#818181] font-bold mb-10">
               {t("account.info.title")}
             </h2>
-            <div>
+            <form onSubmit={handleSubmit(onSubmit)}>
               {/* Profile Image */}
               <div className="mb-10">
                 <ProfileImage currentImage={user?.image} />
               </div>
 
-              <div className="flex flex-col md:flex-row gap-x-2 gap-y-10">
+              <div className="flex flex-col md:flex-row gap-x-2 gap-y-4">
+                <div className="md:w-1/2">
+                  <label
+                    className="text-[#818181] mb-2 block text-sm"
+                    htmlFor="phone"
+                  >
+                    {t("account.info.phone")}
+                  </label>
+                  <div className="relative">
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      disabled={true}
+                      className="w-full bg-white pe-20"
+                      placeholder={t("login.phonePlaceholder")}
+                      value={user?.phone || ""}
+                    />
+                    <div className="absolute end-4 top-1/2 -translate-y-1/2">
+                      <div className="flex gap-2 items-center">
+                        <Flag_AR size={20} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
                 <div className="md:w-1/2">
                   <label
                     className="text-[#818181] mb-2 block text-sm"
@@ -82,37 +149,43 @@ export default function AccountClient() {
                     type="text"
                     className="w-full bg-white"
                     placeholder={t("account.info.name.placeholder")}
+                    {...register("name")}
                   />
-                </div>
-                <div className="md:w-1/2">
-                  <label
-                    className="text-[#818181] mb-2 block text-sm"
-                    htmlFor="name"
-                  >
-                    {t("account.info.phone")}
-                  </label>
-                  <div className="relative">
-                    <Input
-                      type="number"
-                      inputMode="numeric"
-                      className="w-full bg-white pe-20"
-                      placeholder={t("login.phonePlaceholder")}
-                    />
-                    <div className="absolute end-4 top-1/2 -translate-y-1/2">
-                      <div className="flex gap-2 items-center">
-                        <span className="font-bold text-sm text-[#666]">
-                          +{code}
-                        </span>
-                        <Flag_AR size={20} />
-                      </div>
-                    </div>
-                  </div>
+                  {errors.name && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors.name.message}
+                    </p>
+                  )}
                 </div>
               </div>
-              <Button className="mt-10" type="button">
-                {t("account.info.button")}
+              <div className="md:w-1/2 mt-4">
+                <label
+                  className="text-[#818181] mb-2 block text-sm"
+                  htmlFor="email"
+                >
+                  {t("account.info.email")}
+                </label>
+                <Input
+                  id="email"
+                  type="text"
+                  className="w-full bg-white"
+                  placeholder={t("account.info.email.placeholder")}
+                  {...register("email")}
+                />
+                {errors.email && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.email.message}
+                  </p>
+                )}
+              </div>
+              <Button
+                className="mt-10 disabled:opacity-50 disabled:cursor-not-allowed"
+                type="submit"
+                disabled={mutation.isPending}
+              >
+                {mutation.isPending ? <Spinner /> : t("account.info.button")}
               </Button>
-            </div>
+            </form>
           </section>
 
           <section className="bg-[#F8F8F8] mt-10 py-10 px-6 rounded-md">
@@ -135,7 +208,7 @@ export default function AccountClient() {
                   </div>
                 </button>
               ))}
-              <button 
+              <button
                 className="cursor-pointer border border-dashed border-black text-start p-4 flex items-center gap-2 text-sm rounded-md hover:bg-gray-50 transition-colors"
                 onClick={handleAddNewAddress}
               >
@@ -154,5 +227,5 @@ export default function AccountClient() {
         address={selectedAddress}
       />
     </>
-  )
+  );
 }

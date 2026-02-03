@@ -180,6 +180,7 @@
   "product.addToFavSuccessfully": "Product added to favorites successfully",
   "product.removeFromFavSuccessfully": "Product removed from favorites successfully",
   "product.removeFromFav": "Remove From favorite",
+  "cart.successfully": "Added to cart successfully",
   "product.closeGallery": "Close",
   "reviews.makeReview": "Make review",
   "reviews.reviewsCount": "reviews",

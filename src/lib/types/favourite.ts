@@ -1,3 +1,5 @@
+import { imagesType } from "./product";
+
 export interface FavoriteType {
   id: number;
   product: {
@@ -7,6 +9,7 @@ export interface FavoriteType {
     description_ar: string;
     description_en: string;
     slug_ar: string;
+    images: imagesType[]
     slug_en: string;
     is_published: boolean;
     rating: {

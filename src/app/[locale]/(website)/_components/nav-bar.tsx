@@ -85,7 +85,7 @@ export default function NavBar() {
     <>
       <nav className="bg-white py-1 border-b">
         <div className="container mx-auto px-4">
-          <div className="flex items-center flex-wrap gap-x-1 sm:gap-x-5 justify-between min-h-16">
+          <div className="flex items-center flex-wrap gap-x-5 justify-between min-h-16">
             <div className="sm:hidden min-w-[63.72px]">
               <WebsiteSideBar navigation={navigation} />
             </div>
@@ -98,7 +98,7 @@ export default function NavBar() {
               />
             </Link>
 
-            <div className="flex-1 my-2 search-wrapper min-w-85 order-3 lg:order-0">
+            <div className="flex-1 my-2 search-wrapper min-w-75 order-3 lg:order-0">
               <SearchInput />
             </div>
 
@@ -124,7 +124,7 @@ export default function NavBar() {
               <Link
                 className="text-[#666] relative cursor-pointer flex items-center"
                 aria-label={locale === "ar" ? "المفضلة" : "favorite"}
-                href={`/`}
+                href={`/wishlist`}
               >
                 <Heart size={18} />
                 {(favorites?.length ?? 0) > 0 && (

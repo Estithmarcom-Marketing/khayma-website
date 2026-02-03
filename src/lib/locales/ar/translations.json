@@ -28,6 +28,7 @@
   "breadCrumb.shop": "المتجر",
   "breadCrumb.account": "حسابك",
   "breadCrumb.cart": "عربة التسوق",
+  "breadCrumb.wishlist": "المفضلة",
   "categories.title": "الفئات",
   "welcome": "أهلا",
   "selectLanguage": "اختر اللغة",
@@ -202,5 +203,9 @@
   "reviews.dialog.success": "تم ارسال التقييم بنجاح",
   "reviews.dialog.cancel": "إلغاء",
   "reviews.dialog.submit": "إرسال التقييم",
-  "reviews.dialog.submitting": "جاري الإرسال..."
+  "reviews.dialog.submitting": "جاري الإرسال...",
+  "wishlist.title": "المفضلة",
+  "wishlist.button": "استكشف المنتجات",
+  "wishlist.empty": "قائمة المفضلة فارغه",
+  "wishlist.emptyDescription": "لم تقم بإضافة اي منتجات لقائمة المفضلة, استكشف المنتجات الأن"
 }

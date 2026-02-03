@@ -28,6 +28,7 @@
   "breadCrumb.shop": "Shop",
   "breadCrumb.account": "Your Account",
   "breadCrumb.cart": "Shopping Cart",
+  "breadCrumb.wishlist": "Favorites",
   "categories.title": "Categories",
   "welcome": "Welcome",
   "selectLanguage": "Select Language",
@@ -202,5 +203,9 @@
   "reviews.dialog.success": "Your review has been successfully submited",
   "reviews.dialog.cancel": "Cancel",
   "reviews.dialog.submit": "Submit Review",
-  "reviews.dialog.submitting": "Submitting..."
+  "reviews.dialog.submitting": "Submitting...",
+  "wishlist.title": "Favorites",
+  "wishlist.button": "Explore products",
+  "wishlist.empty": "Your favorites is empty",
+  "wishlist.emptyDescription": "You didn't add any products to favorites list, Explore products"
 }

@@ -13,14 +13,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo } from "react";
 import { useCartOperations } from "@/hooks/use-cart-operations";
-import useAxios from "@/hooks/use-axios";
 import { useUserCart } from "@/lib/queries/useUserCart";
 import SpecialBreadCrumb from "@/components/bread-crumb-component";
+import SpecialHeader from "@/components/special-header";
+import { useCurrentUser } from "@/lib/queries/useCurrentUser";
 
-export default function CartPage() {
+export default function CartClient() {
   const locale = useLocale();
   const { t } = getTranslator(locale);
-  const Axios = useAxios();
 
   const {
     incrementQuantity,
@@ -29,7 +29,13 @@ export default function CartPage() {
     isItemLoading,
   } = useCartOperations(t);
 
-  const { data: cartItems, isFetching: isFetchingCart, isLoading: isLoadingCart } = useUserCart();
+  const {
+    data: cartItems,
+    isFetching: isFetchingCart,
+    isLoading: isLoadingCart,
+  } = useUserCart();
+
+  const { isLoading: isUserLoading } = useCurrentUser();
 
   const subtotal = useMemo(() => {
     return cartItems?.reduce((acc, item) => {
@@ -83,7 +89,7 @@ export default function CartPage() {
     removeFromCart(id, variation_id, t("cart.itemRemoved"));
   };
 
-  if (isLoadingCart) {
+  if (isUserLoading || isLoadingCart) {
     return (
       <div className="pt-5">
         <div className="mb-6">
@@ -107,7 +113,7 @@ export default function CartPage() {
                     <div className="h-4 bg-gray-200 rounded animate-pulse w-1/2"></div>
                     <div className="h-4 bg-gray-200 rounded animate-pulse w-1/3"></div>
                     <div className="h-4 bg-gray-200 rounded animate-pulse w-1/4"></div>
-                    
+
                     <div className="flex items-center justify-between mt-2">
                       <div className="h-9 w-32 bg-gray-200 rounded-md animate-pulse"></div>
                       <div className="h-6 w-16 bg-gray-200 rounded animate-pulse"></div>
@@ -121,7 +127,7 @@ export default function CartPage() {
           <div className="lg:col-span-1">
             <div className="border rounded-lg p-5 bg-white shadow-sm sticky top-4">
               <div className="h-6 w-32 bg-gray-200 rounded animate-pulse mb-4"></div>
-              
+
               <div className="space-y-3 mb-4">
                 <div className="flex items-center justify-between">
                   <div className="h-4 w-20 bg-gray-200 rounded animate-pulse"></div>
@@ -154,12 +160,11 @@ export default function CartPage() {
     <div>
       <SpecialBreadCrumb locale={locale} />
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">
-          {t("cart.title")}
-        </h1>
+        <SpecialHeader size="large" title={t("cart.title")} />
         {cartItems && cartItems.length > 0 && (
           <p className="text-sm text-gray-500 mt-1">
-            {cartItems.length} {cartItems.length === 1 ? t("cart.item") : t("cart.items")}
+            {cartItems.length}{" "}
+            {cartItems.length === 1 ? t("cart.item") : t("cart.items")}
           </p>
         )}
       </div>
@@ -330,18 +335,14 @@ export default function CartPage() {
 
               <div className="space-y-3 mb-4">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">
-                    {t("cart.subtotal")}
-                  </span>
+                  <span className="text-gray-600">{t("cart.subtotal")}</span>
                   <span className="font-semibold text-gray-800">
                     {subtotal} {t("currency")}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">
-                    {t("cart.shipping")}
-                  </span>
+                  <span className="text-gray-600">{t("cart.shipping")}</span>
                   <span className="text-gray-500 text-xs">
                     {t("cart.shippingCalculated")}
                   </span>
@@ -388,7 +389,7 @@ export default function CartPage() {
             {t("cart.emptyDescription")}
           </p>
           <Link
-            href="/"
+            href="/shop"
             className="mt-4 px-6 py-3 text-sm font-semibold text-white bg-(--main-color) rounded-lg hover:opacity-90 transition-opacity"
           >
             {t("cart.startShopping")}

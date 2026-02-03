@@ -85,7 +85,7 @@ export default function NavBar() {
     <>
       <nav className="bg-white py-1 border-b">
         <div className="container mx-auto px-4">
-          <div className="flex items-center flex-wrap gap-x-5 justify-between min-h-16">
+          <div className="flex items-center flex-wrap gap-x-1 justify-between min-h-16">
             <div className="sm:hidden min-w-[63.72px]">
               <WebsiteSideBar navigation={navigation} />
             </div>

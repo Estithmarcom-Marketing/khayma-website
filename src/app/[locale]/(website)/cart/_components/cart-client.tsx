@@ -13,9 +13,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo } from "react";
 import { useCartOperations } from "@/hooks/use-cart-operations";
-import { getCartItems } from "@/lib/apis/cart";
-import { useQuery } from "@tanstack/react-query";
 import useAxios from "@/hooks/use-axios";
+import { useUserCart } from "@/lib/queries/useUserCart";
+import SpecialBreadCrumb from "@/components/bread-crumb-component";
 
 export default function CartPage() {
   const locale = useLocale();
@@ -29,15 +29,7 @@ export default function CartPage() {
     isItemLoading,
   } = useCartOperations(t);
 
-  const { data: cartItems, isFetching: isFetchingCart, isLoading: isLoadingCart } = useQuery({
-    queryKey: ["currentUser", "cart"],
-    queryFn: () => getCartItems(Axios),
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
+  const { data: cartItems, isFetching: isFetchingCart, isLoading: isLoadingCart } = useUserCart();
 
   const subtotal = useMemo(() => {
     return cartItems?.reduce((acc, item) => {
@@ -93,8 +85,9 @@ export default function CartPage() {
 
   if (isLoadingCart) {
     return (
-      <div className="container mx-auto px-4 py-8 max-w-6xl">
+      <div className="pt-5">
         <div className="mb-6">
+          <div className="h-8 w-48 mb-5 bg-gray-200 rounded animate-pulse"></div>
           <div className="h-8 w-48 bg-gray-200 rounded animate-pulse"></div>
           <div className="h-4 w-24 bg-gray-200 rounded animate-pulse mt-2"></div>
         </div>
@@ -158,7 +151,8 @@ export default function CartPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-6xl">
+    <div>
+      <SpecialBreadCrumb locale={locale} />
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-800">
           {t("cart.title")}
@@ -187,7 +181,7 @@ export default function CartPage() {
                     className="flex flex-col sm:flex-row gap-4 border rounded-lg p-4 bg-white shadow-sm"
                   >
                     <Link
-                      className="w-full sm:w-24 h-24 shrink-0"
+                      className="w-24 h-24 shrink-0"
                       href={`/product-details/${RenderElementLocale("slug", locale, item.product)}`}
                     >
                       <Image

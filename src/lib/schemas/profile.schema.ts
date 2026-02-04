@@ -3,11 +3,11 @@ import { z } from "zod";
 export const profileSchema = z.object({
   name: z
     .string()
-    .min(2, "Name must be at least 2 characters")
-    .max(15, "Name must not exceed 15 characters"),
+    .min(2, "account.info.minName")
+    .max(15, "account.info.maxName"),
   email: z
     .string()
-    .email("Please enter a valid email address")
+    .email("account.info.emailValidation")
     .or(z.literal(""))
     .transform((val) => val === "" ? null : val)
     .nullable(),

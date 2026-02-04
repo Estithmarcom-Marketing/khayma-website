@@ -15,9 +15,12 @@ import { getTranslator } from "@/lib/i18n";
 import PaymentMethods from "@/components/payment-methods";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import useAxios from "@/hooks/use-axios";
-import { getProductVariation, getRelatedProducts } from "@/lib/apis/productsClient";
+import {
+  getProductVariation,
+  getRelatedProducts,
+} from "@/lib/apis/productsClient";
 import ProductDetailsSkeleton from "./product-details-skeleton";
-import { Heart, ShoppingCart, Minus, Plus, Bell } from "lucide-react";
+import { Heart, ShoppingCart, Minus, Plus, Bell, BellRing } from "lucide-react";
 import SimilarProducts from "./similar-products";
 import Reviews from "./reviews";
 import { getRatingStatistics, getReviews } from "@/lib/apis/reviewsClient";
@@ -559,10 +562,17 @@ export default function ProductDetailsClient({
                     <Spinner />
                   ) : (
                     <>
-                      <Bell
-                        size={20}
-                        className={isReminderSet ? "fill-white" : ""}
-                      />
+                      {isReminderSet ? (
+                        <BellRing
+                          size={20}
+                          className={isReminderSet ? "fill-white" : ""}
+                        />
+                      ) : (
+                        <Bell
+                          size={20}
+                          className={isReminderSet ? "fill-white" : ""}
+                        />
+                      )}
                       <p>
                         {isReminderSet
                           ? t("product.reminderSet")

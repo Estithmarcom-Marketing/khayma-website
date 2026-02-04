@@ -109,11 +109,12 @@ export default function Reviews({
                       key={rating}
                       className="flex gap-5 items-center justify-between"
                     >
-                      <p className="text-sm text-[#333] font-bold w-15">
-                        {rating}{" "}
+                      <p className="text-sm text-[#333] font-bold w-3">
+                        {rating}
+                        {/* {" "}
                         {rating === "1"
                           ? t("reviews.star")
-                          : t("reviews.stars")}
+                          : t("reviews.stars")} */}
                       </p>
                       <div className="flex-1 overflow-hidden relative rounded-full h-3 bg-gray-200">
                         <div

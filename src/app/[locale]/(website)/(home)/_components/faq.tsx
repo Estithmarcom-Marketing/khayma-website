@@ -24,40 +24,23 @@ export const AccordionContent = dynamic(
 )
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
+import { RenderElementLocale } from "@/helper/render-element-locale"
+import { FAQType } from "@/lib/types/faq"
 
-const faqs = [
-  {
-    question: "هل المنتجات أصلية؟",
-    answer: "نعم، جميع المنتجات أصلية 100% ومضمونة من المصدر.",
-  },
-  {
-    question: "ما مدة الشحن؟",
-    answer: "مدة الشحن من 2 إلى 5 أيام عمل داخل جميع المحافظات.",
-  },
-  {
-    question: "هل يمكن الاستبدال أو الاسترجاع؟",
-    answer: "نعم، يمكن الاستبدال أو الاسترجاع خلال 14 يومًا من تاريخ الاستلام.",
-  },
-  {
-    question: "ما طرق الدفع المتاحة؟",
-    answer: "نوفر الدفع عند الاستلام، والدفع الإلكتروني عبر البطاقات البنكية.",
-  },
-]
-
-export default function FAQ({ faq }: { faq?: any }) {
+export default function FAQ({ faq }: { faq?: FAQType[] }) {
   const locale = useLocale()
   const { t } = getTranslator(locale)
   return (
     <div>
       <SpecialHeader size="large" title={t("faq.title")} />
       <Accordion type="single" collapsible className="w-full mt-10">
-        {faqs.map((faq, index) => (
-          <AccordionItem key={index} value={`item-${index}`}>
+        {faq?.map((faq) => (
+          <AccordionItem key={faq.id} value={faq.id}>
             <AccordionTrigger className="cursor-pointer">
-              {faq.question}
+              {RenderElementLocale("question", locale, faq)}
             </AccordionTrigger>
             <AccordionContent className="text-muted-foreground">
-              {faq.answer}
+              {RenderElementLocale("answer", locale, faq)}
             </AccordionContent>
           </AccordionItem>
         ))}

@@ -16,26 +16,20 @@ import useAxios from "@/hooks/use-axios";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { queryKeys } from "@/lib/queries/queryKeys";
-import { useUserFavorites } from "@/lib/queries/useUserFavorite";
 import { Button } from "./ui/button";
 import SelectVariationDialog from "./select-variation-dialog";
 import Spinner from "./spinner";
+import { useCurrentUser } from "@/lib/queries/useCurrentUser";
 
-export default function SingleProduct({ product }: { product?: ProductType }) {
+export default function SingleProduct({ product, invalidate }: { product?: ProductType, invalidate: any[] }) {
   const locale = useLocale();
   const { t } = getTranslator(locale);
   const hasTwoImages: boolean = !!product?.images[1];
   const Axios = useAxios();
   const queryClient = useQueryClient();
   const router = useRouter();
-  const { data: favorites } = useUserFavorites();
+  const { data: user} = useCurrentUser()
   const [isVariationDialogOpen, setIsVariationDialogOpen] = useState(false);
-
-  const isFavorite = useMemo(() => {
-    if (!favorites) return false;
-    const favoriteIds = new Set(favorites.map((fav) => fav.product.id));
-    return favoriteIds.has(product?.id as any);
-  }, [favorites, product?.id]);
 
   const uniqueColors: ColorType[] = useMemo(() => {
     if (!product?.variations) return [];
@@ -72,17 +66,12 @@ export default function SingleProduct({ product }: { product?: ProductType }) {
 
   const finalPrice = (product?.price || 0) - (product?.offer || 0);
 
-  const {
-    data: favourites,
-    isLoading: isLoadingFavourites,
-    isFetching: isFetchingFavourites,
-  } = useUserFavorites();
-
   const addFavoriteMutation = useMutation({
     mutationFn: (id: number) => addFavouriteItem(Axios, id),
-    onSuccess: () => {
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
+      await queryClient.invalidateQueries({ queryKey: invalidate });
       toast.success(t("product.addToFavSuccessfully"));
-      queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
     },
     onError: () => {
       toast.error(t("error"));
@@ -91,9 +80,10 @@ export default function SingleProduct({ product }: { product?: ProductType }) {
 
   const removeFavoriteMutation = useMutation({
     mutationFn: (id: number) => removeFavouriteItem(Axios, id),
-    onSuccess: () => {
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
+      await queryClient.invalidateQueries({ queryKey: invalidate });
       toast.success(t("product.removeFromFavSuccessfully"));
-      queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
     },
     onError: () => {
       toast.error(t("error"));
@@ -101,10 +91,10 @@ export default function SingleProduct({ product }: { product?: ProductType }) {
   });
 
   function handleFavorite(id: number) {
-    if (!favourites) {
+    if (!user) {
       return router.push(`/login?redirect=/shop`);
     }
-    if (isFavorite) {
+    if (product?.is_favourite) {
       removeFavoriteMutation.mutate(id);
     } else {
       addFavoriteMutation.mutate(id);
@@ -176,17 +166,15 @@ export default function SingleProduct({ product }: { product?: ProductType }) {
           onClick={() => handleFavorite(product?.id)}
           disabled={
             removeFavoriteMutation.isPending ||
-            addFavoriteMutation.isPending ||
-            isLoadingFavourites ||
-            isFetchingFavourites
+            addFavoriteMutation.isPending
           }
         >
-          {(addFavoriteMutation.isPending || removeFavoriteMutation.isPending || isFetchingFavourites) ? (
+          {(addFavoriteMutation.isPending || removeFavoriteMutation.isPending) ? (
             <Spinner />
           ) : (
             <Heart
               size={18}
-              className={`text-gray-600 group-hover/heart:text-(--main-color) transition-colors duration-300 ${isFavorite ? "fill-red-500 text-red-500!" : ""}`}
+              className={`text-gray-600 group-hover/heart:text-(--main-color) transition-colors duration-300 ${product.is_favourite ? "fill-red-500 text-red-500!" : ""}`}
             />
           )}
         </button>

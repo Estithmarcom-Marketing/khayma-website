@@ -18,6 +18,7 @@ import useAxios from "@/hooks/use-axios";
 import {
   getProductVariation,
   getRelatedProducts,
+  getSingleProductClient,
 } from "@/lib/apis/productsClient";
 import ProductDetailsSkeleton from "./product-details-skeleton";
 import { Heart, ShoppingCart, Minus, Plus, Bell, BellRing } from "lucide-react";
@@ -40,7 +41,7 @@ import { useProductReminders } from "@/lib/queries/useUserReminder";
 import { queryKeys } from "@/lib/queries/queryKeys";
 
 export default function ProductDetailsClient({
-  product,
+  product: initialProduct,
 }: {
   product: ProductType;
 }) {
@@ -67,6 +68,13 @@ export default function ProductDetailsClient({
     isDeletingFromCart,
   } = useCartOperations(t);
 
+  const productSlug = RenderElementLocale("slug", locale, initialProduct);
+  const { data: product = initialProduct } = useQuery({
+    queryKey: ["product", productSlug],
+    queryFn: () => getSingleProductClient(Axios, productSlug),
+    initialData: initialProduct,
+  });
+
   const { data: variations, isLoading: isLoadingVariations } = useQuery({
     queryKey: ["variations", product.id],
     queryFn: () => getProductVariation(Axios, product.id),
@@ -83,26 +91,15 @@ export default function ProductDetailsClient({
   });
 
   const { data: relatedProducts } = useQuery({
-    queryKey: ["related-products", product.id],
+    queryKey: ["related", product.id],
     queryFn: () => getRelatedProducts(Axios, product.id),
   });
 
-  const {
-    data: favourites,
-    isLoading: isLoadingFavourites,
-    isFetching: isFetchingFavourites,
-  } = useUserFavorites();
   const {
     data: productReminders,
     isLoading: isLoadingReminders,
     isFetching: isFetchingReminders,
   } = useProductReminders();
-
-  const isFavorite = useMemo(() => {
-    if (!favourites) return false;
-    const favoriteIds = new Set(favourites.map((fav) => fav.product.id));
-    return favoriteIds.has(product.id);
-  }, [favourites, product.id]);
 
   const isReminderSet = useMemo(() => {
     if (
@@ -123,6 +120,7 @@ export default function ProductDetailsClient({
     onSuccess: () => {
       toast.success(t("product.addToFavSuccessfully"));
       queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
+      queryClient.invalidateQueries({ queryKey: ["product", productSlug] });
     },
     onError: () => {
       toast.error(t("error"));
@@ -134,6 +132,7 @@ export default function ProductDetailsClient({
     onSuccess: () => {
       toast.success(t("product.removeFromFavSuccessfully"));
       queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
+      queryClient.invalidateQueries({ queryKey: ["product", productSlug] });
     },
     onError: () => {
       toast.error(t("error"));
@@ -168,12 +167,12 @@ export default function ProductDetailsClient({
   });
 
   function handleFavorite(id: number) {
-    if (!favourites) {
+    if (!user) {
       return router.push(
         `/login?redirect=/product-details/${RenderElementLocale("slug", locale, product)}`,
       );
     }
-    if (isFavorite) {
+    if (product.is_favourite) {
       removeFavoriteMutation.mutate(id);
     } else {
       addFavoriteMutation.mutate(id);
@@ -420,20 +419,16 @@ export default function ProductDetailsClient({
                 onClick={() => handleFavorite(product.id)}
                 disabled={
                   removeFavoriteMutation.isPending ||
-                  addFavoriteMutation.isPending ||
-                  isLoadingFavourites ||
-                  isFetchingFavourites
+                  addFavoriteMutation.isPending
                 }
                 className={`relative p-2 px-3 w-14 h-14 disabled:cursor-not-allowed disabled:opacity-50 flex justify-center gap-3 items-center rounded-md cursor-pointer border ${
-                  isFavorite
+                  product.is_favourite
                     ? "bg-red-50 border-red-500 text-red-600"
                     : "bg-white border-gray-300 text-gray-600 hover:border-red-300 hover:bg-gray-50"
                 }`}
               >
                 {removeFavoriteMutation.isPending ||
-                addFavoriteMutation.isPending ||
-                isFetchingFavourites ||
-                isLoadingFavourites ? (
+                addFavoriteMutation.isPending ? (
                   <Spinner />
                 ) : (
                   <>
@@ -441,7 +436,7 @@ export default function ProductDetailsClient({
                       <Heart
                         size={30}
                         className={
-                          isFavorite
+                          product.is_favourite
                             ? "fill-red-500 text-red-500"
                             : "text-gray-600"
                         }
@@ -693,7 +688,7 @@ export default function ProductDetailsClient({
       </div>
 
       <div>
-        <SimilarProducts products={relatedProducts} />
+        <SimilarProducts invalidate={["related", product.id]} products={relatedProducts} />
       </div>
     </div>
   );

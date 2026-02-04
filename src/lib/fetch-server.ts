@@ -30,7 +30,7 @@ export async function fetcher<T>(
   } = options
 
   const cookieStore = await cookies()
-  const token = cookieStore.get("token")?.value
+  const token = cookieStore.get("access_token")?.value
 
   const res = await fetch(`${API_BASE_URL}${endpoint}`, {
     method,

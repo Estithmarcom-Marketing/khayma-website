@@ -10,8 +10,10 @@ import { ProductType } from "@/lib/types/product";
 
 export default function SimilarProducts({
   products,
+  invalidate
 }: {
   products: ProductType[] | undefined;
+  invalidate: any[]
 }) {
   const locale = useLocale();
   const { t } = getTranslator(locale);
@@ -24,7 +26,7 @@ export default function SimilarProducts({
       <section className="pb-10 special-grid">
         {products ? (
           products.map((product: any) => (
-            <SingleProduct key={product.id} product={product} />
+            <SingleProduct invalidate={invalidate} key={product.id} product={product} />
           ))
         ) : (
           <>

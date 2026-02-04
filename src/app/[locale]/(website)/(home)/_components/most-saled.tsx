@@ -4,13 +4,21 @@ import ShowAll from "@/components/show-all-button"
 import SingleProduct from "@/components/single-product"
 import SingleProductSkeleton from "@/components/single-product-skeleton"
 import SpecialHeader from "@/components/special-header"
+import useAxios from "@/hooks/use-axios"
 import { useLocale } from "@/hooks/use-locale"
+import { getMostOrderedProductsClient } from "@/lib/apis/productsClient"
 import { getTranslator } from "@/lib/i18n"
-import { ProductType } from "@/lib/types/product"
+import { useQuery } from "@tanstack/react-query"
 
-export default function MostSaled({ products }: { products?: ProductType[] }) {
+export default function MostSaled() {
   const locale = useLocale()
   const { t } = getTranslator(locale)
+  const Axios = useAxios()
+
+  const {data: products} = useQuery({
+    queryKey: ["most-ordered-products"],
+    queryFn: () => getMostOrderedProductsClient(Axios)
+  })
 
   return (
     <div>
@@ -21,7 +29,7 @@ export default function MostSaled({ products }: { products?: ProductType[] }) {
       <section className="pb-10 special-grid">
         {products ? (
           products.map((product) => (
-            <SingleProduct key={product.id} product={product} />
+            <SingleProduct invalidate={["most-ordered-products"]} key={product.id} product={product} />
           ))
         ) : (
           <SingleProductSkeleton />

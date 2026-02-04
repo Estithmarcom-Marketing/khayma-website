@@ -426,6 +426,7 @@ export default function ShopClient() {
                   <SingleProduct
                     key={product.id}
                     product={product}
+                    invalidate={["products", filterParams]}
                   />
                 ))}
               </div>

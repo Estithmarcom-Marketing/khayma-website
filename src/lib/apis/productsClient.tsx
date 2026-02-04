@@ -1,6 +1,5 @@
 import { AxiosInstance } from "axios"
 import { ProductRes, ProductType } from "../types/product"
-import { fetcherClient } from "@/lib/fetch-client"
 import { ProductVariationType } from "../types/product-variation"
 
 export async function getFilteredProductsClient(
@@ -19,6 +18,14 @@ export async function getProductVariation(
   return res.data.data.variations
 }
 
+export async function getSingleProductClient(
+  axiosInstance: AxiosInstance,
+  slug: string,
+): Promise<ProductType> {
+  const res = await axiosInstance.get(`/products/${slug}`)
+  return res.data.data.product
+}
+
 export async function getRelatedProducts(
   axiosInstance: AxiosInstance,
   id: number,
@@ -26,3 +33,25 @@ export async function getRelatedProducts(
   const res = await axiosInstance.get(`/products/related/${id}`)
   return res.data.data.products
 }
+
+export async function getRecentProductsClient(
+  axiosInstance: AxiosInstance
+): Promise<ProductType[]> {
+  const res = await axiosInstance.get(`/home/products/latest`)
+  return res.data.data.products
+}
+
+export async function getFeaturedProductsClient(
+  axiosInstance: AxiosInstance
+): Promise<ProductType[]> {
+  const res = await axiosInstance.get(`/home/products/common`)
+  return res.data.data.products
+}
+
+export async function getMostOrderedProductsClient(
+  axiosInstance: AxiosInstance
+): Promise<ProductType[]> {
+  const res = await axiosInstance.get(`/home/products/most-orderd`)
+  return res.data.data.products
+}
+

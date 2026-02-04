@@ -14,10 +14,9 @@ import SpecialHeader from "@/components/special-header";
 import { useUserFavorites } from "@/lib/queries/useUserFavorite";
 import { toast } from "sonner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { addFavouriteItem, removeFavouriteItem } from "@/lib/apis/favourite";
+import { removeFavouriteItem } from "@/lib/apis/favourite";
 import useAxios from "@/hooks/use-axios";
 import { queryKeys } from "@/lib/queries/queryKeys";
-import { useMemo } from "react";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
 
 export default function WishlistClient() {
@@ -28,43 +27,19 @@ export default function WishlistClient() {
   const queryClient = useQueryClient();
   const Axios = useAxios();
 
-  const addFavoriteMutation = useMutation({
-    mutationFn: (id: number) => addFavouriteItem(Axios, id),
-    onSuccess: () => {
-      toast.success(t("product.addToFavSuccessfully"));
-      queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
-    },
-    onError: () => {
-      toast.error(t("error"));
-    },
-  });
-
   const removeFavoriteMutation = useMutation({
     mutationFn: (id: number) => removeFavouriteItem(Axios, id),
-    onSuccess: () => {
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
       toast.success(t("product.removeFromFavSuccessfully"));
-      queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
     },
     onError: () => {
       toast.error(t("error"));
     },
   });
 
-  const favoriteIds = useMemo(() => {
-    if (!favorites) return new Set<number>();
-    return new Set(favorites.map((fav) => fav.product.id));
-  }, [favorites]);
-
-  const isFavorite = (productId: number) => {
-    return favoriteIds.has(productId);
-  };
-
   function handleFavorite(productId: number) {
-    if (isFavorite(productId)) {
-      removeFavoriteMutation.mutate(productId);
-    } else {
-      addFavoriteMutation.mutate(productId);
-    }
+    removeFavoriteMutation.mutate(productId);
   }
 
   if (isUserLoading || isFavoriteLoading) {
@@ -124,7 +99,6 @@ export default function WishlistClient() {
           <div className="lg:col-span-2">
             <div className="flex flex-col gap-4">
               {favorites.map((item) => {
-                const itemIsFavorite = isFavorite(item.product.id);
 
                 return (
                   <div
@@ -177,27 +151,19 @@ export default function WishlistClient() {
                         <button
                           onClick={() => handleFavorite(item.product.id)}
                           disabled={
-                            removeFavoriteMutation.isPending ||
-                            addFavoriteMutation.isPending
+                            removeFavoriteMutation.isPending
                           }
-                          className={`relative p-2 px-3 w-14 h-14 disabled:cursor-not-allowed disabled:opacity-50 flex justify-center gap-3 items-center rounded-md cursor-pointer border transition-colors ${
-                            itemIsFavorite
-                              ? "bg-red-50 border-red-500 text-red-600"
-                              : "bg-white border-gray-300 text-gray-600 hover:border-red-300 hover:bg-gray-50"
+                          className={`relative p-2 px-3 w-14 h-14 disabled:cursor-not-allowed disabled:opacity-50 flex justify-center gap-3 items-center rounded-md cursor-pointer border transition-colors bg-red-50 border-red-500 text-red-600
                           }`}
                         >
-                          {removeFavoriteMutation.isPending ||
-                          addFavoriteMutation.isPending ? (
+                          {removeFavoriteMutation.isPending ? (
                             <Spinner />
                           ) : (
                             <>
                               <div className="relative">
                                 <Heart
                                   size={30}
-                                  className={
-                                    itemIsFavorite
-                                      ? "fill-red-500 text-red-500"
-                                      : "text-gray-600"
+                                  className={"fill-red-500 text-red-500"
                                   }
                                   strokeWidth={2}
                                 />

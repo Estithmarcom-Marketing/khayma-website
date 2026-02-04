@@ -4,6 +4,11 @@ import { Metadata } from "next";
 import { getTranslator, Locale } from "@/lib/i18n";
 import { RenderElementLocale } from "@/helper/render-element-locale";
 import { notFound } from "next/navigation";
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from "@tanstack/react-query";
 
 type ProductDetailsPageProps = {
   params: Promise<{ slug: string; locale: Locale }>;
@@ -50,15 +55,23 @@ export default async function ProductDetailsPage({
   params,
 }: ProductDetailsPageProps) {
   const { slug } = await params;
-  const product = await getSingleProduct(slug);
+
+  const queryClient = new QueryClient();
+
+  const product = await queryClient.fetchQuery({
+    queryKey: ["product", slug],
+    queryFn: () => getSingleProduct(slug),
+  });
 
   if (!product) {
     notFound();
   }
 
   return (
-    <div className="container">
-      <ProductDetailsClient product={product} />
-    </div>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <div className="container">
+        <ProductDetailsClient product={product} />
+      </div>
+    </HydrationBoundary>
   );
 }

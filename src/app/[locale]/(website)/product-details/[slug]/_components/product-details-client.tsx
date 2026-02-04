@@ -22,10 +22,7 @@ import SimilarProducts from "./similar-products";
 import Reviews from "./reviews";
 import { getRatingStatistics, getReviews } from "@/lib/apis/reviewsClient";
 import { toast } from "sonner";
-import {
-  addFavouriteItem,
-  removeFavouriteItem,
-} from "@/lib/apis/favourite";
+import { addFavouriteItem, removeFavouriteItem } from "@/lib/apis/favourite";
 import Spinner from "@/components/spinner";
 import { useRouter } from "next/navigation";
 import { useCartOperations } from "@/hooks/use-cart-operations";
@@ -77,11 +74,10 @@ export default function ProductDetailsClient({
     queryFn: () => getReviews(Axios, product.id),
   });
 
-  const { data: ratingStatistics } =
-    useQuery({
-      queryKey: ["rating-statistics", product.id],
-      queryFn: () => getRatingStatistics(Axios, product.id),
-    });
+  const { data: ratingStatistics } = useQuery({
+    queryKey: ["rating-statistics", product.id],
+    queryFn: () => getRatingStatistics(Axios, product.id),
+  });
 
   const {
     data: favourites,
@@ -356,13 +352,15 @@ export default function ProductDetailsClient({
         <div className="pt-5 flex flex-col md:flex-row gap-10">
           <div className="max-w-2xl">
             <div
-              className="mb-4 relative aspect-square w-full md:w-100 cursor-pointer flex justify-center overflow-hidden rounded-md"
-              onClick={() => setIsLightboxOpen(true)}
+              className={`mb-4 relative aspect-square w-full md:w-100 ${product.images.length > 0 ? "cursor-pointer" : ""} flex justify-center overflow-hidden rounded-md`}
+              onClick={() =>
+                product.images.length > 0 && setIsLightboxOpen(true)
+              }
             >
               <Image
                 src={product.images[selectedImage]?.url || image_placeholder}
                 alt={product.images[selectedImage]?.name || "product_image"}
-                className="aspect-square object-cover hover:scale-105 transition-transform duration-300"
+                className={`${product.images.length > 0 ? "hover:scale-105 transition-transform duration-300" : ""} aspect-square object-cover`}
                 fill
               />
             </div>
@@ -655,16 +653,18 @@ export default function ProductDetailsClient({
           >
             ×
           </button>
-          <div className="w-full max-w-5xl">
-            <ImageGallery
-              items={galleryImages}
-              startIndex={selectedImage}
-              showPlayButton={false}
-              showFullscreenButton={true}
-              showThumbnails={true}
-              thumbnailPosition="bottom"
-            />
-          </div>
+          {product.images.length > 0 && (
+            <div className="w-full max-w-5xl">
+              <ImageGallery
+                items={galleryImages}
+                startIndex={selectedImage}
+                showPlayButton={false}
+                showFullscreenButton={true}
+                showThumbnails={true}
+                thumbnailPosition="bottom"
+              />
+            </div>
+          )}
         </div>
       )}
 

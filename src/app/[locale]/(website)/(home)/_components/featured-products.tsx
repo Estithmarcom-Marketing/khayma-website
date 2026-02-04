@@ -6,8 +6,9 @@ import SingleProductSkeleton from "@/components/single-product-skeleton"
 import SpecialHeader from "@/components/special-header"
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
+import { ProductType } from "@/lib/types/product"
 
-export default function FeaturedProducts({ products }: { products?: any }) {
+export default function FeaturedProducts({ products }: { products?: ProductType[] }) {
   const locale = useLocale()
   const { t } = getTranslator(locale)
   return (
@@ -18,7 +19,7 @@ export default function FeaturedProducts({ products }: { products?: any }) {
       </header>
       <section className="pb-10 special-grid">
         {products ? (
-          products.map((product: any) => (
+          products.map((product) => (
             <SingleProduct key={product.id} product={product} />
           ))
         ) : (

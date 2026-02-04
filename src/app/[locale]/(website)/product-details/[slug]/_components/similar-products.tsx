@@ -1,14 +1,20 @@
-"use client"
+"use client";
 
-import ShowAll from "@/components/show-all-button"
-import SingleProductSkeleton from "@/components/single-product-skeleton"
-import SpecialHeader from "@/components/special-header"
-import { useLocale } from "@/hooks/use-locale"
-import { getTranslator } from "@/lib/i18n"
+import ShowAll from "@/components/show-all-button";
+import SingleProduct from "@/components/single-product";
+import SingleProductSkeleton from "@/components/single-product-skeleton";
+import SpecialHeader from "@/components/special-header";
+import { useLocale } from "@/hooks/use-locale";
+import { getTranslator } from "@/lib/i18n";
+import { ProductType } from "@/lib/types/product";
 
-export default function SimilarProducts() {
-  const locale = useLocale()
-  const { t } = getTranslator(locale)
+export default function SimilarProducts({
+  products,
+}: {
+  products: ProductType[] | undefined;
+}) {
+  const locale = useLocale();
+  const { t } = getTranslator(locale);
   return (
     <div>
       <header className="flex gap-x-2 flex-wrap justify-between">
@@ -16,12 +22,20 @@ export default function SimilarProducts() {
         <ShowAll link={`/`} />
       </header>
       <section className="pb-10 special-grid">
-        <SingleProductSkeleton />
-        <SingleProductSkeleton />
-        <SingleProductSkeleton />
-        <SingleProductSkeleton />
-        <SingleProductSkeleton />
+        {products ? (
+          products.map((product: any) => (
+            <SingleProduct key={product.id} product={product} />
+          ))
+        ) : (
+          <>
+            <SingleProductSkeleton />
+            <SingleProductSkeleton />
+            <SingleProductSkeleton />
+            <SingleProductSkeleton />
+            <SingleProductSkeleton />
+          </>
+        )}
       </section>
     </div>
-  )
+  );
 }

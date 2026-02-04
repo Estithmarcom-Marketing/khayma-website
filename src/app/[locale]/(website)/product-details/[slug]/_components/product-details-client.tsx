@@ -15,7 +15,7 @@ import { getTranslator } from "@/lib/i18n";
 import PaymentMethods from "@/components/payment-methods";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import useAxios from "@/hooks/use-axios";
-import { getProductVariation } from "@/lib/apis/productsClient";
+import { getProductVariation, getRelatedProducts } from "@/lib/apis/productsClient";
 import ProductDetailsSkeleton from "./product-details-skeleton";
 import { Heart, ShoppingCart, Minus, Plus, Bell } from "lucide-react";
 import SimilarProducts from "./similar-products";
@@ -77,6 +77,11 @@ export default function ProductDetailsClient({
   const { data: ratingStatistics } = useQuery({
     queryKey: ["rating-statistics", product.id],
     queryFn: () => getRatingStatistics(Axios, product.id),
+  });
+
+  const { data: relatedProducts } = useQuery({
+    queryKey: ["related-products", product.id],
+    queryFn: () => getRelatedProducts(Axios, product.id),
   });
 
   const {
@@ -678,7 +683,7 @@ export default function ProductDetailsClient({
       </div>
 
       <div>
-        <SimilarProducts />
+        <SimilarProducts products={relatedProducts} />
       </div>
     </div>
   );

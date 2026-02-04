@@ -18,3 +18,11 @@ export async function getProductVariation(
   const res = await axiosInstance.get(`/products/variations/${id}`)
   return res.data.data.variations
 }
+
+export async function getRelatedProducts(
+  axiosInstance: AxiosInstance,
+  id: number,
+): Promise<ProductType[]> {
+  const res = await axiosInstance.get(`/products/related/${id}`)
+  return res.data.data.products
+}

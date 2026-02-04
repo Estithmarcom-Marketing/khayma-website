@@ -10,10 +10,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { ListFilter } from "lucide-react";
 import Filters from "@/components/filters";
-import dynamic from "next/dynamic";
 
 import {
   Drawer,
@@ -36,8 +35,7 @@ import { getBrands } from "@/lib/apis/brand";
 import { ProductType } from "@/lib/types/product";
 import { PaginationType } from "@/lib/types/pagination";
 import Pagination from "@/components/pagination";
-import { getFavouriteItems } from "@/lib/apis/favourite";
-import { useUserFavorites } from "@/lib/queries/useUserFavorite";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export default function ShopClient() {
   const locale = useLocale();
@@ -51,6 +49,18 @@ export default function ShopClient() {
   const sortBy = searchParams.get("sort_by");
   const orderBy = searchParams.get("order_by");
   const currentPage = parseInt(searchParams.get("page") || "1");
+  const isMobile = useIsMobile();
+
+  const [priceRange, setPriceRange] = useState([0, 5000]);
+  const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
+  const [selectedSubcategories, setSelectedSubcategories] = useState<number[]>([]);
+  const [selectedBrands, setSelectedBrands] = useState<number[]>([]);
+  const [rating, setRating] = useState(0);
+  const [hoveredRating, setHoveredRating] = useState(0);
+  const [salesOnly, setSalesOnly] = useState(false);
+  const [selectedColors, setSelectedColors] = useState<number[]>([]);
+
+  const prevSearchRef = useRef<string | null>(null);
 
   const sortType = useMemo(() => {
     if (sortBy === "min_price" && orderBy === "desc") return "highest";
@@ -92,6 +102,126 @@ export default function ShopClient() {
     { value: "lowest", label: t("shop.sortLowestPrice") },
   ];
 
+  useEffect(() => {
+    if (!isMobile && openDrawer) {
+      setOpenDrawer(false);
+    }
+  }, [isMobile, openDrawer]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const params = new URLSearchParams(window.location.search);
+    const searchParam = params.get("search");
+
+    if (prevSearchRef.current !== null && prevSearchRef.current !== searchParam) {
+      clearAllFilters();
+      prevSearchRef.current = searchParam;
+      return;
+    }
+
+    prevSearchRef.current = searchParam;
+
+    const minPrice = params.get("min_price");
+    const maxPrice = params.get("max_price");
+    const categoriesParam = params.get("categories[]");
+    const brandsParam = params.get("brands[]");
+    const ratingParam = params.get("rating");
+    const salesOnlyParam = params.get("has_offer");
+    const colorsParam = params.get("colors[]");
+
+    if (minPrice || maxPrice) {
+      setPriceRange([
+        minPrice ? parseInt(minPrice) : 0,
+        maxPrice ? parseInt(maxPrice) : 5000,
+      ]);
+    }
+
+    if (brandsParam) {
+      const brandValues = params.getAll("brands[]");
+      const brandIds = brandValues
+        .map((v) => parseInt(v, 10))
+        .filter((v) => !isNaN(v));
+
+      setSelectedBrands(brandIds);
+    }
+
+    if (ratingParam) {
+      setRating(parseInt(ratingParam));
+    }
+
+    if (salesOnlyParam === "true" || salesOnlyParam === "1") {
+      setSalesOnly(true);
+    }
+
+    if (colorsParam) {
+      const colorValues = params.getAll("colors[]");
+      const colorIds = colorValues
+        .map((v) => parseInt(v, 10))
+        .filter((v) => !isNaN(v));
+
+      setSelectedColors(colorIds);
+    }
+
+    if (categoriesParam) {
+      const categoryValues = params.getAll("categories[]");
+
+      if (categoryValues.length > 0) {
+        const allIds: number[] = [];
+
+        categoryValues.forEach((val) => {
+          const num = parseInt(val, 10);
+          if (!isNaN(num)) {
+            allIds.push(num);
+          }
+        });
+
+        setSelectedCategories(allIds);
+        setSelectedSubcategories(allIds);
+      }
+    }
+  }, [searchParams]);
+
+  const { data: categories } = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => getCategories(Axios),
+    retry: false,
+  });
+
+  useEffect(() => {
+    if (!categories) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const categoriesParam = params.get("categories[]");
+
+    if (categoriesParam) {
+      const categoryValues = params.getAll("categories[]");
+      const allIds = categoryValues
+        .map((v) => parseInt(v, 10))
+        .filter((v) => !isNaN(v));
+
+      const categoryIds: number[] = [];
+      const subcategoryIds: number[] = [];
+
+      allIds.forEach((id) => {
+        const isCategory = categories.some((cat) => cat.id === id);
+        if (isCategory) {
+          categoryIds.push(id);
+        } else {
+          const parent = categories.find((cat) =>
+            cat.children.some((sub) => sub.id === id)
+          );
+          if (parent) {
+            subcategoryIds.push(id);
+          }
+        }
+      });
+
+      setSelectedCategories(categoryIds);
+      setSelectedSubcategories(subcategoryIds);
+    }
+  }, [categories]);
+
   const handleSortChange = (value: string) => {
     const params = new URLSearchParams(searchParams.toString());
 
@@ -112,12 +242,6 @@ export default function ShopClient() {
     router.push(`${pathname}?${params.toString()}`);
   };
 
-  const { data: categories } = useQuery({
-    queryKey: ["categories"],
-    queryFn: () => getCategories(Axios),
-    retry: false,
-  });
-
   const { data: colors } = useQuery({
     queryKey: ["colors"],
     queryFn: () => getColors(Axios),
@@ -135,8 +259,88 @@ export default function ShopClient() {
     queryFn: async () => getFilteredProductsClient(Axios, filterParams),
   });
 
+  const clearAllFilters = () => {
+    setPriceRange([0, 5000]);
+    setSelectedCategories([]);
+    setSelectedSubcategories([]);
+    setSelectedBrands([]);
+    setRating(0);
+    setSalesOnly(false);
+    setSelectedColors([]);
+  };
+
+  const applyFilters = () => {
+    if (typeof window === "undefined") return;
+
+    const params = new URLSearchParams(window.location.search);
+    const searchParam = params.get("search");
+    const newParams = new URLSearchParams();
+
+    if (searchParam) {
+      newParams.append("search", searchParam);
+    }
+
+    if (priceRange[0] > 0) newParams.append("min_price", priceRange[0].toString());
+    if (priceRange[1] < 5000) newParams.append("max_price", priceRange[1].toString());
+
+    const allCategories = [...selectedCategories, ...selectedSubcategories];
+    if (allCategories.length > 0) {
+      allCategories.forEach((id) => {
+        newParams.append("categories[]", id.toString());
+      });
+    }
+
+    if (selectedBrands.length > 0) {
+      selectedBrands.forEach((id) => {
+        newParams.append("brands[]", id.toString());
+      });
+    }
+
+    if (rating > 0) {
+      newParams.append("rating", rating.toString());
+    }
+
+    if (salesOnly) {
+      newParams.append("has_offer", "1");
+    }
+
+    if (selectedColors.length > 0) {
+      selectedColors.forEach((id) => {
+        newParams.append("colors[]", id.toString());
+      });
+    }
+
+    const queryString = newParams.toString();
+    window.history.pushState({}, "", `?${queryString}`);
+    window.scrollTo(0, 0);
+  };
+
   const products: ProductType[] | undefined = productsRes?.products;
   const paginationLinks: PaginationType | undefined = productsRes?.links;
+
+  const filterProps = {
+    colors: colors || [],
+    categories: categories || [],
+    brands: brands || [],
+    priceRange,
+    setPriceRange,
+    selectedCategories,
+    setSelectedCategories,
+    selectedSubcategories,
+    setSelectedSubcategories,
+    selectedBrands,
+    setSelectedBrands,
+    rating,
+    setRating,
+    hoveredRating,
+    setHoveredRating,
+    salesOnly,
+    setSalesOnly,
+    selectedColors,
+    setSelectedColors,
+    clearAllFilters,
+    applyFilters,
+  };
 
   return (
     <>
@@ -164,11 +368,9 @@ export default function ShopClient() {
                 <Skeleton className="w-full! h-full!" />
               ) : (
                 <Filters
+                  {...filterProps}
                   isDrawer
-                  closeDrawer={setOpenDrawer}
-                  categories={categories}
-                  colors={colors}
-                  brands={brands}
+                  closeDrawer={() => setOpenDrawer(false)}
                 />
               )}
             </div>
@@ -205,7 +407,7 @@ export default function ShopClient() {
           {!categories || !colors || !brands ? (
             <Skeleton className="w-72! h-full!" />
           ) : (
-            <Filters categories={categories} colors={colors} brands={brands} />
+            <Filters {...filterProps} />
           )}
         </div>
         <div className="flex-1">

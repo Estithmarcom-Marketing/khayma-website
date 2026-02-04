@@ -8,7 +8,6 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
 import { Button } from "@/components/ui/button"
-import { useState, useEffect, useRef } from "react"
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react"
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
@@ -16,14 +15,31 @@ import { ColorType } from "@/lib/types/color"
 import { CategoryType } from "@/lib/types/category"
 import { RenderElementLocale } from "@/helper/render-element-locale"
 import { BrandType } from "@/lib/types/brand"
-import { useSearchParams } from "next/navigation"
 
 interface FiltersProps {
   isDrawer?: boolean
   colors: ColorType[]
   categories: CategoryType[]
   brands: BrandType[]
-  closeDrawer?: any
+  closeDrawer?: () => void
+  priceRange: number[]
+  setPriceRange: (value: number[]) => void
+  selectedCategories: number[]
+  setSelectedCategories: (value: number[] | ((prev: number[]) => number[])) => void
+  selectedSubcategories: number[]
+  setSelectedSubcategories: (value: number[] | ((prev: number[]) => number[])) => void
+  selectedBrands: number[]
+  setSelectedBrands: (value: number[] | ((prev: number[]) => number[])) => void
+  rating: number
+  setRating: (value: number) => void
+  hoveredRating: number
+  setHoveredRating: (value: number) => void
+  salesOnly: boolean
+  setSalesOnly: (value: boolean) => void
+  selectedColors: number[]
+  setSelectedColors: (value: number[] | ((prev: number[]) => number[])) => void
+  clearAllFilters: () => void
+  applyFilters: () => void
 }
 
 export default function Filters({
@@ -31,114 +47,28 @@ export default function Filters({
   colors,
   categories,
   brands,
-  closeDrawer
+  closeDrawer,
+  priceRange,
+  setPriceRange,
+  selectedCategories,
+  setSelectedCategories,
+  selectedSubcategories,
+  setSelectedSubcategories,
+  selectedBrands,
+  setSelectedBrands,
+  rating,
+  setRating,
+  hoveredRating,
+  setHoveredRating,
+  salesOnly,
+  setSalesOnly,
+  selectedColors,
+  setSelectedColors,
+  clearAllFilters,
+  applyFilters,
 }: FiltersProps) {
-  const [priceRange, setPriceRange] = useState([0, 5000])
-  const [selectedCategories, setSelectedCategories] = useState<number[]>([])
-  const [selectedSubcategories, setSelectedSubcategories] = useState<number[]>(
-    [],
-  )
-  const [selectedBrands, setSelectedBrands] = useState<number[]>([])
-  const [rating, setRating] = useState(0)
-  const [hoveredRating, setHoveredRating] = useState(0)
-  const [salesOnly, setSalesOnly] = useState(false)
-  const [selectedColors, setSelectedColors] = useState<number[]>([])
   const locale = useLocale()
   const { t } = getTranslator(locale)
-  const searchParams = useSearchParams()
-  
-  const prevSearchRef = useRef<string | null>(null)
-
-  useEffect(() => {
-    if (typeof window === "undefined") return
-
-    const params = new URLSearchParams(window.location.search)
-    const searchParam = params.get("search")
-
-    if (prevSearchRef.current !== null && prevSearchRef.current !== searchParam) {
-      clearAllFilters()
-      prevSearchRef.current = searchParam
-      return
-    }
-
-    prevSearchRef.current = searchParam
-
-    const minPrice = params.get("min_price")
-    const maxPrice = params.get("max_price")
-    const categoriesParam = params.get("categories[]")
-    const brandsParam = params.get("brands[]")
-    const ratingParam = params.get("rating")
-    const salesOnlyParam = params.get("has_offer")
-    const colorsParam = params.get("colors[]")
-
-    if (minPrice || maxPrice) {
-      setPriceRange([
-        minPrice ? parseInt(minPrice) : 0,
-        maxPrice ? parseInt(maxPrice) : 5000,
-      ])
-    }
-
-    if (brandsParam) {
-      const brandValues = params.getAll("brands[]")
-      const brandIds = brandValues
-        .map((v) => parseInt(v, 10))
-        .filter((v) => !isNaN(v))
-
-      setSelectedBrands(brandIds)
-    }
-
-    if (ratingParam) {
-      setRating(parseInt(ratingParam))
-    }
-
-    if (salesOnlyParam === "true" || salesOnlyParam === "1") {
-      setSalesOnly(true)
-    }
-
-    if (colorsParam) {
-      const colorValues = params.getAll("colors[]")
-      const colorIds = colorValues
-        .map((v) => parseInt(v, 10))
-        .filter((v) => !isNaN(v))
-
-      setSelectedColors(colorIds)
-    }
-
-    if (categoriesParam) {
-      const categoryValues = params.getAll("categories[]")
-
-      if (categoryValues.length > 0) {
-        const allIds: number[] = []
-
-        categoryValues.forEach((val) => {
-          const num = parseInt(val, 10)
-          if (!isNaN(num)) {
-            allIds.push(num)
-          }
-        })
-
-        const categoryIds: number[] = []
-        const subcategoryIds: number[] = []
-
-        allIds.forEach((id) => {
-          const isCategory = categories.some((cat) => cat.id === id)
-          if (isCategory) {
-            categoryIds.push(id)
-          } else {
-            const parent = categories.find((cat) =>
-              cat.children.some((sub) => sub.id === id),
-            )
-            if (parent) {
-              subcategoryIds.push(id)
-            }
-          }
-        })
-
-        setSelectedCategories(categoryIds)
-        setSelectedSubcategories(subcategoryIds)
-      }
-    }
-  }, [categories, searchParams])
 
   const handleCategoryToggle = (categoryId: number) => {
     const category = categories.find((cat) => cat.id === categoryId)
@@ -207,16 +137,6 @@ export default function Filters({
     )
   }
 
-  const clearAllFilters = () => {
-    setPriceRange([0, 5000])
-    setSelectedCategories([])
-    setSelectedSubcategories([])
-    setSelectedBrands([])
-    setRating(0)
-    setSalesOnly(false)
-    setSelectedColors([])
-  }
-
   const getActiveFiltersCount = () => {
     let count = 0
     if (priceRange[0] > 0 || priceRange[1] < 5000) count++
@@ -228,57 +148,11 @@ export default function Filters({
     return count
   }
 
-  const applyFilters = () => {
-    if (typeof window === "undefined") return
-
-    const params = new URLSearchParams(window.location.search)
-    
-    const searchParam = params.get("search")
-    
-    const newParams = new URLSearchParams()
-    
-    if (searchParam) {
-      newParams.append("search", searchParam)
+  const handleApplyFilters = () => {
+    applyFilters()
+    if (isDrawer && closeDrawer) {
+      closeDrawer()
     }
-
-    if (priceRange[0] > 0) newParams.append("min_price", priceRange[0].toString())
-    if (priceRange[1] < 5000) newParams.append("max_price", priceRange[1].toString())
-
-    const allCategories = [...selectedCategories, ...selectedSubcategories]
-    if (allCategories.length > 0) {
-      allCategories.forEach((id) => {
-        newParams.append("categories[]", id.toString())
-      })
-    }
-
-    if (selectedBrands.length > 0) {
-      selectedBrands.forEach((id) => {
-        newParams.append("brands[]", id.toString())
-      })
-    }
-
-    if (rating > 0) {
-      newParams.append("rating", rating.toString())
-    }
-
-    if (salesOnly) {
-      newParams.append("has_offer", "1")
-    }
-
-    if (selectedColors.length > 0) {
-      selectedColors.forEach((id) => {
-        newParams.append("colors[]", id.toString())
-      })
-    }
-
-    const queryString = newParams.toString()
-    console.log(`?${queryString}`)
-
-    window.history.pushState({}, "", `?${queryString}`)
-    if (isDrawer) {
-      closeDrawer(false)
-    }
-    window.scrollTo(0, 0)
   }
 
   const activeFiltersCount = getActiveFiltersCount()
@@ -564,7 +438,7 @@ export default function Filters({
       {/* Apply Filters Button */}
       <div className="px-6">
         <Button
-          onClick={applyFilters}
+          onClick={handleApplyFilters}
           className="w-full h-11 font-semibold shadow-sm"
           size="lg"
         >

@@ -21,6 +21,13 @@ export function proxy(request: NextRequest) {
   if (hasLocale) {
     // Extract locale from pathname
     const locale = pathname.split("/")[1]
+    const pathWithoutLocale = pathname.slice(`/${locale}`.length)
+    
+    if (pathWithoutLocale === "/product-details") {
+      const url = request.nextUrl.clone()
+      url.pathname = `/${locale}/shop`
+      return NextResponse.redirect(url)
+    }
     
     const response = NextResponse.next()
     response.headers.set("x-locale", locale)
@@ -31,6 +38,17 @@ export function proxy(request: NextRequest) {
 
   const locale =
     request.cookies.get("alkhimah_lang")?.value || DEFAULT_LOCALE
+
+  if (pathname === "/product-details") {
+    const url = request.nextUrl.clone()
+    url.pathname = `/${locale}/shop`
+    
+    const response = NextResponse.redirect(url)
+    response.headers.set("x-locale", locale)
+    response.headers.set("x-pathname", url.pathname)
+    
+    return response
+  }
 
   const url = request.nextUrl.clone()
   url.pathname = `/${locale}${pathname}`

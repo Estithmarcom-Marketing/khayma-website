@@ -23,7 +23,7 @@ export default function Footer() {
   return (
     <div className="bg-[#F6F6F6]">
       <div className="container">
-        <ul className="flex flex-wrap border-b py-10 gap-x-5 gap-y-10 flex-col lg:flex-row justify-between">
+        <ul className="flex flex-wrap border-b text-sm md:text-base py-10 gap-x-5 gap-y-10 flex-col lg:flex-row justify-between">
           {/* Logo & Description */}
           <li className="max-w-90 space-y-5">
             <Image src={logoImg} alt={t("footer.logoAlt")} width={200} />

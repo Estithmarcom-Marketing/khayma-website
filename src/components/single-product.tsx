@@ -223,11 +223,11 @@ export default function SingleProduct({
         {/* Color Variations */}
         {uniqueColors.length > 0 && (
           <div className="space-y-2">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-medium text-gray-600">
                 {t("filters.colors")}:
               </span>
-              <div className="flex gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 {uniqueColors.slice(0, 5).map((color) => (
                   <div
                     key={color.id}

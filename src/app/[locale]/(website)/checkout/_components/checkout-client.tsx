@@ -1,41 +1,125 @@
 "use client";
 
-import Spinner from "@/components/spinner";
-import { Button } from "@/components/ui/button";
-import { RenderElementLocale } from "@/helper/render-element-locale";
-import truncateText from "@/helper/truncate-text";
-import image_placeholder from "@/assets/image_placeholder.jpg";
 import { getTranslator } from "@/lib/i18n";
 import { useLocale } from "@/hooks/use-locale";
-import { CartItemType } from "@/lib/types/cart";
-import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
-import Image from "next/image";
+import { Home, Plus } from "lucide-react";
 import Link from "next/link";
-import { useMemo } from "react";
-import { useCartOperations } from "@/hooks/use-cart-operations";
+import { useEffect, useMemo, useState } from "react";
 import { useUserCart } from "@/lib/queries/useUserCart";
 import SpecialBreadCrumb from "@/components/bread-crumb-component";
 import SpecialHeader from "@/components/special-header";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
+import { Input } from "@/components/ui/input";
+import Flag_AR from "@/components/flags/flag_ar";
+import { getAddresses } from "@/lib/apis/address";
+import useAxios from "@/hooks/use-axios";
+import { useQuery } from "@tanstack/react-query";
+import AddressDialog from "@/components/address-dialog";
+import { getDeliveryMethods, getPaymentsMethods } from "@/lib/apis/checkout";
+import { RenderElementLocale } from "@/helper/render-element-locale";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  CheckoutFormData,
+  checkoutSchema,
+} from "@/lib/schemas/checkout.schema";
 
 export default function CheckoutClient() {
   const locale = useLocale();
   const { t } = getTranslator(locale);
+  const Axios = useAxios();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
+
+  const { data: cartItems, isLoading: isLoadingCart } = useUserCart();
+  const { data: user, isLoading: isUserLoading } = useCurrentUser();
+
+  const { data: addresses, isLoading: isLoadingAddresses } = useQuery({
+    queryKey: ["currentUser", "addresses"],
+    queryFn: () => getAddresses(Axios),
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+    enabled: !!user,
+  });
+
+  const { data: deliveryMethods, isLoading: isLoadingDeliveryMethods } =
+    useQuery({
+      queryKey: ["deliveryMethods"],
+      queryFn: () => getDeliveryMethods(Axios),
+      staleTime: 5 * 60 * 1000,
+      retry: false,
+    });
+
+  const { data: paymentMethods, isLoading: isLoadingpaymentMethods } = useQuery(
+    {
+      queryKey: ["paymentMethods"],
+      queryFn: () => getPaymentsMethods(Axios),
+      staleTime: 5 * 60 * 1000,
+      retry: false,
+    },
+  );
 
   const {
-    incrementQuantity,
-    decrementQuantity,
-    removeFromCart,
-    isItemLoading,
-  } = useCartOperations(t);
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm<CheckoutFormData>({
+    resolver: zodResolver(checkoutSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      address_id: 0,
+      delivery_method_id: 0,
+      payment_method_id: 0,
+      promo_code: "",
+    },
+  });
 
-  const {
-    data: cartItems,
-    isFetching: isFetchingCart,
-    isLoading: isLoadingCart,
-  } = useUserCart();
+  const selectedAddressId = watch("address_id");
+  const selectedDeliveryMethodId = watch("delivery_method_id");
+  const selectedPaymentMethodId = watch("payment_method_id");
 
-  const { isLoading: isUserLoading } = useCurrentUser();
+  useEffect(() => {
+    if (user) {
+      reset({
+        name: user.name || "",
+        email: user.email || "",
+        address_id: 0,
+        delivery_method_id: 0,
+        payment_method_id: 0,
+        promo_code: "",
+      });
+    }
+  }, [user, reset]);
+
+  useEffect(() => {
+    if (addresses && addresses.length > 0 && selectedAddressId === 0) {
+      setValue("address_id", addresses[0].id);
+    }
+  }, [addresses, selectedAddressId, setValue]);
+
+  useEffect(() => {
+    if (
+      deliveryMethods &&
+      deliveryMethods.length > 0 &&
+      selectedDeliveryMethodId === 0
+    ) {
+      setValue("delivery_method_id", deliveryMethods[0].id);
+    }
+  }, [deliveryMethods, selectedDeliveryMethodId, setValue]);
+
+  useEffect(() => {
+    if (
+      paymentMethods &&
+      paymentMethods.length > 0 &&
+      selectedPaymentMethodId === 0
+    ) {
+      setValue("payment_method_id", paymentMethods[0].id);
+    }
+  }, [paymentMethods, selectedPaymentMethodId, setValue]);
 
   const subtotal = useMemo(() => {
     return cartItems?.reduce((acc, item) => {
@@ -46,50 +130,17 @@ export default function CheckoutClient() {
     }, 0);
   }, [cartItems]);
 
-  const handleIncrease = (item: CartItemType) => {
-    if (item.quantity >= item.product_variation.stock_quantity) return;
-
-    incrementQuantity(
-      {
-        id: item.id,
-        quantity: item.quantity,
-        product: {
-          name_ar: item.product.name_ar,
-          name_en: item.product.name_en,
-          slug_ar: item.product.slug_ar,
-          slug_en: item.product.slug_en,
-          images: item.product.images,
-        },
-        product_variation: item.product_variation,
-      },
-      t("cart.quantityUpdated"),
-    );
+  const onSubmit = (data: CheckoutFormData) => {
+    console.log("Checkout data:", data);
   };
 
-  const handleDecrease = (item: CartItemType) => {
-    decrementQuantity(
-      {
-        id: item.id,
-        quantity: item.quantity,
-        product: {
-          name_ar: item.product.name_ar,
-          name_en: item.product.name_en,
-          slug_ar: item.product.slug_ar,
-          slug_en: item.product.slug_en,
-          images: item.product.images,
-        },
-        product_variation: item.product_variation,
-      },
-      t("cart.quantityUpdated"),
-      t("cart.itemRemoved"),
-    );
-  };
-
-  const handleRemove = (id: number, variation_id: number) => {
-    removeFromCart(id, variation_id, t("cart.itemRemoved"));
-  };
-
-  if (isUserLoading || isLoadingCart) {
+  if (
+    isUserLoading ||
+    isLoadingCart ||
+    isLoadingDeliveryMethods ||
+    isLoadingpaymentMethods ||
+    isLoadingAddresses
+  ) {
     return (
       <div className="pt-5">
         <div className="mb-6">
@@ -156,178 +207,195 @@ export default function CheckoutClient() {
     );
   }
 
+  const handleAddNewAddress = () => {
+    setDialogMode("create");
+    setIsDialogOpen(true);
+  };
+
   return (
     <div>
       <SpecialBreadCrumb locale={locale} />
       <div className="mb-6">
-        <SpecialHeader size="large" title={t("cart.title")} />
-        {cartItems && cartItems.length > 0 && (
-          <p className="text-sm text-gray-500 mt-1">
-            {cartItems.length}{" "}
-            {cartItems.length === 1 ? t("cart.item") : t("cart.items")}
-          </p>
-        )}
+        <SpecialHeader size="large" title={t("checkout.title")} />
       </div>
 
-      {cartItems && cartItems.length > 0 ? (
+      <form onSubmit={handleSubmit(onSubmit)}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
             <div className="flex flex-col gap-4">
-              {cartItems.map((item) => {
-                const effectivePrice = item.product_variation.offer
-                  ? item.product_variation.price - item.product_variation.offer
-                  : item.product_variation.price;
-
-                const isLoading = isItemLoading(item.id);
-
-                return (
-                  <div
-                    key={item.id}
-                    className="flex flex-col sm:flex-row gap-4 border rounded-lg p-4 bg-white shadow-sm"
-                  >
-                    <Link
-                      className="w-24 h-24 shrink-0"
-                      href={`/product-details/${RenderElementLocale("slug", locale, item.product)}`}
+              <section className="bg-[#f9f9f8] py-8 px-4 rounded-md">
+                <h2 className="text-[#818181] font-bold mb-10">
+                  {t("account.info.title")}
+                </h2>
+                <div className="flex flex-col md:flex-row gap-x-2 gap-y-4">
+                  <div className="md:w-1/2">
+                    <label
+                      className="text-[#818181] mb-2 block text-sm"
+                      htmlFor="phone"
                     >
-                      <Image
-                        src={item.product.images?.[0]?.url || image_placeholder}
-                        alt={
-                          RenderElementLocale("name", locale, item) ||
-                          "image placeholder"
-                        }
-                        width={96}
-                        height={96}
-                        className="rounded-md aspect-square object-cover w-full h-full"
+                      {t("account.info.phone")}
+                    </label>
+                    <div className="relative">
+                      <Input
+                        type="number"
+                        inputMode="numeric"
+                        disabled={true}
+                        className="w-full bg-white pe-20 text-[#666]"
+                        placeholder={t("login.phonePlaceholder")}
+                        value={user?.phone}
                       />
-                    </Link>
-
-                    <div className="flex-1 min-w-0 flex flex-col gap-2">
-                      <Link
-                        href={`/product-details/${RenderElementLocale("slug", locale, item.product)}`}
-                      >
-                        <h4 className="text-sm font-semibold text-gray-800 hover:text-(--main-color) transition-colors">
-                          {truncateText(
-                            RenderElementLocale("name", locale, item.product),
-                            80,
-                          )}
-                        </h4>
-                      </Link>
-
-                      <p className="text-xs text-gray-600">
-                        {RenderElementLocale("name", locale, item)}
-                      </p>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        {item.product_variation.color && (
-                          <span className="flex items-center gap-1.5 text-xs text-gray-500">
-                            <span
-                              className="inline-block w-3 h-3 rounded-full border border-gray-300 shrink-0"
-                              style={{
-                                backgroundColor:
-                                  item.product_variation.color.code,
-                              }}
-                            />
-                            {RenderElementLocale(
-                              "name",
-                              locale,
-                              item.product_variation.color,
-                            )}
-                          </span>
-                        )}
-                        {item.product_variation.color &&
-                          item.product_variation.size && (
-                            <span className="text-gray-300">|</span>
-                          )}
-                        {item.product_variation.size && (
-                          <span className="text-xs text-gray-500">
-                            {RenderElementLocale(
-                              "name",
-                              locale,
-                              item.product_variation.size,
-                            )}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-gray-800">
-                          {effectivePrice} {t("currency")}
-                        </span>
-                        {item.product_variation.offer !== 0 && (
-                          <span className="text-xs text-gray-400 line-through">
-                            {item.product_variation.price} {t("currency")}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center justify-between mt-2">
-                        <div className="flex items-center border border-(--main-hover-color) rounded-md gap-3">
-                          <Button
-                            size="sm"
-                            className="p-0 rounded-s-sm border border-(--main-color) rounded-e-none"
-                            onClick={() => handleDecrease(item)}
-                            disabled={isLoading || isFetchingCart}
-                            aria-label={t("cart.decreaseQuantity")}
-                          >
-                            {isLoading ? (
-                              <Spinner size={16} />
-                            ) : (
-                              <Minus size={16} />
-                            )}
-                          </Button>
-
-                          <span className="font-semibold text-base min-w-7.5 text-center select-none">
-                            {item.quantity}
-                          </span>
-
-                          <Button
-                            size="sm"
-                            className="p-0 rounded-s-none border border-(--main-color) rounded-e-sm"
-                            onClick={() => handleIncrease(item)}
-                            disabled={
-                              isLoading ||
-                              isFetchingCart ||
-                              item.quantity >=
-                                item.product_variation.stock_quantity
-                            }
-                            aria-label={t("cart.increaseQuantity")}
-                          >
-                            {isLoading ? (
-                              <Spinner size={16} />
-                            ) : (
-                              <Plus size={16} />
-                            )}
-                          </Button>
+                      <div className="absolute end-4 top-1/2 -translate-y-1/2">
+                        <div className="flex gap-2 items-center">
+                          <Flag_AR size={20} />
                         </div>
-
-                        <button
-                          className="text-red-500 cursor-pointer text-sm hover:underline flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
-                          disabled={isLoading || isFetchingCart}
-                          onClick={() =>
-                            handleRemove(item.id, item.product_variation.id)
-                          }
-                        >
-                          {isLoading ? (
-                            <Spinner size={14} />
-                          ) : (
-                            <>
-                              <Trash2 size={14} />
-                              <span className="text-xs">
-                                {t("cart.remove")}
-                              </span>
-                            </>
-                          )}
-                        </button>
                       </div>
                     </div>
                   </div>
-                );
-              })}
+                  <div className="md:w-1/2">
+                    <label
+                      className="text-[#818181] mb-2 block text-sm"
+                      htmlFor="name"
+                    >
+                      {t("account.info.name")}
+                    </label>
+                    <Input
+                      id="name"
+                      type="text"
+                      {...register("name")}
+                      className="w-full bg-white"
+                      placeholder={t("account.info.name.placeholder")}
+                    />
+                    {errors.name && (
+                      <p className="text-red-500 text-xs mt-1">
+                        {t(errors.name.message as any)}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="md:w-1/2 mt-4">
+                  <label
+                    className="text-[#818181] mb-2 block text-sm"
+                    htmlFor="email"
+                  >
+                    {t("account.info.email")}
+                  </label>
+                  <Input
+                    id="email"
+                    type="text"
+                    {...register("email")}
+                    className="w-full bg-white"
+                    placeholder={t("account.info.email.placeholder")}
+                  />
+                  {errors.email && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {t(errors.email.message as any)}
+                    </p>
+                  )}
+                </div>
+              </section>
+
+              <section className="bg-[#F8F8F8] mt-10 py-10 px-6 rounded-md">
+                <h2 className="text-[#818181] font-bold mb-10">
+                  {t("checkout.address")}
+                </h2>
+                <div className="flex flex-wrap items-center text-[#666] gap-4">
+                  {addresses?.map((el, index) => (
+                    <button
+                      type="button"
+                      className={`bg-white cursor-pointer border text-start p-4 flex items-center gap-6 rounded-md hover:border-(--main-color) hover:bg-(--main-more-light-color)! transition-colors ${
+                        selectedAddressId === el.id
+                          ? "border-(--main-color) bg-(--main-more-light-color)!"
+                          : "border-white"
+                      }`}
+                      key={index}
+                      onClick={() => setValue("address_id", el.id)}
+                    >
+                      <div className="p-3 border border-[#666] rounded-full">
+                        <Home size={25} />
+                      </div>
+                      <div>
+                        <p className="text-[12px]">{el.name}</p>
+                        <p className="text-[#B1B1B1] text-sm">{el.value}</p>
+                      </div>
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="cursor-pointer border border-dashed border-black text-start p-4 flex items-center gap-2 text-sm rounded-md hover:bg-gray-50 transition-colors"
+                    onClick={handleAddNewAddress}
+                  >
+                    <Plus />
+                    <p className="font-bold">{t("account.addresses.addNew")}</p>
+                  </button>
+                </div>
+              </section>
+
+              <section className="bg-[#F8F8F8] mt-10 py-10 px-6 rounded-md">
+                <h2 className="text-[#818181] font-bold mb-10">
+                  {t("checkout.deliveryMethods")}
+                </h2>
+                <div className="flex flex-wrap items-center text-[#666] gap-4">
+                  {deliveryMethods?.map((el, index) => (
+                    <button
+                      type="button"
+                      className={`bg-white cursor-pointer hover:border-(--main-color) hover:bg-(--main-more-light-color)! border text-start p-4 w-full text-sm font-bold flex items-center gap-6 rounded-md transition-colors ${
+                        selectedDeliveryMethodId === el.id
+                          ? "border-(--main-color) bg-(--main-more-light-color)!"
+                          : "border-white"
+                      }`}
+                      key={index}
+                      onClick={() => setValue("delivery_method_id", el.id)}
+                    >
+                      <div>
+                        <p>{RenderElementLocale("name", locale, el)}</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section className="bg-[#F8F8F8] mt-10 py-10 px-6 rounded-md">
+                <h2 className="text-[#818181] font-bold mb-10">
+                  {t("checkout.paymentMethods")}
+                </h2>
+                <div className="flex flex-wrap items-center text-[#666] gap-4">
+                  {paymentMethods?.map((el, index) => (
+                    <button
+                      type="button"
+                      className={`bg-white cursor-pointer border text-start p-4 w-full text-sm font-bold flex items-center gap-6 rounded-md hover:border-(--main-color) hover:bg-(--main-more-light-color)! transition-colors ${
+                        selectedPaymentMethodId === el.id
+                          ? "border-(--main-color) bg-(--main-more-light-color)!"
+                          : "border-white"
+                      }`}
+                      key={index}
+                      onClick={() => setValue("payment_method_id", el.id)}
+                    >
+                      <div>
+                        <p>{RenderElementLocale("name", locale, el)}</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </section>
             </div>
           </div>
 
+          <AddressDialog
+            open={isDialogOpen}
+            onOpenChange={setIsDialogOpen}
+            mode={dialogMode}
+          />
+
           {/* Order Summary */}
           <div className="lg:col-span-1">
+            <div className="mb-2 border rounded-lg p-5 bg-white shadow-sm">
+              <Input
+                type="text"
+                {...register("promo_code")}
+                className="w-full bg-white"
+                placeholder={t("checkout.promoCode.placeholder")}
+              />
+            </div>
             <div className="border rounded-lg p-5 bg-white shadow-sm sticky top-4">
               <h2 className="text-lg font-semibold text-gray-800 mb-4">
                 {t("cart.summary")}
@@ -360,42 +428,16 @@ export default function CheckoutClient() {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2">
-                <Link
-                  href="/checkout"
-                  className="w-full text-center text-sm font-semibold text-white bg-(--main-color) rounded-lg py-3 hover:opacity-90 transition-opacity"
-                >
-                  {t("cart.checkout")}
-                </Link>
-                <Link
-                  href="/shop"
-                  className="w-full text-center text-sm font-medium text-(--main-color) border border-gray-200 rounded-lg py-3 hover:bg-gray-50 transition-colors"
-                >
-                  {t("cart.continueShopping")}
-                </Link>
-              </div>
+              <button
+                type="submit"
+                className="w-full cursor-pointer h-12 duration-300 text-center text-sm font-semibold text-white bg-(--main-color) rounded-lg py-3 hover:bg-(--main-hover-color)"
+              >
+                {t("checkout.payment")}
+              </button>
             </div>
           </div>
         </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center py-20 gap-4">
-          <div className="w-24 h-24 rounded-full bg-gray-100 flex items-center justify-center">
-            <ShoppingCart size={48} className="text-gray-300" />
-          </div>
-          <h2 className="text-xl font-semibold text-gray-800">
-            {t("cart.empty")}
-          </h2>
-          <p className="text-sm text-gray-500 text-center max-w-md">
-            {t("cart.emptyDescription")}
-          </p>
-          <Link
-            href="/shop"
-            className="mt-4 px-6 py-3 text-sm font-semibold text-white bg-(--main-color) rounded-lg hover:opacity-90 transition-opacity"
-          >
-            {t("cart.startShopping")}
-          </Link>
-        </div>
-      )}
+      </form>
     </div>
   );
 }

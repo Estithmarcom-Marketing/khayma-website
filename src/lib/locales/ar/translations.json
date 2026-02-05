@@ -32,6 +32,7 @@
   "breadCrumb.account": "حسابك",
   "breadCrumb.cart": "عربة التسوق",
   "breadCrumb.wishlist": "المفضلة",
+  "breadCrumb.checkout": "اتمام الطلب",
   "categories.title": "الفئات",
   "welcome": "أهلا",
   "selectLanguage": "اختر اللغة",
@@ -214,5 +215,12 @@
   "wishlist.title": "المفضلة",
   "wishlist.button": "استكشف المنتجات",
   "wishlist.empty": "قائمة المفضلة فارغه",
-  "wishlist.emptyDescription": "لم تقم بإضافة اي منتجات لقائمة المفضلة, استكشف المنتجات الأن"
+  "wishlist.emptyDescription": "لم تقم بإضافة اي منتجات لقائمة المفضلة, استكشف المنتجات الأن",
+  "checkout.title": "اتمام الطلب",
+  "checkout.address": "عنوان التوصيل",
+  "checkout.deliveryMethods": "طريقة التوصيل",
+  "checkout.paymentMethods": "طريقة الدفع",
+  "checkout.promoCode": "كود الخصم",
+  "checkout.promoCode.placeholder": "ادخل كود الخصم...",
+  "checkout.payment": "اتمام الدفع"
 }

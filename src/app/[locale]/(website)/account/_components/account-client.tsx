@@ -12,7 +12,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Home, Plus } from "lucide-react";
 import Skeleton from "react-loading-skeleton";
 import { useState, useEffect } from "react";
-import AddressDialog from "./address-dialog";
+import AddressDialog from "@/components/address-dialog";
 import { getAddresses } from "@/lib/apis/address";
 import ProfileImage from "./profile-image";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";

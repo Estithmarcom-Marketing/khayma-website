@@ -32,6 +32,7 @@
   "breadCrumb.account": "Your Account",
   "breadCrumb.cart": "Shopping Cart",
   "breadCrumb.wishlist": "Favorites",
+  "breadCrumb.checkout": "Check out",
   "categories.title": "Categories",
   "welcome": "Welcome",
   "selectLanguage": "Select Language",
@@ -214,5 +215,12 @@
   "wishlist.title": "Favorites",
   "wishlist.button": "Explore products",
   "wishlist.empty": "Your favorites is empty",
-  "wishlist.emptyDescription": "You didn't add any products to favorites list, Explore products"
+  "wishlist.emptyDescription": "You didn't add any products to favorites list, Explore products",
+  "checkout.title": "Check out",
+  "checkout.address": "Delivery address",
+  "checkout.deliveryMethods": "Delivery methods",
+  "checkout.paymentMethods": "Payment methods",
+  "checkout.promoCode": "PromoCode",
+  "checkout.promoCode.placeholder": "Enter PromoCode...",
+  "checkout.payment": "Complete the payment"
 }

@@ -156,7 +156,6 @@ export default function Filters({
   }
 
   const activeFiltersCount = getActiveFiltersCount()
-  console.log(colors[0].name_ar);
 
   return (
     <div

@@ -25,11 +25,20 @@ export const AccordionContent = dynamic(
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
 import { RenderElementLocale } from "@/helper/render-element-locale"
-import { FAQType } from "@/lib/types/faq"
+import { useQuery } from "@tanstack/react-query"
+import { getFAQClient } from "@/lib/apis/faqClient"
+import useAxios from "@/hooks/use-axios"
 
-export default function FAQ({ faq }: { faq?: FAQType[] }) {
+export default function FAQ() {
   const locale = useLocale()
   const { t } = getTranslator(locale)
+  const Axios = useAxios()
+
+  const { data: faq } = useQuery({
+    queryKey: ["faq"],
+    queryFn: () => getFAQClient(Axios),
+  });
+
   return (
     <div>
       <SpecialHeader size="large" title={t("faq.title")} />

@@ -198,9 +198,9 @@ export default function SingleProduct({ product, invalidate }: { product?: Produ
           </div>
 
           {/* Product Name */}
-          <h3 className="text-sm font-bold text-gray-900 line-clamp-2 leading-tight">
+          <p className="text-sm font-bold text-gray-900 line-clamp-2 leading-tight">
             {RenderElementLocale("name", locale, product)}
-          </h3>
+          </p>
 
           {/* Price Section */}
           <div className="flex items-baseline gap-2">

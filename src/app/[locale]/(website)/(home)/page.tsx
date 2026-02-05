@@ -70,6 +70,10 @@ export default async function HomePage({ params }: HomePageProps) {
       queryKey: ["featured-products"],
       queryFn: () => getFeaturedProducts(),
     }),
+    queryClient.prefetchQuery({
+      queryKey: ["faq"],
+      queryFn: () => getFAQ(),
+    }),
   ]);
 
   return (
@@ -120,7 +124,7 @@ export default async function HomePage({ params }: HomePageProps) {
         </section>
 
         <section>
-          <FAQ faq={faq} />
+          <FAQ />
         </section>
       </div>
     </HydrationBoundary>

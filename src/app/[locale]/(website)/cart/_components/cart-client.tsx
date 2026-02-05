@@ -17,10 +17,12 @@ import { useUserCart } from "@/lib/queries/useUserCart";
 import SpecialBreadCrumb from "@/components/bread-crumb-component";
 import SpecialHeader from "@/components/special-header";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
+import { useCartStore } from "@/store/cart";
 
 export default function CartClient() {
   const locale = useLocale();
   const { t } = getTranslator(locale);
+  const zustandCartItems = useCartStore((state) => state.items);
 
   const {
     incrementQuantity,
@@ -30,12 +32,13 @@ export default function CartClient() {
   } = useCartOperations(t);
 
   const {
-    data: cartItems,
+    data: cart,
     isFetching: isFetchingCart,
     isLoading: isLoadingCart,
   } = useUserCart();
 
-  const { isLoading: isUserLoading } = useCurrentUser();
+  const { data: user, isLoading: isUserLoading } = useCurrentUser();
+  const cartItems = user && cart ? cart : zustandCartItems;
 
   const subtotal = useMemo(() => {
     return cartItems?.reduce((acc, item) => {

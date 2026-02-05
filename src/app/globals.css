@@ -47,10 +47,14 @@
 }
 
 :root {
-  --main-color: #FF6801;
+  /* --main-color: #FF6801;
   --main-hover-color: #e55b00;
   --main-light-color: #FFEDD4;
-  --main-more-light-color: #FAF3EC;
+  --main-more-light-color: #FAF3EC; */
+  --main-color: #3A94CC;
+  --main-hover-color: #2F7FB0;
+  --main-light-color: #7fbadf;
+  --main-more-light-color: #e7f3fb;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);

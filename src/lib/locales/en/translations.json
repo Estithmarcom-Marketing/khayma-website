@@ -222,5 +222,17 @@
   "checkout.paymentMethods": "Payment methods",
   "checkout.promoCode": "PromoCode",
   "checkout.promoCode.placeholder": "Enter PromoCode...",
-  "checkout.payment": "Complete the payment"
+  "checkout.payment": "Complete the payment",
+  "notifications": "Notifications",
+  "markAllRead": "Mark all as read",
+  "noNotifications": "No notifications yet",
+  "markAsRead": "Mark as read",
+  "delete": "Delete",
+  "viewAllNotifications": "View all notifications",
+  "orderShipped": "Order Shipped",
+  "orderShippedMessage": "Your order #12345 has been shipped",
+  "newPromotion": "New Promotion",
+  "promotionMessage": "Get 20% off on all tents this week!",
+  "orderDelivered": "Order Delivered",
+  "orderDeliveredMessage": "Your order #12344 has been delivered"
 }

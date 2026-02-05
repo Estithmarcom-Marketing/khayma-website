@@ -40,6 +40,7 @@ import { logout } from "@/lib/apis/authClient";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { toast } from "sonner";
 import Cookies from "js-cookie";
+import NotificationMenu from "./notification-menu";
 
 const LanguageSelector = dynamic(
   () =>
@@ -117,11 +118,11 @@ export default function NavBar() {
     <>
       <nav className="bg-white py-1 border-b">
         <div className="container mx-auto px-4">
-          <div className="flex items-center flex-wrap gap-x-5 justify-between min-h-16">
-            <div className="sm:hidden min-w-[63.72px]">
+          <div className="flex items-center py-2 flex-wrap gap-x-5 justify-between min-h-16">
+            <div className="sm:hidden min-w-[109.44px]">
               <WebsiteSideBar handleLogout={handleLogout} navigation={navigation} />
             </div>
-            <Link href={`/`} className="flex relative w-30 h-12.5 items-center">
+            <Link href={`/`} className="logoDisplay relative w-30 h-12.5 items-center">
               <Image
                 src={logoImg.src}
                 alt="alkimah logo"
@@ -134,7 +135,7 @@ export default function NavBar() {
               <SearchInput />
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex min-h-12.5 items-center gap-3">
               {user ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -219,6 +220,10 @@ export default function NavBar() {
                 )}
                 <ShoppingCart size={18} />
               </button>
+
+              <span className="text-[#666] text-sm">|</span>
+
+              <NotificationMenu />
 
               <div className="hidden sm:block">
                 <LanguageSelector />

@@ -22,6 +22,8 @@ import { getTranslator } from "@/lib/i18n";
 import { NavigationType } from "@/lib/types/navigation";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
 import { LogOut, Package, User } from "lucide-react";
+import Image from "next/image";
+import logoImg from "@/assets/alkhimah-logo-1.png";
 
 export default function WebsiteSideBar({
   navigation,
@@ -48,37 +50,52 @@ export default function WebsiteSideBar({
         className="border-e"
       >
         <SidebarHeader>
-          <div className="flex gap-4 py-4 px-2">
-            {user?.image ? (
-              <Avatar className="w-12 h-12">
-                <AvatarImage src={user?.image as any} alt={user?.name} />
-              </Avatar>
-            ) : (
-              <div className="h-12 w-12 rounded-full bg-(--main-light-color) flex items-center justify-center text-(--main-color) font-semibold text-lg">
-                {(() => {
-                  if (!user?.name) return "G";
-
-                  const parts = user.name.trim().split(" ");
-
-                  const first = parts[0]?.[0]?.toUpperCase() ?? "";
-                  const second = parts[1]?.[0]?.toUpperCase() ?? "";
-
-                  return first + second || "G";
-                })()}
-              </div>
-            )}
-
-            <div>
-              <h1 className="font-bold">
-                {t("sidebar.greeting")}{" "}
-                <span>{user ? user.name : t("sidebar.guest")}</span>
-              </h1>
-              {user && <p className="text-sm text-[#666]">+{user.phone}</p>}
-            </div>
-          </div>
+          <Link
+            href={`/`}
+            className="sidebarLogoDisplay justify-between relative w-full h-20 items-center"
+          >
+            <Image
+              src={logoImg.src}
+              alt="alkimah logo"
+              fill
+              className="object-contain"
+            />
+          </Link>
         </SidebarHeader>
 
         <SidebarContent className="px-2">
+          <SidebarGroup>
+            <SidebarContent>
+              <div className="flex gap-4 py-4 px-2">
+                {user?.image ? (
+                  <Avatar className="w-12 h-12">
+                    <AvatarImage src={user?.image as any} alt={user?.name} />
+                  </Avatar>
+                ) : (
+                  <div className="h-12 w-12 rounded-full bg-(--main-light-color) flex items-center justify-center text-(--main-color) font-semibold text-lg">
+                    {(() => {
+                      if (!user?.name) return "G";
+
+                      const parts = user.name.trim().split(" ");
+
+                      const first = parts[0]?.[0]?.toUpperCase() ?? "";
+                      const second = parts[1]?.[0]?.toUpperCase() ?? "";
+
+                      return first + second || "G";
+                    })()}
+                  </div>
+                )}
+
+                <div>
+                  <h1 className="font-bold">
+                    {t("sidebar.greeting")}{" "}
+                    <span>{user ? user.name : t("sidebar.guest")}</span>
+                  </h1>
+                  {user && <p className="text-sm text-[#666]">+{user.phone}</p>}
+                </div>
+              </div>
+            </SidebarContent>
+          </SidebarGroup>
           <SidebarGroup>
             <SidebarGroupLabel>{t("sidebar.navigation")}</SidebarGroupLabel>
 

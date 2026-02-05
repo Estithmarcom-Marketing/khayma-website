@@ -222,5 +222,17 @@
   "checkout.paymentMethods": "طريقة الدفع",
   "checkout.promoCode": "كود الخصم",
   "checkout.promoCode.placeholder": "ادخل كود الخصم...",
-  "checkout.payment": "اتمام الدفع"
+  "checkout.payment": "اتمام الدفع",
+  "notifications": "الإشعارات",
+  "markAllRead": "وضع علامة مقروء على الكل",
+  "noNotifications": "لا توجد إشعارات حتى الآن",
+  "markAsRead": "وضع علامة كمقروء",
+  "delete": "حذف",
+  "viewAllNotifications": "عرض جميع الإشعارات",
+  "orderShipped": "تم شحن الطلب",
+  "orderShippedMessage": "تم شحن طلبك #12345",
+  "newPromotion": "عرض جديد",
+  "promotionMessage": "احصل على خصم 20٪ على جميع الخيام هذا الأسبوع!",
+  "orderDelivered": "تم توصيل الطلب",
+  "orderDeliveredMessage": "تم توصيل طلبك #12344"
 }

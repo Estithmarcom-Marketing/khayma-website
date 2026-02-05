@@ -63,8 +63,8 @@ export default function ShopClient() {
   const prevSearchRef = useRef<string | null>(null);
 
   const sortType = useMemo(() => {
-    if (sortBy === "min_price" && orderBy === "desc") return "highest";
-    if (sortBy === "min_price" && orderBy === "asc") return "lowest";
+    if (sortBy === "price" && orderBy === "desc") return "highest";
+    if (sortBy === "price" && orderBy === "asc") return "lowest";
     if (orderBy === "asc" && !sortBy) return "oldest";
     return "latest";
   }, [sortBy, orderBy]);
@@ -232,10 +232,10 @@ export default function ShopClient() {
     } else if (value === "oldest") {
       params.set("order_by", "asc");
     } else if (value === "highest") {
-      params.set("sort_by", "min_price");
+      params.set("sort_by", "price");
       params.set("order_by", "desc");
     } else if (value === "lowest") {
-      params.set("sort_by", "min_price");
+      params.set("sort_by", "price");
       params.set("order_by", "asc");
     }
 

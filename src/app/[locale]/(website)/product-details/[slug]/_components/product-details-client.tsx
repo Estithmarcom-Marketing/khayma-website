@@ -63,7 +63,6 @@ export default function ProductDetailsClient({
     incrementQuantity,
     decrementQuantity,
     isAddingToCart,
-    isFetchingCart,
     isUpdatingCart,
     isDeletingFromCart,
   } = useCartOperations(t);
@@ -582,11 +581,11 @@ export default function ProductDetailsClient({
                 <div className="flex items-center w-full h-12 border border-(--main-hover-color) rounded-md overflow-hidden">
                   <button
                     onClick={handleDecrement}
-                    disabled={isCartLoading || isFetchingCart}
+                    disabled={isCartLoading}
                     className="w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     aria-label="Decrease quantity"
                   >
-                    {isCartLoading || isFetchingCart ? (
+                    {isCartLoading ? (
                       <Spinner />
                     ) : (
                       <Minus size={18} />
@@ -601,13 +600,12 @@ export default function ProductDetailsClient({
                     onClick={handleIncrement}
                     disabled={
                       isCartLoading ||
-                      isFetchingCart ||
                       cartQuantity >= (selectedVariation?.stock_quantity ?? 0)
                     }
                     className="w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     aria-label="Increase quantity"
                   >
-                    {isCartLoading || isFetchingCart ? (
+                    {isCartLoading ? (
                       <Spinner />
                     ) : (
                       <Plus size={18} />
@@ -617,10 +615,10 @@ export default function ProductDetailsClient({
               ) : (
                 <button
                   onClick={handleAddToCart}
-                  disabled={isCartLoading || isFetchingCart}
+                  disabled={isCartLoading}
                   className="p-2 w-full bg-(--main-color) border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 border-(--main-hover-color) text-white group hover:bg-(--main-hover-color) disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {isCartLoading || isFetchingCart ? (
+                  {isCartLoading ? (
                     <Spinner />
                   ) : (
                     <>

@@ -58,7 +58,7 @@ export default function NavBar() {
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   const { data: user } = useCurrentUser();
-  const { data: cart, isFetching: isFetchingCart } = useUserCart();
+  const { data: cart } = useUserCart();
   const { data: favorites } = useUserFavorites();
 
   const cartItems = user && cart ? cart : zustandCartItems;
@@ -251,7 +251,6 @@ export default function NavBar() {
         cartLength={cartLength}
         setIsCartOpen={setIsCartOpen}
         isCartOpen={isCartOpen}
-        isFetchingCart={isFetchingCart}
       />
     </>
   );

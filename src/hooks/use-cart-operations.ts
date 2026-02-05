@@ -43,7 +43,6 @@ type UseCartOperationsReturn = {
     successMessage: string,
   ) => void;
   isItemLoading: (itemId: number) => boolean;
-  isFetchingCart: boolean;
   isAddingToCart: boolean;
   isUpdatingCart: boolean;
   isDeletingFromCart: boolean;
@@ -69,8 +68,8 @@ export function useCartOperations(
     mutationFn: (values: {
       items: Array<{ product_variation_id: number; quantity: number }>;
     }) => addCartItem(Axios, values),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
     },
     onError: () => {
       toast.error(t("error"));
@@ -80,8 +79,8 @@ export function useCartOperations(
   const updateCartMutation = useMutation({
     mutationFn: ({ id, quantity }: { id: number; quantity: number }) =>
       updateCartItem(Axios, id, { quantity }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
       setUpdatingItemId(null);
     },
     onError: () => {
@@ -92,8 +91,8 @@ export function useCartOperations(
 
   const deleteCartMutation = useMutation({
     mutationFn: (id: number) => deleteCartItem(Axios, id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
       setDeletingItemId(null);
     },
     onError: () => {
@@ -214,7 +213,6 @@ export function useCartOperations(
     decrementQuantity,
     removeFromCart,
     isItemLoading,
-    isFetchingCart,
     isAddingToCart: addCartMutation.isPending,
     isUpdatingCart: updateCartMutation.isPending,
     isDeletingFromCart: deleteCartMutation.isPending,

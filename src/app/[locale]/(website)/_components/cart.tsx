@@ -19,7 +19,6 @@ type CartProps = {
   setIsCartOpen: (isCartOpen: boolean) => void;
   cartLength: number;
   cartItems: CartItemType[];
-  isFetchingCart: boolean;
 };
 
 export default function Cart({
@@ -27,7 +26,6 @@ export default function Cart({
   setIsCartOpen,
   cartLength,
   cartItems,
-  isFetchingCart,
 }: CartProps) {
   const locale = useLocale();
   const { t } = getTranslator(locale);
@@ -37,8 +35,6 @@ export default function Cart({
     decrementQuantity,
     removeFromCart,
     isItemLoading,
-    isUpdatingCart,
-    isDeletingFromCart,
   } = useCartOperations(t);
 
   const subtotal = useMemo(() => {
@@ -92,8 +88,6 @@ export default function Cart({
   const handleRemove = (id: number, variation_id: number) => {
     removeFromCart(id, variation_id, t("cart.itemRemoved"));
   };
-
-  const isCartLoading = isUpdatingCart || isDeletingFromCart;
 
   return (
     <aside
@@ -221,7 +215,7 @@ export default function Cart({
                           size="sm"
                           className="p-0 rounded-s-sm border border-(--main-color) rounded-e-none"
                           onClick={() => handleDecrease(item)}
-                          disabled={isLoading || isFetchingCart}
+                          disabled={isLoading}
                           aria-label="Decrease quantity"
                         >
                           {isLoading ? (
@@ -241,7 +235,6 @@ export default function Cart({
                           onClick={() => handleIncrease(item)}
                           disabled={
                             isLoading ||
-                            isFetchingCart ||
                             item.quantity >=
                               item.product_variation.stock_quantity
                           }
@@ -257,7 +250,7 @@ export default function Cart({
 
                       <button
                         className="text-red-500 cursor-pointer text-sm hover:underline flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
-                        disabled={isLoading || isFetchingCart}
+                        disabled={isLoading}
                         onClick={() =>
                           handleRemove(item.id, item.product_variation.id)
                         }

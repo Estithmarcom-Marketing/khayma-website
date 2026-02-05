@@ -17,7 +17,7 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
       <body className={bukra.variable} suppressHydrationWarning>
-        <NextTopLoader color="#F87317" showSpinner={false} />
+        <NextTopLoader color="#3a94cc" showSpinner={false} />
         <ClientProviders>
           <main>{children}</main>
         </ClientProviders>

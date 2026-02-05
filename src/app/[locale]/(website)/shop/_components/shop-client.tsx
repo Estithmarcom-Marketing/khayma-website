@@ -379,6 +379,7 @@ export default function ShopClient() {
         <Select value={sortType} onValueChange={handleSortChange}>
           <SelectTrigger
             dir={locale === "ar" ? "rtl" : "ltr"}
+            aria-label={locale === "ar" ? "ترتيب حسب" : "sort by"}
             className="w-60 truncate cursor-pointer text-[12px] bg-white shadow-none focus-visible:ring-0 outline:none text-[#666]"
           >
             <div className="flex gap-2 items-center">

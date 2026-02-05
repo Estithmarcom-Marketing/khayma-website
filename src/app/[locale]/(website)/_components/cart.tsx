@@ -251,6 +251,7 @@ export default function Cart({
                       <button
                         className="text-red-500 cursor-pointer text-sm hover:underline flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
                         disabled={isLoading}
+                        aria-label={locale === "en" ? "remove item" : "حذف المنتج"}
                         onClick={() =>
                           handleRemove(item.id, item.product_variation.id)
                         }

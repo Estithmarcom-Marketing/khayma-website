@@ -89,9 +89,9 @@ export default function Reviews({
         ) : (
           <>
             <button className="bg-gray-50 w-full lg:w-auto flex flex-col gap-4 hover:bg-gray-100 rounded-lg py-10 px-30">
-              <h3 className="font-bold text-6xl">
+              <h6 className="font-bold text-6xl">
                 {ratingStatistics.averageRating.toFixed(1)}
-              </h3>
+              </h6>
               <ul className="flex gap-2 justify-center items-center">
                 {RenderStars(ratingStatistics.averageRating, "large")}
               </ul>

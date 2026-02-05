@@ -118,7 +118,9 @@ export default function ProductDetailsClient({
     mutationFn: (id: number) => addFavouriteItem(Axios, id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
-      await queryClient.invalidateQueries({ queryKey: ["product", productSlug] });
+      await queryClient.invalidateQueries({
+        queryKey: ["product", productSlug],
+      });
       toast.success(t("product.addToFavSuccessfully"));
     },
     onError: () => {
@@ -418,6 +420,7 @@ export default function ProductDetailsClient({
               </div>
               <button
                 onClick={() => handleFavorite(product.id)}
+                aria-label={locale === "ar" ? "المفضلة" : "favorite"}
                 disabled={
                   removeFavoriteMutation.isPending ||
                   addFavoriteMutation.isPending
@@ -511,6 +514,8 @@ export default function ProductDetailsClient({
                     <li key={color.id}>
                       <button
                         onClick={() => handleColorSelect(color.id)}
+                        // aria-label={RenderElementLocale("name", locale, color)}
+                        aria-label="1"
                         disabled={!isAvailable}
                         className={`w-8 h-8 rounded-full border-2 transition-all ${
                           isSelected
@@ -521,7 +526,6 @@ export default function ProductDetailsClient({
                         }`}
                         style={{ backgroundColor: color.code }}
                         title={RenderElementLocale("name", locale, color)}
-                        aria-label={RenderElementLocale("name", locale, color)}
                       >
                         {isSelected && (
                           <svg
@@ -585,11 +589,7 @@ export default function ProductDetailsClient({
                     className="w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     aria-label="Decrease quantity"
                   >
-                    {isCartLoading ? (
-                      <Spinner />
-                    ) : (
-                      <Minus size={18} />
-                    )}
+                    {isCartLoading ? <Spinner /> : <Minus size={18} />}
                   </button>
 
                   <div className="flex-1 h-full flex items-center justify-center text-xl font-bold text-gray-900">
@@ -605,11 +605,7 @@ export default function ProductDetailsClient({
                     className="w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     aria-label="Increase quantity"
                   >
-                    {isCartLoading ? (
-                      <Spinner />
-                    ) : (
-                      <Plus size={18} />
-                    )}
+                    {isCartLoading ? <Spinner /> : <Plus size={18} />}
                   </button>
                 </div>
               ) : (

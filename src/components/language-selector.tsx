@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/select"
 import Flag_AR from "./flags/flag_ar"
 import Flag_EN from "./flags/flag_en"
+import { useLocale } from "@/hooks/use-locale"
 
 const LANGUAGES = [
   {
@@ -31,6 +32,7 @@ interface LanguageSelectorProbs {
 
 export function LanguageSelector({width}: LanguageSelectorProbs) {
   const router = useRouter()
+  const locale = useLocale()
   const pathname = usePathname()
   const [isLoading, setIsLoading] = useState(false)
 
@@ -54,6 +56,7 @@ export function LanguageSelector({width}: LanguageSelectorProbs) {
     <Select value={currentLocale} onValueChange={handleLanguageChange}>
       <SelectTrigger
         className={`focus-visible:ring-0 text-[11px] bg-white text-[#666] shadow-none ${width === "full" ? "w-full" : "w-fit border-none"}`}
+        aria-label={locale == "en" ? "Lang select" : "اختيار اللغة"}
         disabled={isLoading}
       >
         <SelectValue />

@@ -117,10 +117,10 @@ export default function ProductDetailsClient({
 
   const addFavoriteMutation = useMutation({
     mutationFn: (id: number) => addFavouriteItem(Axios, id),
-    onSuccess: () => {
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
+      await queryClient.invalidateQueries({ queryKey: ["product", productSlug] });
       toast.success(t("product.addToFavSuccessfully"));
-      queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
-      queryClient.invalidateQueries({ queryKey: ["product", productSlug] });
     },
     onError: () => {
       toast.error(t("error"));
@@ -129,10 +129,12 @@ export default function ProductDetailsClient({
 
   const removeFavoriteMutation = useMutation({
     mutationFn: (id: number) => removeFavouriteItem(Axios, id),
-    onSuccess: () => {
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
+      await queryClient.invalidateQueries({
+        queryKey: ["product", productSlug],
+      });
       toast.success(t("product.removeFromFavSuccessfully"));
-      queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
-      queryClient.invalidateQueries({ queryKey: ["product", productSlug] });
     },
     onError: () => {
       toast.error(t("error"));
@@ -141,11 +143,11 @@ export default function ProductDetailsClient({
 
   const addReminderMutation = useMutation({
     mutationFn: (variationId: number) => addProductReminder(Axios, variationId),
-    onSuccess: () => {
-      toast.success(t("product.reminderAdded"));
-      queryClient.invalidateQueries({
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
         queryKey: queryKeys.productReminders(),
       });
+      toast.success(t("product.reminderAdded"));
     },
     onError: () => {
       toast.error(t("error"));
@@ -155,11 +157,11 @@ export default function ProductDetailsClient({
   const removeReminderMutation = useMutation({
     mutationFn: (variationId: number) =>
       removeProductReminder(Axios, variationId),
-    onSuccess: () => {
-      toast.success(t("product.reminderRemoved"));
-      queryClient.invalidateQueries({
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
         queryKey: queryKeys.productReminders(),
       });
+      toast.success(t("product.reminderRemoved"));
     },
     onError: () => {
       toast.error(t("error"));
@@ -688,7 +690,10 @@ export default function ProductDetailsClient({
       </div>
 
       <div>
-        <SimilarProducts invalidate={["related", product.id]} products={relatedProducts} />
+        <SimilarProducts
+          invalidate={["related", product.id]}
+          products={relatedProducts}
+        />
       </div>
     </div>
   );

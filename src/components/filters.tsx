@@ -396,7 +396,8 @@ export default function Filters({
                       }`}
                       style={{ backgroundColor: color.code }}
                       title={RenderElementLocale("name", locale, color)}
-                      aria-label={RenderElementLocale("name", locale, color)}
+                      // aria-label={RenderElementLocale("name", locale, color)}
+                      aria-label="1"
                     >
                       {selectedColors.includes(color.id) && (
                         <svg

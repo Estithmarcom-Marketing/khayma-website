@@ -67,7 +67,6 @@ export default function SelectVariationDialog({
     incrementQuantity,
     decrementQuantity,
     isAddingToCart,
-    isFetchingCart,
     isUpdatingCart,
     isDeletingFromCart,
   } = useCartOperations(t);
@@ -470,11 +469,11 @@ export default function SelectVariationDialog({
               <div className="flex items-center w-full h-12 border border-(--main-hover-color) rounded-md overflow-hidden">
                 <button
                   onClick={handleDecrement}
-                  disabled={isCartLoading || isFetchingCart}
+                  disabled={isCartLoading}
                   className="w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   aria-label="Decrease quantity"
                 >
-                  {isCartLoading || isFetchingCart ? (
+                  {isCartLoading ? (
                     <Spinner />
                   ) : (
                     <Minus size={18} />
@@ -489,13 +488,12 @@ export default function SelectVariationDialog({
                   onClick={handleIncrement}
                   disabled={
                     isCartLoading ||
-                    isFetchingCart ||
                     cartQuantity >= (selectedVariation?.stock_quantity ?? 0)
                   }
                   className="w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   aria-label="Increase quantity"
                 >
-                  {isCartLoading || isFetchingCart ? (
+                  {isCartLoading ? (
                     <Spinner />
                   ) : (
                     <Plus size={18} />
@@ -505,11 +503,11 @@ export default function SelectVariationDialog({
             ) : (
               <Button
                 onClick={handleAddToCart}
-                disabled={isCartLoading || isFetchingCart}
+                disabled={isCartLoading}
                 className="w-full h-12 text-lg"
                 size="lg"
               >
-                {isCartLoading || isFetchingCart ? (
+                {isCartLoading ? (
                   <Spinner />
                 ) : (
                   <>

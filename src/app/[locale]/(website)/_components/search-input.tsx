@@ -93,6 +93,7 @@ export default function SearchInput() {
       <Link
         className="py-2 h-full flex justify-center items-center px-5 bg-(--main-color) w-fit rounded-e-full border-s-transparent duration-300 hover:bg-(--main-hover-color) absolute end-0 top-0 border"
         href={`/shop?search=${encodeURIComponent(searchQuery)}`}
+        aria-label={locale === "ar" ? "بحث" : "search"}
         onClick={() => setShowDropdown(false)}
       >
         <Search className="text-white" size={18} />

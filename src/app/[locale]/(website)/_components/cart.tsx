@@ -85,6 +85,8 @@ export default function Cart({
     );
   };
 
+  console.log(cartItems[0].product_variation);
+
   const handleRemove = (id: number, variation_id: number) => {
     removeFromCart(id, variation_id, t("cart.itemRemoved"));
   };

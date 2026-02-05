@@ -156,6 +156,7 @@ export default function Filters({
   }
 
   const activeFiltersCount = getActiveFiltersCount()
+  console.log(colors[0].name_ar);
 
   return (
     <div
@@ -349,6 +350,7 @@ export default function Filters({
                     onMouseEnter={() => setHoveredRating(star)}
                     onMouseLeave={() => setHoveredRating(0)}
                     className="focus:outline-none cursor-pointer"
+                    aria-label={locale === "en" ? `rating ${star}` : `تقييم ${star}`}
                   >
                     <svg
                       className={`w-6 h-6 transition-colors ${

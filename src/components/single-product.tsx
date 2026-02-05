@@ -110,7 +110,7 @@ export default function SingleProduct({ product, invalidate }: { product?: Produ
 
   return (
     <>
-      <div className="group relative overflow-hidden rounded-2xl bg-white border border-gray-100 hover:border-gray-200 transition-all duration-500 hover:shadow-2xl hover:shadow-gray-200/50">
+      <div className="group relative overflow-hidden rounded-2xl bg-white border border-gray-100 hover:border-gray-200 transition-all duration-500 hover:shadow-2xl hover:shadow-gray-200/50 flex flex-col h-full">
         {/* Image Container with Overlay Effects */}
         <Link
           href={`/product-details/${RenderElementLocale("slug", locale, product)}`}
@@ -179,7 +179,7 @@ export default function SingleProduct({ product, invalidate }: { product?: Produ
           )}
         </button>
 
-        <div className="p-5 space-y-3">
+        <div className="p-5 space-y-3 flex flex-col grow">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[10px] font-medium px-2.5 py-1 bg-linear-to-r from-gray-100 to-gray-50 text-gray-700 rounded-full border border-gray-200">
               <Package size={10} />
@@ -268,12 +268,11 @@ export default function SingleProduct({ product, invalidate }: { product?: Produ
               </div>
             </div>
           )}
-
-          {/* Action Button */}
+          <div className="grow"></div>
           <Button
             onClick={handleAddToCartClick}
             disabled={!hasStock}
-            className="w-full h-12 disabled:cursor-not-allowed"
+            className="w-full h-12 disabled:cursor-not-allowed mt-auto"
           >
             {hasStock ? t("product.addToCart") : t("product.outofstock")}
           </Button>

@@ -51,8 +51,8 @@
   --main-hover-color: #e55b00;
   --main-light-color: #FFEDD4;
   --main-more-light-color: #FAF3EC; */
-  --main-color: #3A94CC;
-  --main-hover-color: #2F7FB0;
+  --main-color: #3a94cc;
+  --main-hover-color: #2f7fb0;
   --main-light-color: rgb(163, 199, 216);
   --main-more-light-color: #e7f3fb;
   --radius: 0.625rem;
@@ -163,10 +163,22 @@ body {
   }
 }
 
-.special-grid{
+.special-grid {
   display: grid;
   gap: 20px;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(250, 1fr));
+}
+
+@media (max-width: 1536) {
+  .special-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+}
+
+@media (max-width: 368px) {
+  .special-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));
+  }
 }
 
 @media (max-width: 340px) {
@@ -175,18 +187,19 @@ body {
   }
 }
 
-.swiper-pagination-bullet-active{
+.swiper-pagination-bullet-active {
   background-color: var(--main-color) !important;
   width: 20px !important;
   border-radius: 5px !important;
 }
 
 .image-gallery-thumbnail:hover {
-  border: 4px solid var(--main-color) !important
+  border: 4px solid var(--main-color) !important;
 }
 
-.image-gallery-thumbnail.active, .image-gallery-thumbnail:focus {
-  border: 4px solid var(--main-color) !important
+.image-gallery-thumbnail.active,
+.image-gallery-thumbnail:focus {
+  border: 4px solid var(--main-color) !important;
 }
 
 .image-gallery-right-nav {
@@ -207,12 +220,6 @@ body {
 
 .image-gallery-left-nav:hover {
   color: var(--main-color) !important;
-}
-
-@media (max-width: 768px) {
-  .special-grid{
-    grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));
-  }
 }
 
 @layer base {

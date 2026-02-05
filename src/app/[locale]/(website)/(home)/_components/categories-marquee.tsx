@@ -39,7 +39,7 @@ export default function CategoriesMarquee({categories}: {categories: CategoryTyp
             <MarqueeItem>
               <Link
                 href={`/shop?categories%5B%5D=${category.id}`}
-                className="flex flex-col gap-2 mx-16 items-center"
+                className="flex flex-col gap-2 mx-8 items-center"
                 key={index}
               >
                 <div className="rounded-full bg-(--main-color) gap-2 px-6 py-6 shadow-sm">

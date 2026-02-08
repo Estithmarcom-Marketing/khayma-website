@@ -92,7 +92,7 @@ export default function SearchInput() {
       />
       <Link
         className="py-2 h-full flex justify-center items-center px-5 bg-(--main-color) w-fit rounded-e-full border-s-transparent duration-300 hover:bg-(--main-hover-color) absolute end-0 top-0 border"
-        href={`/shop?search=${encodeURIComponent(searchQuery)}`}
+        href={`${searchQuery.trim() ? `/shop?search=${encodeURIComponent(searchQuery)}` : `/shop`}`}
         aria-label={locale === "ar" ? "بحث" : "search"}
         onClick={() => setShowDropdown(false)}
       >
@@ -132,11 +132,11 @@ export default function SearchInput() {
                     <ul className="flex gap-2 mt-1">{RenderStars(product.rating.average, "small")}</ul>
                     <div className="flex items-end gap-2">
                       <p className="text-sm text-(--main-color) font-semibold mt-1">
-                        {product.price - product.offer}{" "}
+                        {product.price - (product.offer || 0)}{" "}
                         {t("currency") || "ريال"}
                       </p>
-                      {product.offer && (
-                        <del className="text-[11px] text-gray-900 font-semibold mt-1">
+                      {true && (
+                        <del className="text-[11px] text-[#666] font-semibold mt-1">
                           {product.price} {t("currency") || "ريال"}
                         </del>
                       )}

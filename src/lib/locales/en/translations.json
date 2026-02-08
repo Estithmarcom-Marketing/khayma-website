@@ -251,7 +251,7 @@
   "tent-detailing.detailsPlaceholder": "A detailed description of the tent",
   "tent-detailing.images": "Tent images",
   "tent-detailing.uploadPlaceholder": "Click to upload or drag and drop",
-  "tent-detailing.uploadHint": "PNG, JPG up to 10MB (max 3 images)",
+  "tent-detailing.uploadHint": "PNG, JPG up to 10MB",
   "tent-detailing.submit": "Submit Request",
   "tent-detailing.submitting": "Submitting...",
   "tent-detailing.successful": "Your request sent successfully"

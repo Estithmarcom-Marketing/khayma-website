@@ -251,7 +251,7 @@
   "tent-detailing.detailsPlaceholder": "وصف تفصيلي للخيمة",
   "tent-detailing.images": "صور الخيمة",
   "tent-detailing.uploadPlaceholder": "اضغط للرفع أو اسحب وأفلت",
-  "tent-detailing.uploadHint": "PNG، JPG حتى 10 ميجابايت (بحد أقصى 3 صور)",
+  "tent-detailing.uploadHint": "PNG، JPG حتى 10 ميجابايت",
   "tent-detailing.submit": "إرسال الطلب",
   "tent-detailing.submitting": "جاري الإرسال...",
   "tent-detailing.successful": "تم ارسال الطلب بنجاح"

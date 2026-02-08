@@ -20,6 +20,7 @@ import { markAllRead } from "@/lib/apis/notificationsClient";
 import useAxios from "@/hooks/use-axios";
 import { useState, useEffect } from "react";
 import LoadMoreButton from "@/components/load-more-button";
+import { RenderElementLocale } from "@/helper/render-element-locale";
 
 export default function NotificationMenu({
   notificationsData,
@@ -111,14 +112,14 @@ export default function NotificationMenu({
                         <div>
                           <div className="flex items-center gap-2 mb-1">
                             <h4 className="text-sm font-medium truncate">
-                              {notification.title}
+                              {RenderElementLocale("title", locale, notification)}
                             </h4>
                             {!notification.is_read && (
                               <span className="w-2 h-2 bg-(--main-color) rounded-full shrink-0" />
                             )}
                           </div>
                           <p className="text-xs text-gray-600 mb-1 line-clamp-2">
-                            {notification.body}
+                            {RenderElementLocale("body", locale, notification)}
                           </p>
                         </div>
                         <span className="text-xs text-gray-400">

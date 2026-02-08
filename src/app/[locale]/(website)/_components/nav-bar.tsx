@@ -96,7 +96,7 @@ export default function NavBar() {
     },
     {
       title: t("sidebar.tentDetailing"),
-      url: "/tent-detailing",
+      url: "/tent-customization",
       icon: Tent,
     },
     {

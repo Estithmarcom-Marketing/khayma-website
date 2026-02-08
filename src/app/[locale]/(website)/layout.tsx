@@ -26,9 +26,11 @@ export default async function LocaleLayout({
   return (
     <ClientLayoutHome>
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <NavBar />
-        <div className="pb-10">{children}</div>
-        <Footer />
+        <div className="min-h-screen flex flex-col">
+          <NavBar />
+          <div className="pb-10 flex-1">{children}</div>
+          <Footer />
+        </div>
       </HydrationBoundary>
     </ClientLayoutHome>
   );

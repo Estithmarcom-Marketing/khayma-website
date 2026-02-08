@@ -514,8 +514,7 @@ export default function ProductDetailsClient({
                     <li key={color.id}>
                       <button
                         onClick={() => handleColorSelect(color.id)}
-                        // aria-label={RenderElementLocale("name", locale, color)}
-                        aria-label="1"
+                        aria-label={RenderElementLocale("name", locale, color)}
                         disabled={!isAvailable}
                         className={`w-8 h-8 rounded-full border-2 transition-all ${
                           isSelected
@@ -639,9 +638,9 @@ export default function ProductDetailsClient({
                 </span>
                 {selectedVariation.stock_quantity > 0 &&
                   selectedVariation.stock_quantity < 10 && (
-                    <span className="ml-4">
-                      ({selectedVariation.stock_quantity}{" "}
-                      {t("product.onlyLeft")})
+                    <span className="mt-1 block">
+                      {selectedVariation.stock_quantity}{" "}
+                      {t("product.onlyLeft")}
                     </span>
                   )}
               </div>

@@ -96,7 +96,7 @@ export default function NavBar() {
     },
     {
       title: t("sidebar.tentDetailing"),
-      url: "/",
+      url: "/tent-detailing",
       icon: Tent,
     },
     {
@@ -167,7 +167,7 @@ export default function NavBar() {
                         className="cursor-pointer text-[12px] flex items-center gap-2"
                       >
                         <Package size={16} />
-                        <span>{t("myPurchases") || "My Purchases"}</span>
+                        <span>{t("myOrders") || "My Orders"}</span>
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />

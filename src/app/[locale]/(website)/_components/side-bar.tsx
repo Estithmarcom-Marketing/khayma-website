@@ -50,8 +50,7 @@ export default function WebsiteSideBar({
         className="border-e"
       >
         <SidebarHeader>
-          <Link
-            href={`/`}
+          <div
             className="sidebarLogoDisplay justify-between relative w-full h-20 items-center"
           >
             <Image
@@ -60,7 +59,7 @@ export default function WebsiteSideBar({
               fill
               className="object-contain"
             />
-          </Link>
+          </div>
         </SidebarHeader>
 
         <SidebarContent className="px-2">
@@ -147,7 +146,7 @@ export default function WebsiteSideBar({
                           href={`/orders`}
                         >
                           <Package />
-                          <span>{t("myPurchases")}</span>
+                          <span>{t("myOrders")}</span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>

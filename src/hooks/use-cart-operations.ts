@@ -6,7 +6,7 @@ import {
   addCartItem,
   updateCartItem,
   deleteCartItem,
-} from "@/lib/apis/cart";
+} from "@/lib/apis/cartClient";
 import { useCartStore } from "@/store/cart";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
 import { useUserCart } from "@/lib/queries/useUserCart";
@@ -62,7 +62,11 @@ export function useCartOperations(
   const removeItem = useCartStore((state) => state.removeItem);
 
   const { data: user, isLoading: isLoadingUser } = useCurrentUser();
-  const { data: cart, isLoading: isLoadingCart, isFetching: isFetchingCart } = useUserCart();
+  const {
+    data: cart,
+    isLoading: isLoadingCart,
+    isFetching: isFetchingCart,
+  } = useUserCart();
 
   const addCartMutation = useMutation({
     mutationFn: (values: {

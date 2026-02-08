@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProfileServer } from "./lib/apis/auth";
+import { getCartServer } from "./lib/apis/cart";
 
 const SUPPORTED_LOCALES = ["ar", "en"];
 const DEFAULT_LOCALE = "ar";
@@ -79,6 +80,13 @@ export async function proxy(request: NextRequest) {
     if (pathWithoutLocale.startsWith("/checkout")) {
       try {
         await getProfileServer();
+        const cart = await getCartServer();
+        if(cart.length === 0){
+          const url = request.nextUrl.clone();
+          url.pathname = `/`;
+          const response = NextResponse.redirect(url);
+          return response;
+        }
       } catch (error: any) {
         const url = request.nextUrl.clone();
         url.pathname = `/${locale}/login`;

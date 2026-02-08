@@ -170,7 +170,7 @@ export default function Filters({
               {t("filters.title")}
             </h2>
             {activeFiltersCount > 0 && (
-              <span className="px-2 py-0.5 text-xs font-medium bg-(--main-light-color) text-(--main-color) rounded-full">
+              <span className="px-2 py-0.5 text-xs font-medium bg-(--main-more-light-color) text-(--main-color) rounded-full">
                 {activeFiltersCount}
               </span>
             )}

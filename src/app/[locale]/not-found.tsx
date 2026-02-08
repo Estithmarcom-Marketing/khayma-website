@@ -12,10 +12,10 @@ export default async function NotFound() {
   return (
     <div className="flex flex-col bg-(--main-more-light-color) items-center relative justify-center px-4 py-20 min-h-screen">
       <div className="absolute end-[70%] top-[20%]">
-        <TentTree color="#E4DFDC" size={100} />
+        <TentTree className="text-(--main-light-color)" size={100} />
       </div>
       <div className="absolute start-[70%] bottom-[20%]">
-        <Compass color="#E4DFDC" size={80} />
+        <Compass className="text-(--main-light-color)" size={80} />
       </div>
       <div className="relative z-10 flex flex-col items-center justify-center px-4 py-20">
         <h1 className="text-8xl sm:text-9xl font-bold text-(--main-color) mb-4">404</h1>

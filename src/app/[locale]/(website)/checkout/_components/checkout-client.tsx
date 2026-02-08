@@ -3,7 +3,6 @@
 import { getTranslator } from "@/lib/i18n";
 import { useLocale } from "@/hooks/use-locale";
 import { Home, Plus } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useUserCart } from "@/lib/queries/useUserCart";
 import SpecialBreadCrumb from "@/components/bread-crumb-component";
@@ -13,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import Flag_AR from "@/components/flags/flag_ar";
 import { getAddresses } from "@/lib/apis/address";
 import useAxios from "@/hooks/use-axios";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import AddressDialog from "@/components/address-dialog";
 import {
   getCalculations,
@@ -31,6 +30,7 @@ import {
 import Spinner from "@/components/spinner";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { queryKeys } from "@/lib/queries/queryKeys";
 
 export default function CheckoutClient() {
   const locale = useLocale();
@@ -38,10 +38,9 @@ export default function CheckoutClient() {
   const Axios = useAxios();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
-
+  const queryClient = useQueryClient()
   const { data: cartItems, isLoading: isLoadingCart } = useUserCart();
   const { data: user, isLoading: isUserLoading } = useCurrentUser();
-
   const { data: addresses, isLoading: isLoadingAddresses } = useQuery({
     queryKey: ["currentUser", "addresses"],
     queryFn: () => getAddresses(Axios),
@@ -143,6 +142,7 @@ export default function CheckoutClient() {
     }) => makeOrder(Axios, values),
     onSuccess: () => {
       toast.success(t("checkout.successfully"))
+      queryClient.invalidateQueries({queryKey: queryKeys.cart()})
     },
     onError: () => {
       toast.error(t("error"))

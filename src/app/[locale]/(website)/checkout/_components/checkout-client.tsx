@@ -13,9 +13,14 @@ import { Input } from "@/components/ui/input";
 import Flag_AR from "@/components/flags/flag_ar";
 import { getAddresses } from "@/lib/apis/address";
 import useAxios from "@/hooks/use-axios";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import AddressDialog from "@/components/address-dialog";
-import { getDeliveryMethods, getPaymentsMethods } from "@/lib/apis/checkout";
+import {
+  getCalculations,
+  getDeliveryMethods,
+  getPaymentsMethods,
+  makeOrder,
+} from "@/lib/apis/checkout";
 import { RenderElementLocale } from "@/helper/render-element-locale";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,6 +28,9 @@ import {
   CheckoutFormData,
   checkoutSchema,
 } from "@/lib/schemas/checkout.schema";
+import Spinner from "@/components/spinner";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
 export default function CheckoutClient() {
   const locale = useLocale();
@@ -59,6 +67,10 @@ export default function CheckoutClient() {
     },
   );
 
+  const calculationsMutation = useMutation({
+    mutationFn: (data: CheckoutFormData) => getCalculations(Axios, data),
+  });
+
   const {
     register,
     handleSubmit,
@@ -69,8 +81,8 @@ export default function CheckoutClient() {
   } = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
-      name: "",
-      email: "",
+      // name: "",
+      // email: "",
       address_id: 0,
       delivery_method_id: 0,
       payment_method_id: 0,
@@ -81,12 +93,13 @@ export default function CheckoutClient() {
   const selectedAddressId = watch("address_id");
   const selectedDeliveryMethodId = watch("delivery_method_id");
   const selectedPaymentMethodId = watch("payment_method_id");
+  const promoCode = watch("promo_code");
 
   useEffect(() => {
     if (user) {
       reset({
-        name: user.name || "",
-        email: user.email || "",
+        // name: user.name || "",
+        // email: user.email || "",
         address_id: 0,
         delivery_method_id: 0,
         payment_method_id: 0,
@@ -121,6 +134,35 @@ export default function CheckoutClient() {
     }
   }, [paymentMethods, selectedPaymentMethodId, setValue]);
 
+  const makeOrderMutation = useMutation({
+    mutationFn: (values: {
+      address_id: number;
+      delivery_method_id: number;
+      payment_method_id: number;
+      promo_code?: string | undefined;
+    }) => makeOrder(Axios, values),
+    onSuccess: () => {
+      toast.success(t("checkout.successfully"))
+    },
+    onError: () => {
+      toast.error(t("error"))
+    }
+  });
+
+  useEffect(() => {
+    if (
+      selectedAddressId !== 0 &&
+      selectedDeliveryMethodId !== 0 &&
+      selectedPaymentMethodId !== 0
+    ) {
+      calculationsMutation.mutate({
+        address_id: selectedAddressId,
+        delivery_method_id: selectedDeliveryMethodId,
+        payment_method_id: selectedPaymentMethodId,
+      });
+    }
+  }, [selectedAddressId, selectedDeliveryMethodId, selectedPaymentMethodId]);
+
   const subtotal = useMemo(() => {
     return cartItems?.reduce((acc, item) => {
       const price = item.product_variation.offer
@@ -131,7 +173,7 @@ export default function CheckoutClient() {
   }, [cartItems]);
 
   const onSubmit = (data: CheckoutFormData) => {
-    console.log("Checkout data:", data);
+    makeOrderMutation.mutate(data);
   };
 
   if (
@@ -212,6 +254,12 @@ export default function CheckoutClient() {
     setIsDialogOpen(true);
   };
 
+  const calculatedSubtotal =
+    calculationsMutation.data?.subtotal ?? subtotal ?? 0;
+  const calculatedShipping = calculationsMutation.data?.shipping ?? 0;
+  const calculatedDiscount = calculationsMutation.data?.discount ?? 0;
+  const calculatedTotal = calculationsMutation.data?.total ?? subtotal ?? 0;
+
   return (
     <div>
       <SpecialBreadCrumb locale={locale} />
@@ -261,15 +309,15 @@ export default function CheckoutClient() {
                     <Input
                       id="name"
                       type="text"
-                      {...register("name")}
+                      // {...register("name")}
                       className="w-full bg-white"
                       placeholder={t("account.info.name.placeholder")}
                     />
-                    {errors.name && (
+                    {/* {errors.name && (
                       <p className="text-red-500 text-xs mt-1">
                         {t(errors.name.message as any)}
                       </p>
-                    )}
+                    )} */}
                   </div>
                 </div>
                 <div className="md:w-1/2 mt-4">
@@ -282,15 +330,15 @@ export default function CheckoutClient() {
                   <Input
                     id="email"
                     type="text"
-                    {...register("email")}
+                    // {...register("email")}
                     className="w-full bg-white"
                     placeholder={t("account.info.email.placeholder")}
                   />
-                  {errors.email && (
+                  {/* {errors.email && (
                     <p className="text-red-500 text-xs mt-1">
                       {t(errors.email.message as any)}
                     </p>
-                  )}
+                  )} */}
                 </div>
               </section>
 
@@ -387,53 +435,102 @@ export default function CheckoutClient() {
           />
 
           {/* Order Summary */}
-          <div className="lg:col-span-1">
-            <div className="mb-2 border rounded-lg p-5 bg-white shadow-sm">
-              <Input
-                type="text"
-                {...register("promo_code")}
-                className="w-full bg-white"
-                placeholder={t("checkout.promoCode.placeholder")}
-              />
-            </div>
-            <div className="border rounded-lg p-5 bg-white shadow-sm sticky top-4">
-              <h2 className="text-lg font-semibold text-gray-800 mb-4">
-                {t("cart.summary")}
-              </h2>
-
-              <div className="space-y-3 mb-4">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">{t("cart.subtotal")}</span>
-                  <span className="font-semibold text-gray-800">
-                    {subtotal} {t("currency")}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">{t("cart.shipping")}</span>
-                  <span className="text-gray-500 text-xs">
-                    {t("cart.shippingCalculated")}
-                  </span>
-                </div>
-
-                <div className="border-t pt-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-gray-800">
-                      {t("cart.total")}
-                    </span>
-                    <span className="text-lg font-bold text-gray-800">
-                      {subtotal} {t("currency")}
-                    </span>
-                  </div>
+          <div className="lg:col-span-1 ">
+            <div className="sticky top-4">
+              <div className="mb-2 border rounded-lg p-5 bg-white shadow-sm">
+                <div className="flex gap-2">
+                  <Input
+                    type="text"
+                    {...register("promo_code")}
+                    className="w-full bg-white"
+                    placeholder={t("checkout.promoCode.placeholder")}
+                  />
+                  <button
+                    type="button"
+                    disabled={calculationsMutation.isPending}
+                    onClick={() => {
+                      if (
+                        selectedAddressId !== 0 &&
+                        selectedDeliveryMethodId !== 0 &&
+                        selectedPaymentMethodId !== 0
+                      ) {
+                        calculationsMutation.mutate({
+                          address_id: selectedAddressId,
+                          delivery_method_id: selectedDeliveryMethodId,
+                          payment_method_id: selectedPaymentMethodId,
+                          promo_code: promoCode,
+                        });
+                      }
+                    }}
+                    className="px-6 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap text-sm font-semibold text-white bg-(--main-color) rounded-lg hover:bg-(--main-hover-color) transition-colors"
+                  >
+                    {calculationsMutation.isPending ? (
+                      <Spinner />
+                    ) : (
+                      t("cart.verifypromo")
+                    )}
+                  </button>
                 </div>
               </div>
+              <div className={`border rounded-lg p-5 relative shadow-sm`}>
+                <div
+                  className={`absolute ${calculationsMutation.isPending ? "" : "hidden"} w-full h-full bg-black rounded-lg top-0 left-0 opacity-30`}
+                ></div>
+                <div
+                  className={`absolute opacity-100 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 ${calculationsMutation.isPending ? "" : "hidden"}`}
+                >
+                  <Spinner size={40} />
+                </div>
+                <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                  {t("cart.summary")}
+                </h2>
 
-              <button
-                type="submit"
-                className="w-full cursor-pointer h-12 duration-300 text-center text-sm font-semibold text-white bg-(--main-color) rounded-lg py-3 hover:bg-(--main-hover-color)"
-              >
-                {t("checkout.payment")}
-              </button>
+                <div className="space-y-3 mb-4">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-gray-600">{t("cart.subtotal")}</span>
+                    <span className="font-semibold text-gray-800">
+                      {calculatedSubtotal} {t("currency")}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-gray-600">{t("cart.shipping")}</span>
+                    <span className="font-semibold text-gray-800">
+                      {calculatedShipping} {t("currency")}
+                    </span>
+                  </div>
+
+                  {calculatedDiscount > 0 && (
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-gray-600">
+                        {t("cart.discount")}
+                      </span>
+                      <span className="font-semibold text-green-600">
+                        -{calculatedDiscount} {t("currency")}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="border-t pt-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-gray-800">
+                        {t("cart.total")}
+                      </span>
+                      <span className="text-lg font-bold text-gray-800">
+                        {calculatedTotal} {t("currency")}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <Button
+                  type="submit"
+                  className="w-full h-12 disabled:cursor-not-allowed"
+                  disabled={makeOrderMutation.isPending}
+                >
+                  {makeOrderMutation.isPending ? <Spinner /> : t("checkout.payment")}
+                </Button>
+              </div>
             </div>
           </div>
         </div>

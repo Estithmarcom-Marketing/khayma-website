@@ -5,6 +5,8 @@ export const queryKeys = {
 
   favorites: () => [...queryKeys.currentUser, "favorites"] as const,
 
+  notifications: () => [...queryKeys.currentUser, "notifications"] as const,
+
   productReminders: () =>
     [...queryKeys.currentUser, "product-reminders"] as const,
 };

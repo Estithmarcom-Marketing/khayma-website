@@ -53,10 +53,10 @@ export async function proxy(request: NextRequest) {
         url.pathname = `/${locale}/login`;
         url.searchParams.set("redirect", "/account");
         const response = NextResponse.redirect(url);
-        response.cookies.delete({
-          name: "access_token",
-          path: "/",
-        });
+        // response.cookies.delete({
+        //   name: "access_token",
+        //   path: "/",
+        // });
         return response;
       }
     }
@@ -69,10 +69,10 @@ export async function proxy(request: NextRequest) {
         url.pathname = `/${locale}/login`;
         url.searchParams.set("redirect", "/wishlist");
         const response = NextResponse.redirect(url);
-        response.cookies.delete({
-          name: "access_token",
-          path: "/",
-        });
+        // response.cookies.delete({
+        //   name: "access_token",
+        //   path: "/",
+        // });
         return response;
       }
     }

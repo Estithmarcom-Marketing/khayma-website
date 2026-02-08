@@ -43,7 +43,7 @@ export default function CategoriesMarquee({categories}: {categories: CategoryTyp
                 key={index}
               >
                 <div className="rounded-full bg-(--main-color) gap-2 px-6 py-6 shadow-sm">
-                  <Tent size={30} className="text-white" />
+                  <Tent size={50} className="text-white" />
                 </div>
                 <span className="font-medium text-sm text-[#666]">
                   {RenderElementLocale("name", locale, category)}

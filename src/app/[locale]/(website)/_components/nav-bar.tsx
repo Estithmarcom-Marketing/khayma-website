@@ -41,6 +41,7 @@ import { queryKeys } from "@/lib/queries/queryKeys";
 import { toast } from "sonner";
 import Cookies from "js-cookie";
 import NotificationMenu from "./notification-menu";
+import { useUserNotifications } from "@/lib/queries/useUserNotifications";
 
 const LanguageSelector = dynamic(
   () =>
@@ -61,6 +62,7 @@ export default function NavBar() {
   const { data: user } = useCurrentUser();
   const { data: cart } = useUserCart();
   const { data: favorites } = useUserFavorites();
+  const { data: notifications } = useUserNotifications();
 
   const cartItems = user && cart ? cart : zustandCartItems;
   const cartLength = cartItems.length;
@@ -68,7 +70,7 @@ export default function NavBar() {
   const logoutMutation = useMutation({
     mutationFn: () => logout(Axios),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
+      queryClient.removeQueries({ queryKey: queryKeys.currentUser });
       window.location.reload();
       Cookies.remove("access_token")
     },
@@ -223,7 +225,7 @@ export default function NavBar() {
 
               <span className="text-[#666] text-sm">|</span>
 
-              <NotificationMenu />
+              <NotificationMenu notificationsData={notifications} />
 
               <div className="hidden sm:block">
                 <LanguageSelector />

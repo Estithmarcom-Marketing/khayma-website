@@ -143,6 +143,7 @@ export default function CheckoutClient() {
     onSuccess: () => {
       toast.success(t("checkout.successfully"))
       queryClient.invalidateQueries({queryKey: queryKeys.cart()})
+      queryClient.invalidateQueries({queryKey: queryKeys.notifications()})
     },
     onError: () => {
       toast.error(t("error"))

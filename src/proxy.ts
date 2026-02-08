@@ -61,6 +61,22 @@ export async function proxy(request: NextRequest) {
       }
     }
 
+    if (pathWithoutLocale.startsWith("/tent-detailing")) {
+      try {
+        await getProfileServer();
+      } catch (error: any) {
+        const url = request.nextUrl.clone();
+        url.pathname = `/${locale}/login`;
+        url.searchParams.set("redirect", "/tent-detailing");
+        const response = NextResponse.redirect(url);
+        // response.cookies.delete({
+        //   name: "access_token",
+        //   path: "/",
+        // });
+        return response;
+      }
+    }
+
     if (pathWithoutLocale.startsWith("/wishlist")) {
       try {
         await getProfileServer();

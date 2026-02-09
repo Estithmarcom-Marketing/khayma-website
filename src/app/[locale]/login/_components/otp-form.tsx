@@ -104,9 +104,9 @@ export default function OtpForm({ phone, onBack }: OtpFormProps) {
       }
 
       if (redirect) {
-        router.push(redirect);
+        router.replace(redirect);
       } else {
-        router.push(`/`);
+        router.replace(`/`);
       }
     },
   });

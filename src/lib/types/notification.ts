@@ -6,7 +6,7 @@ export interface NotificationItemType {
   title_em: string
   body_ar: string
   body_en: string
-  type: string
+  type: "order_placed" | "order_status_updated" | "product_back_in_stock"
   is_read: boolean
   created_at: string
 }

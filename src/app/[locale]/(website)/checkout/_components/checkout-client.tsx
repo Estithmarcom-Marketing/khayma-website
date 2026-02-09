@@ -145,8 +145,8 @@ export default function CheckoutClient() {
       queryClient.invalidateQueries({queryKey: queryKeys.cart()})
       queryClient.invalidateQueries({queryKey: queryKeys.notifications()})
     },
-    onError: () => {
-      toast.error(t("error"))
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || t("error"))
     }
   });
 

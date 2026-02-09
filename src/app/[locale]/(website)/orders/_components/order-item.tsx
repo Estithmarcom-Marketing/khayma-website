@@ -4,9 +4,12 @@ import { OrderItemType } from "@/lib/types/order";
 import { useLocale } from "@/hooks/use-locale";
 import { getTranslator } from "@/lib/i18n";
 import Link from "next/link";
-import OrderTimeline from "./order-time-line";
+import OrderTimeline from "../../../../../components/order-time-line";
 import { RenderElementLocale } from "@/helper/render-element-locale";
 import { formatDate } from "@/helper/format-date";
+import truncateText from "@/helper/truncate-text";
+import Image from "next/image";
+import image_placeholder from "@/assets/image_placeholder.jpg"
 
 interface OrderItemProps {
   order: OrderItemType;
@@ -18,7 +21,8 @@ export default function OrderItem({ order }: OrderItemProps) {
   const isRTL = locale === "ar";
 
   return (
-    <div
+    <Link
+      href={`/orders/${order.id}`}
       className="block bg-white rounded-lg border border-gray-200 p-6 transition-colors duration-200 hover:bg-gray-50"
     >
       {/* Order Header */}
@@ -31,11 +35,6 @@ export default function OrderItem({ order }: OrderItemProps) {
                 <p className="break-all">#{order.id}</p>
               </h3>
               <p className="text-sm text-gray-500">
-                {/* {new Date(order.created_at).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-US", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            })} */}
                 {formatDate(order.created_at, locale)}
               </p>
             </div>
@@ -59,19 +58,23 @@ export default function OrderItem({ order }: OrderItemProps) {
               {t("orders.items")}: {order.items.length}{" "}
               {order.items.length === 1 ? t("orders.item") : t("orders.items")}
             </p>
-            <div className="flex gap-2 flex-wrap">
-              {order.items.slice(0, 3).map((item, index) => (
-                <div
-                  key={index}
-                  className="text-xs bg-gray-100 px-3 py-1.5 rounded-full"
-                >
-                  {RenderElementLocale("name", locale, item.product)} x
-                  {item.quantity}
+            <div className="flex gap-2 items-center flex-wrap">
+              {order.items.slice(0, 4).map((item, index) => (
+                <div className="flex flex-col gap-2" key={index}>
+                  <div className="w-32 h-32 overflow-hidden bg-gray-200 rounded-md relative">
+                    <Image fill src={item.product?.images[0]?.url || image_placeholder} alt={item.product?.images[0]?.name || "image placeholder"} />
+                  </div>
+                  <div
+                    className="text-xs bg-gray-100 px-3 py-1.5 rounded-full"
+                  >
+                    {truncateText(RenderElementLocale("name", locale, item.product), 10)} x
+                    {item.quantity}
+                  </div>
                 </div>
               ))}
-              {order.items.length > 3 && (
+              {order.items.length > 4 && (
                 <div className="text-xs bg-gray-100 px-3 py-1.5 rounded-full text-gray-600">
-                  +{order.items.length - 3} {t("orders.more")}
+                  +{order.items.length - 4} {t("orders.more")}
                 </div>
               )}
             </div>
@@ -104,6 +107,6 @@ export default function OrderItem({ order }: OrderItemProps) {
           <OrderTimeline currentStatus={order.status} isRTL={isRTL} />
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

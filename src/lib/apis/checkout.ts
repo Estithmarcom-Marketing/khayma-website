@@ -4,6 +4,7 @@ import {
   DeliveryMethodType,
   PaymentMethodsType,
 } from "../types/checkout";
+import { ReceiptType } from "../types/receipt";
 
 export async function getDeliveryMethods(
   axiosInstance: AxiosInstance,
@@ -37,4 +38,12 @@ export async function makeOrder(
   },
 ): Promise<void> {
   return await axiosInstance.post("/orders", data);
+}
+
+export async function getReceipt(
+  axiosInstance: AxiosInstance,
+  id: string
+): Promise<ReceiptType> {
+  const res = await axiosInstance.get(`/orders/${id}/receipt`);
+  return res.data.data.receipt;
 }

@@ -22,7 +22,7 @@ export default function MostSaled() {
 
   return (
     <div>
-      <header className="flex gap-x-2 gap-y-10 flex-wrap justify-between items-center">
+      <header className="flex gap-x-2 mb-2 flex-wrap justify-between">
         <SpecialHeader title={t("bestSelling.title")} size="large" />
         <ShowAll link={`/`} />
       </header>

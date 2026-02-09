@@ -18,9 +18,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { markAllRead } from "@/lib/apis/notificationsClient";
 import useAxios from "@/hooks/use-axios";
-import { useState, useEffect } from "react";
-import LoadMoreButton from "@/components/load-more-button";
+import { useState, useEffect, useCallback } from "react";
 import { RenderElementLocale } from "@/helper/render-element-locale";
+import InfiniteScroll from "@/components/infinite-scroll";
 
 export default function NotificationMenu({
   notificationsData,
@@ -36,6 +36,7 @@ export default function NotificationMenu({
     NotificationItemType[]
   >([]);
   const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (notificationsData) {
@@ -54,17 +55,22 @@ export default function NotificationMenu({
     }
   };
 
-  const handleLoadMore = async (url: string) => {
+  const handleLoadMore = useCallback(async () => {
+    if (!nextPageUrl || isLoading) return;
+
+    setIsLoading(true);
     try {
-      const response = await Axios.get(url);
+      const response = await Axios.get(nextPageUrl);
       const newNotifications = response.data.data.notifications ?? [];
 
       setAllNotifications((prev) => [...prev, ...newNotifications]);
       setNextPageUrl(response.data.data.links?.next ?? null);
     } catch (error) {
       console.error("Failed to load more notifications:", error);
+    } finally {
+      setIsLoading(false);
     }
-  };
+  }, [nextPageUrl, isLoading, Axios]);
 
   return (
     <DropdownMenu onOpenChange={handleOpenChange}>
@@ -97,48 +103,48 @@ export default function NotificationMenu({
             <p>{t("noNotifications") || "No notifications yet"}</p>
           </div>
         ) : (
-          <>
-            <div className="max-h-100 overflow-y-auto p-1">
-              {allNotifications.map((notification, index) => (
-                <div key={notification.id}>
-                  <div
-                    className={`group relative p-3 hover:bg-gray-50 transition-colors ${
-                      !notification.is_read ? "bg-blue-50/50" : ""
-                    }`}
-                    dir={locale === "ar" ? "rtl" : "ltr"}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="flex justify-between flex-1 min-w-0">
-                        <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            <h4 className="text-sm font-medium truncate">
-                              {RenderElementLocale("title", locale, notification)}
-                            </h4>
-                            {!notification.is_read && (
-                              <span className="w-2 h-2 bg-(--main-color) rounded-full shrink-0" />
-                            )}
-                          </div>
-                          <p className="text-xs text-gray-600 mb-1 line-clamp-2">
-                            {RenderElementLocale("body", locale, notification)}
-                          </p>
+          <div className="max-h-100 overflow-y-auto p-1">
+            {allNotifications.map((notification, index) => (
+              <div key={notification.id}>
+                <div
+                  className={`group relative p-3 hover:bg-gray-50 transition-colors ${
+                    !notification.is_read ? "bg-blue-50/50" : ""
+                  }`}
+                  dir={locale === "ar" ? "rtl" : "ltr"}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="flex justify-between flex-1 min-w-0">
+                      <div>
+                        <div className="flex items-center gap-2 mb-1">
+                          <h4 className="text-sm font-medium truncate">
+                            {RenderElementLocale("title", locale, notification)}
+                          </h4>
+                          {!notification.is_read && (
+                            <span className="w-2 h-2 bg-(--main-color) rounded-full shrink-0" />
+                          )}
                         </div>
-                        <span className="text-xs text-gray-400">
-                          {formatDate(notification.created_at, locale)}
-                        </span>
+                        <p className="text-xs text-gray-600 mb-1 line-clamp-2">
+                          {RenderElementLocale("body", locale, notification)}
+                        </p>
                       </div>
+                      <span className="text-xs text-gray-400">
+                        {formatDate(notification.created_at, locale)}
+                      </span>
                     </div>
                   </div>
-                  {index < allNotifications.length - 1 && (
-                    <DropdownMenuSeparator className="my-0" />
-                  )}
                 </div>
-              ))}
-              <LoadMoreButton
-                nextPageUrl={nextPageUrl}
-                onLoadMore={handleLoadMore}
-              />
-            </div>
-          </>
+                {index < allNotifications.length - 1 && (
+                  <DropdownMenuSeparator className="my-0" />
+                )}
+              </div>
+            ))}
+
+            <InfiniteScroll
+              hasMore={!!nextPageUrl}
+              isLoading={isLoading}
+              onLoadMore={handleLoadMore}
+            />
+          </div>
         )}
       </DropdownMenuContent>
     </DropdownMenu>

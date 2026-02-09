@@ -14,7 +14,6 @@ interface PaginationProps {
 export default function Pagination({ links, currentPage = 1 }: PaginationProps) {
   const locale = useLocale()
   const { t } = getTranslator(locale)
-  const pathname = usePathname()
   const searchParams = useSearchParams()
 
   const getPageFromUrl = (url: string | null): number | null => {
@@ -31,7 +30,7 @@ export default function Pagination({ links, currentPage = 1 }: PaginationProps) 
     } else {
       params.set("page", page.toString())
     }
-    return `${pathname}?${params.toString()}`
+    return `?${params.toString()}`
   }
 
   const firstPage = getPageFromUrl(links.first) ?? 1

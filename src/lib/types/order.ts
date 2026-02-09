@@ -1,5 +1,6 @@
 import { DeliveryMethodType, PaymentMethodsType } from "./checkout"
 import { PaginationType } from "./pagination"
+import { imagesType } from "./product"
 
 export interface OrderCartItems {
   quantity: number
@@ -11,6 +12,7 @@ export interface OrderCartItems {
     name_ar: string
     slug_ar: string
     slug_en: string
+    images: imagesType[]
   }
 }
 

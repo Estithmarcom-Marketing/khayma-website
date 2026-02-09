@@ -179,7 +179,7 @@ export default function SingleProduct({ product, invalidate }: { product?: Produ
           )}
         </button>
 
-        <div className="p-5 space-y-3 flex flex-col grow">
+        <div className="p-3 space-y-2 flex flex-col grow">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[10px] font-medium px-2.5 py-1 bg-linear-to-r from-gray-100 to-gray-50 text-gray-700 rounded-full border border-gray-200">
               <Package size={10} />
@@ -225,12 +225,11 @@ export default function SingleProduct({ product, invalidate }: { product?: Produ
                   {uniqueColors.slice(0, 5).map((color) => (
                     <div
                       key={color.id}
-                      className="relative w-6 h-6 rounded-full border-2 border-gray-200 shadow-sm"
+                      className="relative w-5 h-5 rounded-full border-2 border-gray-200 shadow-sm"
                       style={{
                         backgroundColor: color.code,
                       }}
                       title={RenderElementLocale("name", locale, color)}
-                      aria-label={RenderElementLocale("name", locale, color)}
                     />
                   ))}
                   {uniqueColors.length > 5 && (

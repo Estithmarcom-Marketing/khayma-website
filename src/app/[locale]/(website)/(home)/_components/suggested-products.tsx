@@ -12,7 +12,7 @@ export default function SuggestedProducts() {
   const { t } = getTranslator(locale)
   return (
     <div>
-      <header className="flex gap-x-2 gap-y-10 flex-wrap justify-between items-center">
+      <header className="flex gap-x-2 flex-wrap justify-between mb-2">
         <SpecialHeader title={t("suggested.title")} size="large" />
         <ShowAll link={`/`} />
       </header>

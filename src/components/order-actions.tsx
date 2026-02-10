@@ -64,7 +64,7 @@ export default function OrderActions({
 
   return (
     <>
-      <div className="p-6 flex gap-2 flex-wrap">
+      <div className="flex gap-2 flex-wrap">
         <Button
           disabled={downloadReceiptMutation.isPending}
           onClick={() => downloadReceiptMutation.mutate(id)}

@@ -59,7 +59,7 @@ export default function SpecialBreadCrumb({ locale }: TranslatedBreadcrumbProps)
               <BreadcrumbSeparator className={locale === "ar" ? "rotate-180" : ""} />
               <BreadcrumbItem>
                 {isLast ? (
-                  <BreadcrumbPage>{displaySegment}</BreadcrumbPage>
+                  <BreadcrumbPage className='break-all'>{displaySegment}</BreadcrumbPage>
                 ) : (
                   <BreadcrumbLink href={buildPath(index)}>
                     {displaySegment}

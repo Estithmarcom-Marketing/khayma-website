@@ -6,6 +6,7 @@ export interface OrderCartItems {
   quantity: number
   price: string
   offer: string | null
+  total: string
   product_variation_id: number
   product: {
     name_en: string

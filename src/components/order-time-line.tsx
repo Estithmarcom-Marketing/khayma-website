@@ -1,7 +1,7 @@
 "use client";
 
 import { OrderStatusType } from "@/lib/types/order";
-import { CheckCircle2 } from "lucide-react";
+import { Clock, Package, Truck, PackageCheck } from "lucide-react";
 
 interface OrderTimelineProps {
   currentStatus: OrderStatusType;
@@ -26,72 +26,113 @@ export default function OrderTimeline({
     const labels: Record<string, { en: string; ar: string }> = {
       pending: { en: "Pending", ar: "معلق" },
       processing: { en: "Processing", ar: "قيد المعالجة" },
-      shipped: { en: "Shipped", ar: "تم التخليص" },
+      shipped: { en: "Shipped", ar: "تم الشحن" },
       delivered: { en: "Delivered", ar: "تم التسليم" },
     };
     return isRTL ? labels[status]?.ar : labels[status]?.en;
   };
 
+  const getStatusIcon = (status: string) => {
+    const icons: Record<string, React.ElementType> = {
+      pending: Clock,
+      processing: Package,
+      shipped: Truck,
+      delivered: PackageCheck,
+    };
+    return icons[status];
+  };
+
   if (isCanceled) {
-    return
+    return null;
   }
 
   return (
-    <div className="h-full flex-1 md:mb-6">
-      <div
-        className="flex h-full flex-col gap-y-2 md:flex-row md:items-center justify-between"
-      >
-        {statusSequence.map((status, index) => {
-          const isCompleted = index <= currentStatusIndex;
-          const isCurrent = index === currentStatusIndex;
-          const opacity = isCompleted ? 100 : 0;
+    <div className="w-full h-full px-4 py-6">
+      <div className="relative h-full">
+        {/* Desktop horizontal line */}
+        <div className="absolute top-6 left-0 right-0 h-1 bg-gray-200 rounded-full hidden md:block" />
+        
+        <div
+          className="absolute top-6 left-0 h-1 rounded-full transition-all duration-700 ease-in-out hidden md:block"
+          style={{
+            width: `${(currentStatusIndex / (statusSequence.length - 1)) * 100}%`,
+            background: 'var(--main-color)',
+          }}
+        />
 
-          return (
-            <div key={status} className="flex flex-col md:flex-row gap-2 items-center flex-1">
-              <div className="flex flex-col items-center relative">
-                <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all duration-500 ${
-                    isCurrent ? "animate-pulse" : ""
-                  }`}
-                  style={{
-                    borderColor: isCompleted
-                      ? `rgba(var(--main-color-rgb, 239, 68, 68), ${opacity / 100})`
-                      : "#d1d5db",
-                    backgroundColor: isCompleted
-                      ? `rgba(var(--main-color-rgb, 239, 68, 68), ${opacity / 100})`
-                      : "white",
-                  }}
-                >
-                  {isCompleted && (
-                    <CheckCircle2
-                      className="w-5 h-5 text-white transition-opacity duration-500"
-                      style={{ opacity: opacity / 100 }}
-                    />
-                  )}
-                </div>
-                <p
-                  className={`text-xs mt-2 whitespace-nowrap transition-all duration-500 ${
-                    isCompleted ? "font-semibold text-(--main-color)" : "text-gray-400"
-                  }`}
-                >
-                  {getStatusLabel(status)}
-                </p>
-              </div>
+        {/* Mobile vertical line - centered on circles */}
+        <div className="absolute start-5.5 top-6 bottom-6 w-1 bg-gray-200 rounded-full md:hidden" />
+        
+        <div
+          className="absolute top-6 w-1 rounded-full transition-all duration-700 ease-in-out md:hidden"
+          style={{
+            height: `calc(${(currentStatusIndex / (statusSequence.length - 1)) * 100}% - 1.5rem)`,
+            background: 'var(--main-color)',
+          }}
+        />
 
-              {index < statusSequence.length - 1 && (
-                <div
-                  className="flex-1 w-0.5 md:h-0.5 mx-2 transition-all duration-500"
-                  style={{
-                    backgroundColor:
-                      index < currentStatusIndex
-                        ? `rgba(var(--main-color-rgb, 239, 68, 68), 1)`
+        <div className="relative h-full flex flex-col md:flex-row justify-between gap-8 md:gap-0">
+          {statusSequence.map((status, index) => {
+            const isCompleted = index <= currentStatusIndex;
+            const isCurrent = index === currentStatusIndex;
+            const Icon = getStatusIcon(status);
+
+            return (
+              <div
+                key={status}
+                className="flex md:flex-col items-center md:items-center gap-4 md:gap-2 relative flex-1"
+              >
+                <div className="flex items-center md:items-center gap-4 md:gap-2 md:flex-col">
+                  <div
+                    className={`relative z-10 flex items-center justify-center w-12 h-12 rounded-full border-2 transition-all duration-500 shadow-lg shrink-0 ${
+                      isCurrent ? "scale-110" : ""
+                    }`}
+                    style={{
+                      borderColor: isCompleted
+                        ? "var(--main-color)"
                         : "#d1d5db",
-                  }}
-                />
-              )}
-            </div>
-          );
-        })}
+                      backgroundColor: isCompleted ? "white" : "#f9fafb",
+                      boxShadow: isCompleted
+                        ? `0 4px 12px color-mix(in srgb, var(--main-color) 30%, transparent)`
+                        : "0 2px 4px rgba(0, 0, 0, 0.1)",
+                    }}
+                  >
+                    <Icon
+                      className={`w-6 h-6 transition-all duration-500 ${
+                        isCurrent ? "animate-pulse" : ""
+                      }`}
+                      style={{
+                        color: isCompleted
+                          ? "var(--main-color)"
+                          : "#9ca3af",
+                        opacity: isCompleted ? 1 : 0.5,
+                      }}
+                    />
+
+                    {isCurrent && (
+                      <span 
+                        className="absolute inline-flex h-full w-full rounded-full opacity-20 animate-ping"
+                        style={{ backgroundColor: 'var(--main-color)' }}
+                      />
+                    )}
+                  </div>
+
+                  <div className="flex-1 md:flex-none md:text-center">
+                    <p
+                      className={`text-sm font-medium transition-all duration-500 whitespace-nowrap ${
+                        isCompleted
+                          ? "text-(--main-color)"
+                          : "text-gray-400"
+                      }`}
+                    >
+                      {getStatusLabel(status)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

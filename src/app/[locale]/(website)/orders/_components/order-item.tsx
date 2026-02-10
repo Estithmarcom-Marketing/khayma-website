@@ -42,7 +42,7 @@ export default function OrderItem({ order }: OrderItemProps) {
                   {formatDate(order.created_at, locale)}
                 </p>
               </div>
-              <div className="text-right">
+              <div className="md:text-right">
                 <p className="text-sm text-gray-500 mb-1">
                   {t("orders.total")}
                 </p>
@@ -53,7 +53,7 @@ export default function OrderItem({ order }: OrderItemProps) {
               </div>
             </div>
 
-            <div className="hidden md:block">
+            <div className="mb-6">
               <OrderTimeline currentStatus={order.status} isRTL={isRTL} />
             </div>
 
@@ -115,18 +115,18 @@ export default function OrderItem({ order }: OrderItemProps) {
               </div>
             </div>
           </div>
-
-          <div className="block md:hidden">
-            <OrderTimeline currentStatus={order.status} isRTL={isRTL} />
-          </div>
         </div>
       </Link>
-      <OrderActions isCanceled={isCanceled} id={order.id} />
-      {isCanceled && <div className="m-6 p-4 flex-1 flex justify-center items-center bg-red-50 border border-red-200 rounded-lg">
-        <p className="text-red-600 font-semibold text-center">
-          {isRTL ? "تم إلغاء هذا الطلب" : "This order has been canceled"}
-        </p>
-      </div>}
+      <div className="p-6">
+        <OrderActions isCanceled={isCanceled} id={order.id} />
+      </div>
+      {isCanceled && (
+        <div className="m-6 p-4 flex-1 flex justify-center items-center bg-red-50 border border-red-200 rounded-lg">
+          <p className="text-red-600 font-semibold text-center">
+            {isRTL ? "تم إلغاء هذا الطلب" : "This order has been canceled"}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

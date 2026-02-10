@@ -136,7 +136,7 @@ export default function MyOrdersClient() {
     { value: "processing", label: t("orders.processing") },
     { value: "shipped", label: t("orders.shipped") },
     { value: "delivered", label: t("orders.delivered") },
-    { value: "canceled", label: t("orders.cancel") },
+    { value: "canceled", label: t("orders.cancelfilter") },
   ];
 
   return (
@@ -150,7 +150,7 @@ export default function MyOrdersClient() {
             <button
               key={value}
               onClick={() => handleStatusChange(value)}
-              className="text-sm font-bold rounded-full py-2 px-4 border cursor-pointer duration-300 transition-colors"
+              className="text-[12px] font-bold rounded-full py-2 px-4 border cursor-pointer duration-300 transition-colors"
               style={{
                 backgroundColor:
                   selected === value ? "var(--main-color)" : "transparent",

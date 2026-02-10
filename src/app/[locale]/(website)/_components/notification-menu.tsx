@@ -21,6 +21,7 @@ import useAxios from "@/hooks/use-axios";
 import { useState, useEffect, useCallback } from "react";
 import { RenderElementLocale } from "@/helper/render-element-locale";
 import InfiniteScroll from "@/components/infinite-scroll";
+import Link from "next/link";
 
 export default function NotificationMenu({
   notificationsData,
@@ -37,6 +38,7 @@ export default function NotificationMenu({
   >([]);
   const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     if (notificationsData) {
@@ -49,10 +51,15 @@ export default function NotificationMenu({
   const displayCount = unreadCount >= 6 ? "6+" : unreadCount;
 
   const handleOpenChange = async (open: boolean) => {
+    setIsOpen(open);
     if (!open && unreadCount > 0) {
       await markAllRead(Axios);
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications() });
     }
+  };
+
+  const handleNotificationClick = () => {
+    setIsOpen(false);
   };
 
   const handleLoadMore = useCallback(async () => {
@@ -73,7 +80,7 @@ export default function NotificationMenu({
   }, [nextPageUrl, isLoading, Axios]);
 
   return (
-    <DropdownMenu onOpenChange={handleOpenChange}>
+    <DropdownMenu open={isOpen} onOpenChange={handleOpenChange}>
       <DropdownMenuTrigger asChild>
         <button
           className="text-[#666] relative cursor-pointer flex items-center focus:outline-none"
@@ -106,8 +113,14 @@ export default function NotificationMenu({
           <div className="max-h-100 overflow-y-auto p-1">
             {allNotifications.map((notification, index) => (
               <div key={notification.id}>
-                <div
-                  className={`group relative p-3 hover:bg-gray-50 transition-colors ${
+                <Link
+                  href={
+                    notification.type === "order_placed"
+                      ? `/orders/${notification.notifiable_id}`
+                      : `/product-details/${notification.notifiable_id}`
+                  }
+                  onClick={handleNotificationClick}
+                  className={`group relative p-3 block hover:bg-gray-50 transition-colors ${
                     !notification.is_read ? "bg-blue-50/50" : ""
                   }`}
                   dir={locale === "ar" ? "rtl" : "ltr"}
@@ -132,7 +145,7 @@ export default function NotificationMenu({
                       </span>
                     </div>
                   </div>
-                </div>
+                </Link>
                 {index < allNotifications.length - 1 && (
                   <DropdownMenuSeparator className="my-0" />
                 )}

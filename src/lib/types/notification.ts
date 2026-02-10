@@ -9,6 +9,7 @@ export interface NotificationItemType {
   type: "order_placed" | "order_status_updated" | "product_back_in_stock"
   is_read: boolean
   created_at: string
+  notifiable_id: string | number
 }
 
 export interface NotificationRes {

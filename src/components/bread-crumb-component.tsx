@@ -17,6 +17,16 @@ interface TranslatedBreadcrumbProps {
   locale: Locale;
 }
 
+const isId = (segment: string): boolean => {
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  
+  const numericPattern = /^\d+$/;
+  
+  const hashPattern = /^[a-z0-9]{15,}$/i;
+  
+  return uuidPattern.test(segment) || numericPattern.test(segment) || hashPattern.test(segment);
+};
+
 export default function SpecialBreadCrumb({ locale }: TranslatedBreadcrumbProps) {
   const pathname = usePathname()
   const { t } = getTranslator(locale)
@@ -39,17 +49,20 @@ export default function SpecialBreadCrumb({ locale }: TranslatedBreadcrumbProps)
 
         {pathSegments.map((segment, index) => {
           const isLast = index === pathSegments.length - 1
-          const translatedSegment = (t(`breadCrumb.${segment}` as any) as string) || segment
+          
+          const displaySegment = isId(segment) 
+            ? segment 
+            : (t(`breadCrumb.${segment}` as any) as string)
 
           return (
             <React.Fragment key={index}>
               <BreadcrumbSeparator className={locale === "ar" ? "rotate-180" : ""} />
               <BreadcrumbItem>
                 {isLast ? (
-                  <BreadcrumbPage>{translatedSegment}</BreadcrumbPage>
+                  <BreadcrumbPage>{displaySegment}</BreadcrumbPage>
                 ) : (
                   <BreadcrumbLink href={buildPath(index)}>
-                    {translatedSegment}
+                    {displaySegment}
                   </BreadcrumbLink>
                 )}
               </BreadcrumbItem>

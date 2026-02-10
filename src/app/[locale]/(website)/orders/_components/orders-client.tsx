@@ -13,46 +13,122 @@ import { queryKeys } from "@/lib/queries/queryKeys";
 import OrderItem from "./order-item";
 import InfiniteScroll from "@/components/infinite-scroll";
 import OrderItemSkeleton from "./order-item-skeleton";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ListFilter } from "lucide-react";
 
 export default function MyOrdersClient() {
   const locale = useLocale();
-  const [selected, setSelected] = useState<OrderStatusType>("all");
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { t } = getTranslator(locale);
-  const queryClient = useQueryClient();
   const Axios = useAxios();
 
+  const statusFromUrl =
+    (searchParams.get("status") as OrderStatusType) || "all";
+  const sortByFromUrl = searchParams.get("sort_by") || "newest";
+
+  const [selected, setSelected] = useState<OrderStatusType>(statusFromUrl);
+  const [sortBy, setSortBy] = useState<string>(sortByFromUrl);
   const [allOrders, setAllOrders] = useState<OrderItemType[]>([]);
-  const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
+  const [hasMore, setHasMore] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setSelected(statusFromUrl);
+  }, [statusFromUrl]);
+
+  useEffect(() => {
+    setSortBy(sortByFromUrl);
+  }, [sortByFromUrl]);
 
   const { data: ordersRes, isLoading: isLoadingOrders } = useQuery({
-    queryKey: [queryKeys.currentUser, "orders", selected],
-    queryFn: () => getOrders(Axios, selected === "all" ? "" : selected),
+    queryKey: [queryKeys.currentUser, "orders", selected, sortBy],
+    queryFn: () => getOrders(Axios, selected === "all" ? "" : selected, sortBy),
   });
 
   useEffect(() => {
     if (ordersRes) {
       setAllOrders(ordersRes.orders ?? []);
-      setNextPageUrl(ordersRes.links?.next ?? null);
+      setHasMore(!!ordersRes.links?.next);
+      setCurrentPage(1);
     }
   }, [ordersRes]);
 
   const handleLoadMore = useCallback(async () => {
-    if (!nextPageUrl || isLoadingMore) return;
+    if (!hasMore || isLoadingMore) return;
 
     setIsLoadingMore(true);
     try {
-      const response = await Axios.get(nextPageUrl);
+      const newPage = currentPage + 1;
+
+      const params = new URLSearchParams();
+      if (selected !== "all") {
+        params.set("status", selected);
+      }
+      if (sortBy === "oldest") {
+        params.set("sort_by", "created_at");
+        params.set("order_by", "asc");
+      }
+      params.set("page", newPage.toString());
+
+      const url = `/orders/filter?${params.toString()}`;
+      const response = await Axios.get(url);
       const newOrders = response.data.data.orders ?? [];
 
       setAllOrders((prev) => [...prev, ...newOrders]);
-      setNextPageUrl(response.data.data.links?.next ?? null);
+      setHasMore(!!response.data.data.links?.next);
+      setCurrentPage(newPage);
+
+      const urlParams = new URLSearchParams();
+      if (selected !== "all") {
+        urlParams.set("status", selected);
+      }
+      if (sortBy === "oldest") {
+        urlParams.set("sort_by", sortBy);
+      }
+      urlParams.set("page", newPage.toString());
+
+      router.replace(`?${urlParams.toString()}`, { scroll: false });
     } catch (error) {
       console.error("Failed to load more orders:", error);
     } finally {
       setIsLoadingMore(false);
     }
-  }, [nextPageUrl, isLoadingMore, Axios]);
+  }, [hasMore, isLoadingMore, Axios, currentPage, router, selected, sortBy]);
+
+  const handleStatusChange = (value: OrderStatusType) => {
+    setSelected(value);
+
+    const params = new URLSearchParams();
+    if (value !== "all") {
+      params.set("status", value);
+    }
+    if (sortBy === "oldest") {
+      params.set("sort_by", sortBy);
+    }
+    router.push(`?${params.toString()}`);
+  };
+
+  const handleSortChange = (value: string) => {
+    setSortBy(value);
+
+    const params = new URLSearchParams();
+    if (selected !== "all") {
+      params.set("status", selected);
+    }
+    if (value === "oldest") {
+      params.set("sort_by", value);
+    }
+    router.push(`?${params.toString()}`);
+  };
 
   const statusButtons: { value: OrderStatusType; label: string }[] = [
     { value: "all", label: t("orders.all") },
@@ -68,22 +144,55 @@ export default function MyOrdersClient() {
       <SpecialBreadCrumb locale={locale} />
       <SpecialHeader size="large" title={t("orders.title")} />
 
-      <div className="flex gap-2 flex-wrap mb-8">
-        {statusButtons.map(({ value, label }) => (
-          <button
-            key={value}
-            onClick={() => setSelected(value)}
-            className="text-sm font-bold rounded-full py-2 px-4 border cursor-pointer duration-300 transition-colors"
-            style={{
-              backgroundColor:
-                selected === value ? "var(--main-color)" : "transparent",
-              borderColor: "var(--main-color)",
-              color: selected === value ? "white" : "var(--main-color)",
-            }}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="flex flex-col md:flex-row gap-4 flex-wrap mb-4 items-center">
+        <div className="flex gap-2 flex-wrap flex-1">
+          {statusButtons.map(({ value, label }) => (
+            <button
+              key={value}
+              onClick={() => handleStatusChange(value)}
+              className="text-sm font-bold rounded-full py-2 px-4 border cursor-pointer duration-300 transition-colors"
+              style={{
+                backgroundColor:
+                  selected === value ? "var(--main-color)" : "transparent",
+                borderColor: "var(--main-color)",
+                color: selected === value ? "white" : "var(--main-color)",
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex justify-end w-full">
+          <Select value={sortBy} onValueChange={handleSortChange}>
+            <SelectTrigger
+              dir={locale === "ar" ? "rtl" : "ltr"}
+              className="w-60 truncate cursor-pointer text-[12px] bg-white shadow-none focus-visible:ring-0 outline:none text-[#666]"
+            >
+              <div className="flex gap-2 items-center">
+                <ListFilter className="text-(--main-color)" />
+                <div className="flex items-center gap-1">
+                  <p>{t("shop.sortTitle")}:</p>
+                  <SelectValue />
+                </div>
+              </div>
+            </SelectTrigger>
+            <SelectContent dir={locale === "ar" ? "rtl" : "ltr"}>
+              <SelectItem
+                className="text-[#666] cursor-pointer text-[12px]"
+                value="newest"
+              >
+                {t("shop.sortLatest")}
+              </SelectItem>
+              <SelectItem
+                className="text-[#666] cursor-pointer text-[12px]"
+                value="oldest"
+              >
+                {t("shop.sortOldest")}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {isLoadingOrders ? (
@@ -105,7 +214,7 @@ export default function MyOrdersClient() {
           </div>
 
           <InfiniteScroll
-            hasMore={!!nextPageUrl}
+            hasMore={hasMore}
             isLoading={isLoadingMore}
             onLoadMore={handleLoadMore}
             skeleton={

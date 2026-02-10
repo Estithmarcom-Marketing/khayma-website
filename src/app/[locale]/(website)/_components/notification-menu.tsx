@@ -58,7 +58,11 @@ export default function NotificationMenu({
     }
   };
 
-  const handleNotificationClick = () => {
+  const handleNotificationClick = async () => {
+    if (unreadCount > 0) {
+      await markAllRead(Axios);
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications() });
+    }
     setIsOpen(false);
   };
 

@@ -68,7 +68,7 @@ export default function OrderActions({
         <Button
           disabled={downloadReceiptMutation.isPending}
           onClick={() => downloadReceiptMutation.mutate(id)}
-          className="disabled:cursor-not-allowed"
+          className="disabled:cursor-not-allowed font-bold"
         >
           {downloadReceiptMutation.isPending ? (
             <Spinner />
@@ -80,13 +80,13 @@ export default function OrderActions({
         </Button>
         <Button
           onClick={() => setReorderDialogOpen(true)}
-          className="bg-green-600 border-green-600 hover:bg-green-700 disabled:cursor-not-allowed"
+          className="bg-green-600 border-green-600 hover:bg-green-700 disabled:cursor-not-allowed font-bold"
         >
           <Repeat /> {t("orders.reorder")}
         </Button>
         <Button
           onClick={() => setCancelDialogOpen(true)}
-          className="bg-red-600 border-red-600 hover:bg-red-700 disabled:cursor-not-allowed"
+          className="bg-red-600 border-red-600 hover:bg-red-700 disabled:cursor-not-allowed font-bold"
         >
           <Delete /> {t("orders.cancel")}
         </Button>

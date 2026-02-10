@@ -32,6 +32,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import CurrencySVG from "@/components/currencySVG";
+import { useRouter } from "next/navigation";
 
 export default function CheckoutClient() {
   const locale = useLocale();
@@ -40,6 +41,7 @@ export default function CheckoutClient() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
   const queryClient = useQueryClient();
+  const router = useRouter()
   const { data: cartItems, isLoading: isLoadingCart } = useUserCart();
   const { data: user, isLoading: isUserLoading } = useCurrentUser();
   const { data: addresses, isLoading: isLoadingAddresses } = useQuery({
@@ -141,10 +143,11 @@ export default function CheckoutClient() {
       payment_method_id: number;
       promo_code?: string | undefined;
     }) => makeOrder(Axios, values),
-    onSuccess: () => {
+    onSuccess: (res: any) => {
       toast.success(t("checkout.successfully"));
       queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications() });
+      router.replace(`/orders/${res.data.data.order.id}`)
     },
     onError: (err: any) => {
       toast.error(err.response?.data?.message || t("error"));

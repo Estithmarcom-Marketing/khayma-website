@@ -117,9 +117,11 @@ export default function OrderItem({ order }: OrderItemProps) {
           </div>
         </div>
       </Link>
-      <div className="p-6">
-        <OrderActions isCanceled={isCanceled} id={order.id} />
-      </div>
+      {!isCanceled && (
+        <div className="p-6">
+          <OrderActions isCanceled={isCanceled} id={order.id} />
+        </div>
+      )}
       {isCanceled && (
         <div className="m-6 p-4 flex-1 flex justify-center items-center bg-red-50 border border-red-200 rounded-lg">
           <p className="text-red-600 font-semibold text-center">

@@ -39,6 +39,7 @@ import {
 import { useUserFavorites } from "@/lib/queries/useUserFavorite";
 import { useProductReminders } from "@/lib/queries/useUserReminder";
 import { queryKeys } from "@/lib/queries/queryKeys";
+import CurrencySVG from "@/components/currencySVG";
 
 export default function ProductDetailsClient({
   product: initialProduct,
@@ -458,17 +459,21 @@ export default function ProductDetailsClient({
                 <div className="flex items-center gap-3">
                   {selectedVariation.offer ? (
                     <>
-                      <span className="text-2xl font-bold text-(--main-color)">
-                        {selectedVariation.price - selectedVariation.offer}{" "}
-                        {t("currency")}
+                      <span className="text-2xl font-bold text-(--main-color) flex gap-1 items-end">
+                        <span>
+                          {selectedVariation.price - selectedVariation.offer}
+                        </span>{" "}
+                        <CurrencySVG size={24} color="main" />
                       </span>
-                      <span className="text-lg text-gray-400 line-through">
-                        {selectedVariation.price} {t("currency")}
+                      <span className="text-lg text-black line-through flex gap-1 items-center">
+                        <span>{selectedVariation.price}</span>{" "}
+                        <CurrencySVG size={16} color="black" />
                       </span>
                     </>
                   ) : (
-                    <span className="text-2xl font-bold text-(--main-color)">
-                      {selectedVariation.price} {t("currency")}
+                    <span className="text-2xl font-bold text-(--main-color) flex gap-1 items-end">
+                      <span>{selectedVariation.price}</span>{" "}
+                      <CurrencySVG size={24} color="main" />
                     </span>
                   )}
                 </div>
@@ -639,8 +644,7 @@ export default function ProductDetailsClient({
                 {selectedVariation.stock_quantity > 0 &&
                   selectedVariation.stock_quantity < 10 && (
                     <span className="mt-1 block">
-                      {selectedVariation.stock_quantity}{" "}
-                      {t("product.onlyLeft")}
+                      {selectedVariation.stock_quantity} {t("product.onlyLeft")}
                     </span>
                   )}
               </div>

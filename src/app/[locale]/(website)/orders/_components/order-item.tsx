@@ -10,6 +10,7 @@ import { formatDate } from "@/helper/format-date";
 import truncateText from "@/helper/truncate-text";
 import Image from "next/image";
 import image_placeholder from "@/assets/image_placeholder.jpg"
+import CurrencySVG from "@/components/currencySVG";
 
 interface OrderItemProps {
   order: OrderItemType;
@@ -41,10 +42,10 @@ export default function OrderItem({ order }: OrderItemProps) {
             <div className="text-right">
               <p className="text-sm text-gray-500 mb-1">{t("orders.total")}</p>
               <p
-                className="font-bold text-lg"
-                style={{ color: "var(--main-color)" }}
+                className="font-bold flex gap-1 items-end text-(--main-color) text-lg"
               >
-                {order.total} {t("currency")}
+                <span>{order.total}</span>{" "}
+                <CurrencySVG size={24} color="main" />
               </p>
             </div>
           </div>

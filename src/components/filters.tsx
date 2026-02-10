@@ -1,45 +1,50 @@
-"use client"
+"use client";
 
-import { Slider } from "@/components/ui/slider"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Slider } from "@/components/ui/slider";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible"
-import { Button } from "@/components/ui/button"
-import { ChevronDown, SlidersHorizontal, X } from "lucide-react"
-import { useLocale } from "@/hooks/use-locale"
-import { getTranslator } from "@/lib/i18n"
-import { ColorType } from "@/lib/types/color"
-import { CategoryType } from "@/lib/types/category"
-import { RenderElementLocale } from "@/helper/render-element-locale"
-import { BrandType } from "@/lib/types/brand"
+} from "@/components/ui/collapsible";
+import { Button } from "@/components/ui/button";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { useLocale } from "@/hooks/use-locale";
+import { getTranslator } from "@/lib/i18n";
+import { ColorType } from "@/lib/types/color";
+import { CategoryType } from "@/lib/types/category";
+import { RenderElementLocale } from "@/helper/render-element-locale";
+import { BrandType } from "@/lib/types/brand";
+import CurrencySVG from "./currencySVG";
 
 interface FiltersProps {
-  isDrawer?: boolean
-  colors: ColorType[]
-  categories: CategoryType[]
-  brands: BrandType[]
-  closeDrawer?: () => void
-  priceRange: number[]
-  setPriceRange: (value: number[]) => void
-  selectedCategories: number[]
-  setSelectedCategories: (value: number[] | ((prev: number[]) => number[])) => void
-  selectedSubcategories: number[]
-  setSelectedSubcategories: (value: number[] | ((prev: number[]) => number[])) => void
-  selectedBrands: number[]
-  setSelectedBrands: (value: number[] | ((prev: number[]) => number[])) => void
-  rating: number
-  setRating: (value: number) => void
-  hoveredRating: number
-  setHoveredRating: (value: number) => void
-  salesOnly: boolean
-  setSalesOnly: (value: boolean) => void
-  selectedColors: number[]
-  setSelectedColors: (value: number[] | ((prev: number[]) => number[])) => void
-  clearAllFilters: () => void
-  applyFilters: () => void
+  isDrawer?: boolean;
+  colors: ColorType[];
+  categories: CategoryType[];
+  brands: BrandType[];
+  closeDrawer?: () => void;
+  priceRange: number[];
+  setPriceRange: (value: number[]) => void;
+  selectedCategories: number[];
+  setSelectedCategories: (
+    value: number[] | ((prev: number[]) => number[]),
+  ) => void;
+  selectedSubcategories: number[];
+  setSelectedSubcategories: (
+    value: number[] | ((prev: number[]) => number[]),
+  ) => void;
+  selectedBrands: number[];
+  setSelectedBrands: (value: number[] | ((prev: number[]) => number[])) => void;
+  rating: number;
+  setRating: (value: number) => void;
+  hoveredRating: number;
+  setHoveredRating: (value: number) => void;
+  salesOnly: boolean;
+  setSalesOnly: (value: boolean) => void;
+  selectedColors: number[];
+  setSelectedColors: (value: number[] | ((prev: number[]) => number[])) => void;
+  clearAllFilters: () => void;
+  applyFilters: () => void;
 }
 
 export default function Filters({
@@ -67,95 +72,95 @@ export default function Filters({
   clearAllFilters,
   applyFilters,
 }: FiltersProps) {
-  const locale = useLocale()
-  const { t } = getTranslator(locale)
+  const locale = useLocale();
+  const { t } = getTranslator(locale);
 
   const handleCategoryToggle = (categoryId: number) => {
-    const category = categories.find((cat) => cat.id === categoryId)
-    if (!category) return
+    const category = categories.find((cat) => cat.id === categoryId);
+    if (!category) return;
 
-    const subcategoryIds = category.children.map((sub) => sub.id)
+    const subcategoryIds = category.children.map((sub) => sub.id);
 
     if (selectedCategories.includes(categoryId)) {
-      setSelectedCategories((prev) => prev.filter((id) => id !== categoryId))
+      setSelectedCategories((prev) => prev.filter((id) => id !== categoryId));
       setSelectedSubcategories((prev) =>
         prev.filter((id) => !subcategoryIds.includes(id)),
-      )
+      );
     } else {
-      setSelectedCategories((prev) => [...prev, categoryId])
+      setSelectedCategories((prev) => [...prev, categoryId]);
       setSelectedSubcategories((prev) => {
         const newSubcategories = subcategoryIds.filter(
           (id) => !prev.includes(id),
-        )
-        return [...prev, ...newSubcategories]
-      })
+        );
+        return [...prev, ...newSubcategories];
+      });
     }
-  }
+  };
 
   const handleSubcategoryToggle = (
     subcategoryId: number,
     categoryId: number,
   ) => {
-    const category = categories.find((cat) => cat.id === categoryId)
-    if (!category) return
+    const category = categories.find((cat) => cat.id === categoryId);
+    if (!category) return;
 
-    const subcategoryIds = category.children.map((sub) => sub.id)
+    const subcategoryIds = category.children.map((sub) => sub.id);
 
     if (selectedSubcategories.includes(subcategoryId)) {
       setSelectedSubcategories((prev) =>
         prev.filter((id) => id !== subcategoryId),
-      )
-      setSelectedCategories((prev) => prev.filter((id) => id !== categoryId))
+      );
+      setSelectedCategories((prev) => prev.filter((id) => id !== categoryId));
     } else {
-      setSelectedSubcategories((prev) => [...prev, subcategoryId])
+      setSelectedSubcategories((prev) => [...prev, subcategoryId]);
 
       const allSubcategoriesSelected = subcategoryIds.every(
         (id) => id === subcategoryId || selectedSubcategories.includes(id),
-      )
+      );
       if (
         allSubcategoriesSelected &&
         !selectedCategories.includes(categoryId)
       ) {
-        setSelectedCategories((prev) => [...prev, categoryId])
+        setSelectedCategories((prev) => [...prev, categoryId]);
       }
     }
-  }
+  };
 
   const handleBrandToggle = (brandId: number) => {
     setSelectedBrands((prev) =>
       prev.includes(brandId)
         ? prev.filter((id) => id !== brandId)
         : [...prev, brandId],
-    )
-  }
+    );
+  };
 
   const handleColorToggle = (colorId: number) => {
     setSelectedColors((prev) =>
       prev.includes(colorId)
         ? prev.filter((c) => c !== colorId)
         : [...prev, colorId],
-    )
-  }
+    );
+  };
 
   const getActiveFiltersCount = () => {
-    let count = 0
-    if (priceRange[0] > 0 || priceRange[1] < 5000) count++
-    if (selectedCategories.length > 0) count++
-    if (selectedBrands.length > 0) count++
-    if (rating > 0) count++
-    if (salesOnly) count++
-    if (selectedColors.length > 0) count++
-    return count
-  }
+    let count = 0;
+    if (priceRange[0] > 0 || priceRange[1] < 5000) count++;
+    if (selectedCategories.length > 0) count++;
+    if (selectedBrands.length > 0) count++;
+    if (rating > 0) count++;
+    if (salesOnly) count++;
+    if (selectedColors.length > 0) count++;
+    return count;
+  };
 
   const handleApplyFilters = () => {
-    applyFilters()
+    applyFilters();
     if (isDrawer && closeDrawer) {
-      closeDrawer()
+      closeDrawer();
     }
-  }
+  };
 
-  const activeFiltersCount = getActiveFiltersCount()
+  const activeFiltersCount = getActiveFiltersCount();
 
   return (
     <div
@@ -205,13 +210,15 @@ export default function Filters({
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1">
-                <span className="text-[12px] text-gray-900">
-                  {priceRange[0]} {t("currency")}
+                <span className="text-[12px] text-black font-bold flex gap-1 items-end">
+                  <span>{priceRange[0]}</span>{" "}
+                  <CurrencySVG size={16} color="black" />
                 </span>
               </div>
               <div className="flex items-center gap-1">
-                <span className="text-[12px] text-gray-900">
-                  {priceRange[1]} {t("currency")}
+                <span className="text-[12px] text-black font-bold flex gap-1 items-end">
+                  <span>{priceRange[1]}</span>{" "}
+                  <CurrencySVG size={16} color="black" />
                 </span>
               </div>
             </div>
@@ -228,7 +235,7 @@ export default function Filters({
                 <CollapsibleContent className="mt-3 space-y-2">
                   {categories.map((category) => {
                     const hasSubcategories =
-                      category.children && category.children.length > 0
+                      category.children && category.children.length > 0;
 
                     return hasSubcategories ? (
                       <Collapsible
@@ -296,7 +303,7 @@ export default function Filters({
                           {RenderElementLocale("name", locale, category)}
                         </label>
                       </div>
-                    )
+                    );
                   })}
                 </CollapsibleContent>
               </Collapsible>
@@ -349,7 +356,9 @@ export default function Filters({
                     onMouseEnter={() => setHoveredRating(star)}
                     onMouseLeave={() => setHoveredRating(0)}
                     className="focus:outline-none cursor-pointer"
-                    aria-label={locale === "en" ? `rating ${star}` : `تقييم ${star}`}
+                    aria-label={
+                      locale === "en" ? `rating ${star}` : `تقييم ${star}`
+                    }
                   >
                     <svg
                       className={`w-6 h-6 transition-colors ${
@@ -447,5 +456,5 @@ export default function Filters({
         </Button>
       </div>
     </div>
-  )
+  );
 }

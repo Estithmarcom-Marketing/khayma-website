@@ -11,10 +11,13 @@ import { OrderItemType, OrderStatusType } from "@/lib/types/order";
 import { getOrders } from "@/lib/apis/order";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { PaginationType } from "@/lib/types/pagination";
+import riyalSvg from "@/assets/currency/Saudi_Riyal_Symbol.svg";
+import Image from "next/image";
+import CurrencySVG from "@/components/currencySVG";
 
 export default function SingleOrderClient() {
   const locale = useLocale();
-  const [selected, setSelected] = useState<OrderStatusType>("all")
+  const [selected, setSelected] = useState<OrderStatusType>("all");
   const { t } = getTranslator(locale);
   const queryClient = useQueryClient();
   const Axios = useAxios();
@@ -23,7 +26,6 @@ export default function SingleOrderClient() {
     <div className="container mx-auto px-4 py-8">
       <SpecialBreadCrumb locale={locale} />
       <SpecialHeader size="large" title={t("orders.title")} />
-
     </div>
   );
 }

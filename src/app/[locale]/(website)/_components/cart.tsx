@@ -13,6 +13,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo } from "react";
 import { useCartOperations } from "@/hooks/use-cart-operations";
+import CurrencySVG from "@/components/currencySVG";
 
 type CartProps = {
   isCartOpen: boolean;
@@ -199,12 +200,14 @@ export default function Cart({
                     </div>
 
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="text-[12px] font-semibold text-gray-800">
-                        {effectivePrice} {t("currency")}
+                      <span className="flex text-(--main-color) gap-1 items-end font-semibold">
+                        <span>{effectivePrice}</span>{" "}
+                        <CurrencySVG size={22} color="main" />
                       </span>
                       {item.product_variation.offer !== 0 && (
-                        <span className="text-[11px] text-gray-400 line-through">
-                          {item.product_variation.price} {t("currency")}
+                        <span className="text-[11px] flex gap-1 items-center text-gray-400 line-through">
+                          <span>{item.product_variation.price}</span>{" "}
+                          <CurrencySVG size={12} color="black" />
                         </span>
                       )}
                     </div>
@@ -251,7 +254,9 @@ export default function Cart({
                       <button
                         className="text-red-500 cursor-pointer text-sm hover:underline flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
                         disabled={isLoading}
-                        aria-label={locale === "en" ? "remove item" : "حذف المنتج"}
+                        aria-label={
+                          locale === "en" ? "remove item" : "حذف المنتج"
+                        }
                         onClick={() =>
                           handleRemove(item.id, item.product_variation.id)
                         }
@@ -284,8 +289,9 @@ export default function Cart({
             <span className="text-[13px] text-gray-500">
               {locale === "ar" ? "المجموع الفرعي" : "Subtotal"}
             </span>
-            <span className="text-[13px] font-semibold text-gray-800">
-              {subtotal} {t("currency")}
+            <span className="text-lg font-semibold text-black flex gap-1 items-end">
+              <span>{subtotal}</span>
+              <CurrencySVG size={24} color="black" />
             </span>
           </div>
 

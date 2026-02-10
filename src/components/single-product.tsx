@@ -20,15 +20,22 @@ import { Button } from "./ui/button";
 import SelectVariationDialog from "./select-variation-dialog";
 import Spinner from "./spinner";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
+import CurrencySVG from "./currencySVG";
 
-export default function SingleProduct({ product, invalidate }: { product?: ProductType, invalidate: any[] }) {
+export default function SingleProduct({
+  product,
+  invalidate,
+}: {
+  product?: ProductType;
+  invalidate: any[];
+}) {
   const locale = useLocale();
   const { t } = getTranslator(locale);
   const hasTwoImages: boolean = !!product?.images[1];
   const Axios = useAxios();
   const queryClient = useQueryClient();
   const router = useRouter();
-  const { data: user} = useCurrentUser()
+  const { data: user } = useCurrentUser();
   const [isVariationDialogOpen, setIsVariationDialogOpen] = useState(false);
 
   const uniqueColors: ColorType[] = useMemo(() => {
@@ -165,11 +172,10 @@ export default function SingleProduct({ product, invalidate }: { product?: Produ
           aria-label={t("product.addToWishlist")}
           onClick={() => handleFavorite(product?.id)}
           disabled={
-            removeFavoriteMutation.isPending ||
-            addFavoriteMutation.isPending
+            removeFavoriteMutation.isPending || addFavoriteMutation.isPending
           }
         >
-          {(addFavoriteMutation.isPending || removeFavoriteMutation.isPending) ? (
+          {addFavoriteMutation.isPending || removeFavoriteMutation.isPending ? (
             <Spinner />
           ) : (
             <Heart
@@ -204,12 +210,14 @@ export default function SingleProduct({ product, invalidate }: { product?: Produ
 
           {/* Price Section */}
           <div className="flex items-baseline gap-2">
-            <p className="text-2xl font-bold text-(--main-color) bg-clip-text">
-              {finalPrice} {t("currency")}
+            <p className="text-2xl flex gap-1 items-end font-bold text-(--main-color) bg-clip-text">
+              <span>{finalPrice}</span>
+              <CurrencySVG size={24} color="main" />
             </p>
             {product?.offer && product.offer > 0 && (
-              <span className="text-xs text-gray-400 line-through">
-                {product?.price} {t("currency")}
+              <span className="text-xs flex gap-1 items-center text-black line-through">
+                <span>{product?.price}</span>{" "}
+                <CurrencySVG size={12} color="black" />
               </span>
             )}
           </div>

@@ -14,6 +14,7 @@ import image_placeholder from "@/assets/image_placeholder.jpg";
 import useAxios from "@/hooks/use-axios";
 import { useQuery } from "@tanstack/react-query";
 import RenderStars from "@/helper/render-stars";
+import CurrencySVG from "@/components/currencySVG";
 
 export default function SearchInput() {
   const locale = useLocale();
@@ -129,15 +130,18 @@ export default function SearchInput() {
                     <h3 className="font-medium text-sm text-gray-900">
                       {RenderElementLocale("name", locale, product)}
                     </h3>
-                    <ul className="flex gap-2 mt-1">{RenderStars(product.rating.average, "small")}</ul>
+                    <ul className="flex gap-2 mt-1">
+                      {RenderStars(product.rating.average, "small")}
+                    </ul>
                     <div className="flex items-end gap-2">
-                      <p className="text-sm text-(--main-color) font-semibold mt-1">
-                        {product.price - (product.offer || 0)}{" "}
-                        {t("currency") || "ريال"}
+                      <p className="text-sm text-(--main-color) flex gap-1 items-end font-semibold mt-1">
+                        <span>{product.price - (product.offer || 0)}</span>{" "}
+                        <CurrencySVG size={20} color="main" />
                       </p>
                       {true && (
-                        <del className="text-[11px] text-[#666] font-semibold mt-1">
-                          {product.price} {t("currency") || "ريال"}
+                        <del className="text-[11px] flex gap-1 items-center text-[#666] font-semibold mt-1">
+                          <span>{product.price}</span>{" "}
+                          <CurrencySVG size={12} color="black" />
                         </del>
                       )}
                     </div>

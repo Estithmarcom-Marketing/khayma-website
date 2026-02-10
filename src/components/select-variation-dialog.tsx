@@ -38,6 +38,7 @@ import { queryKeys } from "@/lib/queries/queryKeys";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useIsMobile } from "@/hooks/use-mobile";
+import CurrencySVG from "./currencySVG";
 
 interface SelectVariationDialogProps {
   product: ProductType;
@@ -319,17 +320,21 @@ export default function SelectVariationDialog({
                   <div className="flex items-center gap-2">
                     {selectedVariation.offer ? (
                       <>
-                        <span className="text-xl font-bold text-(--main-color)">
-                          {selectedVariation.price - selectedVariation.offer}{" "}
-                          {t("currency")}
+                        <span className="text-xl font-bold text-(--main-color) flex gap-1 items-end">
+                          <span>
+                            {selectedVariation.price - selectedVariation.offer}
+                          </span>{" "}
+                          <CurrencySVG size={24} color="black" />
                         </span>
-                        <span className="text-sm text-gray-400 line-through">
-                          {selectedVariation.price} {t("currency")}
+                        <span className="text-sm text-gray-400 line-through flex gap-1 items-center">
+                          <span>{selectedVariation.price}</span>{" "}
+                          <CurrencySVG size={16} color="black" />
                         </span>
                       </>
                     ) : (
-                      <span className="text-xl font-bold text-(--main-color)">
-                        {selectedVariation.price} {t("currency")}
+                      <span className="text-xl font-bold text-(--main-color) flex gap-1 items-end">
+                        <span>{selectedVariation.price}</span>{" "}
+                        <CurrencySVG size={24} color="black" />
                       </span>
                     )}
                   </div>
@@ -473,11 +478,7 @@ export default function SelectVariationDialog({
                   className="w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   aria-label="Decrease quantity"
                 >
-                  {isCartLoading ? (
-                    <Spinner />
-                  ) : (
-                    <Minus size={18} />
-                  )}
+                  {isCartLoading ? <Spinner /> : <Minus size={18} />}
                 </button>
 
                 <div className="flex-1 h-full flex items-center justify-center text-xl font-bold text-gray-900">
@@ -493,11 +494,7 @@ export default function SelectVariationDialog({
                   className="w-14 h-full flex items-center justify-center bg-(--main-color) text-white hover:bg-(--main-hover-color) transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   aria-label="Increase quantity"
                 >
-                  {isCartLoading ? (
-                    <Spinner />
-                  ) : (
-                    <Plus size={18} />
-                  )}
+                  {isCartLoading ? <Spinner /> : <Plus size={18} />}
                 </button>
               </div>
             ) : (

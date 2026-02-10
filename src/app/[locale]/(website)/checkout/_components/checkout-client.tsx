@@ -31,6 +31,7 @@ import Spinner from "@/components/spinner";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { queryKeys } from "@/lib/queries/queryKeys";
+import CurrencySVG from "@/components/currencySVG";
 
 export default function CheckoutClient() {
   const locale = useLocale();
@@ -38,7 +39,7 @@ export default function CheckoutClient() {
   const Axios = useAxios();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
   const { data: cartItems, isLoading: isLoadingCart } = useUserCart();
   const { data: user, isLoading: isUserLoading } = useCurrentUser();
   const { data: addresses, isLoading: isLoadingAddresses } = useQuery({
@@ -141,13 +142,13 @@ export default function CheckoutClient() {
       promo_code?: string | undefined;
     }) => makeOrder(Axios, values),
     onSuccess: () => {
-      toast.success(t("checkout.successfully"))
-      queryClient.invalidateQueries({queryKey: queryKeys.cart()})
-      queryClient.invalidateQueries({queryKey: queryKeys.notifications()})
+      toast.success(t("checkout.successfully"));
+      queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications() });
     },
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || t("error"))
-    }
+      toast.error(err.response?.data?.message || t("error"));
+    },
   });
 
   useEffect(() => {
@@ -489,15 +490,17 @@ export default function CheckoutClient() {
                 <div className="space-y-3 mb-4">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">{t("cart.subtotal")}</span>
-                    <span className="font-semibold text-gray-800">
-                      {calculatedSubtotal} {t("currency")}
+                    <span className="font-semibold text-black flex gap-1 items-end">
+                      <span>{calculatedSubtotal}</span>{" "}
+                      <CurrencySVG size={16} color="black" />
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">{t("cart.shipping")}</span>
-                    <span className="font-semibold text-gray-800">
-                      {calculatedShipping} {t("currency")}
+                    <span className="font-semibold text-black flex gap-1 items-end">
+                      <span>{calculatedShipping}</span>{" "}
+                      <CurrencySVG size={16} color="black" />
                     </span>
                   </div>
 
@@ -506,8 +509,9 @@ export default function CheckoutClient() {
                       <span className="text-gray-600">
                         {t("cart.discount")}
                       </span>
-                      <span className="font-semibold text-green-600">
-                        -{calculatedDiscount} {t("currency")}
+                      <span className="font-semibold text-green-600 flex gap-1 items-end">
+                        <span>-{calculatedDiscount}</span>{" "}
+                        <CurrencySVG size={16} color="green" />
                       </span>
                     </div>
                   )}
@@ -517,8 +521,9 @@ export default function CheckoutClient() {
                       <span className="font-semibold text-gray-800">
                         {t("cart.total")}
                       </span>
-                      <span className="text-lg font-bold text-gray-800">
-                        {calculatedTotal} {t("currency")}
+                      <span className="text-lg font-bold text-black flex gap-1 items-end">
+                        <span>{calculatedTotal}</span>{" "}
+                        <CurrencySVG size={24} color="black" />
                       </span>
                     </div>
                   </div>
@@ -529,7 +534,11 @@ export default function CheckoutClient() {
                   className="w-full h-12 disabled:cursor-not-allowed"
                   disabled={makeOrderMutation.isPending}
                 >
-                  {makeOrderMutation.isPending ? <Spinner /> : t("checkout.payment")}
+                  {makeOrderMutation.isPending ? (
+                    <Spinner />
+                  ) : (
+                    t("checkout.payment")
+                  )}
                 </Button>
               </div>
             </div>

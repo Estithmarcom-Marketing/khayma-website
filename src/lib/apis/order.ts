@@ -1,26 +1,13 @@
-import { AxiosInstance } from "axios";
-import { OrderRes } from "../types/order";
+import { fetcher } from "../fetch-server";
+import { OrderItemType } from "../types/order";
 
-export async function getOrders(
-  axiosInstance: AxiosInstance,
-  filter: string,
-  sortBy?: string
-): Promise<OrderRes> {
-  const params = new URLSearchParams();
-
-  if (filter) {
-    params.set("status", filter);
+export async function getSingleOrderServer(
+  id: string,
+): Promise<OrderItemType | null> {
+  try {
+    const res = await fetcher<any>(`/orders/${id}`);
+    return res.data?.order ?? null;
+  } catch (error) {
+    return null;
   }
-
-  if (sortBy === "oldest") {
-    params.set("sort_by", "created_at");
-    params.set("order_by", "asc");
-  }
-
-  const queryString = params.toString();
-  const res = await axiosInstance.get(
-    `/orders/filter${queryString ? `?${queryString}` : ""}`
-  );
-
-  return res.data.data;
 }

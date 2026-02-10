@@ -8,7 +8,6 @@ import useAxios from "@/hooks/use-axios";
 import SpecialHeader from "@/components/special-header";
 import { useState, useEffect, useCallback } from "react";
 import { OrderItemType, OrderStatusType } from "@/lib/types/order";
-import { getOrders } from "@/lib/apis/order";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import OrderItem from "./order-item";
 import InfiniteScroll from "@/components/infinite-scroll";
@@ -22,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ListFilter } from "lucide-react";
+import { getOrders } from "@/lib/apis/orderClient";
 
 export default function MyOrdersClient() {
   const locale = useLocale();

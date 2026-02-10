@@ -1,0 +1,148 @@
+import { useLocale } from "@/hooks/use-locale";
+import { Button } from "./ui/button";
+import { getTranslator } from "@/lib/i18n";
+import { Delete, Download, Repeat } from "lucide-react";
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "./ui/dialog";
+import { getReceipt } from "@/lib/apis/orderClient";
+import useAxios from "@/hooks/use-axios";
+import { useMutation } from "@tanstack/react-query";
+import { toast } from "sonner";
+import Spinner from "./spinner";
+
+export default function OrderActions({
+  id,
+  isCanceled,
+}: {
+  id: string;
+  isCanceled: boolean;
+}) {
+  const locale = useLocale();
+  const { t } = getTranslator(locale);
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const [reorderDialogOpen, setReorderDialogOpen] = useState(false);
+  const Axios = useAxios();
+
+  const downloadReceiptMutation = useMutation({
+    mutationFn: (id: string) => getReceipt(Axios, id),
+    onSuccess: (res) => {
+      toast.success(t("orders.receipt.successfull"));
+
+      const link = document.createElement("a");
+      link.href = res.receipt;
+      link.download = `receipt-${id}.pdf`;
+      link.target = "_blank";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    },
+    onError: () => {
+      toast.error(t("error"));
+    },
+  });
+
+  const handleCancelOrder = () => {
+    console.log("Canceling order:", id);
+    setCancelDialogOpen(false);
+  };
+
+  const handleReorder = () => {
+    console.log("Reordering:", id);
+    setReorderDialogOpen(false);
+  };
+
+  if (isCanceled) {
+    return;
+  }
+
+  return (
+    <>
+      <div className="p-6 flex gap-2 flex-wrap">
+        <Button
+          disabled={downloadReceiptMutation.isPending}
+          onClick={() => downloadReceiptMutation.mutate(id)}
+          className="disabled:cursor-not-allowed"
+        >
+          {downloadReceiptMutation.isPending ? (
+            <Spinner />
+          ) : (
+            <>
+              <Download /> {t("orders.receipt")}
+            </>
+          )}
+        </Button>
+        <Button
+          onClick={() => setReorderDialogOpen(true)}
+          className="bg-green-600 border-green-600 hover:bg-green-700 disabled:cursor-not-allowed"
+        >
+          <Repeat /> {t("orders.reorder")}
+        </Button>
+        <Button
+          onClick={() => setCancelDialogOpen(true)}
+          className="bg-red-600 border-red-600 hover:bg-red-700 disabled:cursor-not-allowed"
+        >
+          <Delete /> {t("orders.cancel")}
+        </Button>
+      </div>
+
+      {/* Cancel Order Dialog */}
+      <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("orders.cancel_dialog.title")}</DialogTitle>
+            <DialogDescription>
+              {t("orders.cancel_dialog.description")}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setCancelDialogOpen(false)}
+            >
+              {t("orders.cancel_dialog.no")}
+            </Button>
+            <Button
+              className="bg-red-600 hover:bg-red-700 border-red-600"
+              onClick={handleCancelOrder}
+            >
+              {t("orders.cancel_dialog.yes")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Reorder Dialog */}
+      <Dialog open={reorderDialogOpen} onOpenChange={setReorderDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("orders.reorder_dialog.title")}</DialogTitle>
+            <DialogDescription>
+              {t("orders.reorder_dialog.description")}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setReorderDialogOpen(false)}
+            >
+              {t("orders.reorder_dialog.no")}
+            </Button>
+            <Button
+              className="bg-green-600 hover:bg-green-700 border-green-600"
+              onClick={handleReorder}
+            >
+              {t("orders.reorder_dialog.yes")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

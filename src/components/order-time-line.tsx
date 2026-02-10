@@ -24,8 +24,8 @@ export default function OrderTimeline({
 
   const getStatusLabel = (status: string) => {
     const labels: Record<string, { en: string; ar: string }> = {
-      pending: { en: "Order Placed", ar: "تم الطلب" },
-      processing: { en: "Confirmed", ar: "تم التأكيد" },
+      pending: { en: "Pending", ar: "معلق" },
+      processing: { en: "Processing", ar: "قيد المعالجة" },
       shipped: { en: "Shipped", ar: "تم التخليص" },
       delivered: { en: "Delivered", ar: "تم التسليم" },
     };
@@ -33,17 +33,11 @@ export default function OrderTimeline({
   };
 
   if (isCanceled) {
-    return (
-      <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-        <p className="text-red-600 font-semibold text-center">
-          {isRTL ? "تم إلغاء هذا الطلب" : "This order has been canceled"}
-        </p>
-      </div>
-    );
+    return
   }
 
   return (
-    <div className="h-full md:mb-6">
+    <div className="h-full flex-1 md:mb-6">
       <div
         className="flex h-full flex-col gap-y-2 md:flex-row md:items-center justify-between"
       >
@@ -77,11 +71,8 @@ export default function OrderTimeline({
                 </div>
                 <p
                   className={`text-xs mt-2 whitespace-nowrap transition-all duration-500 ${
-                    isCompleted ? "font-semibold" : "text-gray-400"
+                    isCompleted ? "font-semibold text-(--main-color)" : "text-gray-400"
                   }`}
-                  style={{
-                    color: isCompleted ? "var(--main-color)" : undefined,
-                  }}
                 >
                   {getStatusLabel(status)}
                 </p>

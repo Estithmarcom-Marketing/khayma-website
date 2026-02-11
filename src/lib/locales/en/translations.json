@@ -74,7 +74,7 @@
   "login.continue": "Continue",
   "login.phoneRequired": "Phone number is required",
   "login.phoneMinLength": "Phone number must be at least 9 digits",
-  "login.phoneMaxLength": "Phone number must not exceed 15 digits",
+  "login.phoneMaxLength": "Phone number must not exceed 25 digits",
   "login.phoneInvalid": "Phone number must contain only numbers",
   "login.otpSentToast": "Otp sent successfully",
   "login.back": "Back",

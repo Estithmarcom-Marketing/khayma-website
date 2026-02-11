@@ -41,3 +41,17 @@ export async function getReceipt(
   const res = await axiosInstance.get(`/orders/${id}/receipt`)
   return res.data.data
 }
+
+export async function makeReorder(
+  axiosInstance: AxiosInstance,
+  id: string,
+): Promise<void> {
+  return await axiosInstance.post(`/orders/${id}/reorder`)
+}
+
+export async function cancelOrder(
+  axiosInstance: AxiosInstance,
+  id: string,
+): Promise<void> {
+  return await axiosInstance.post(`/orders/${id}/cancel`)
+}

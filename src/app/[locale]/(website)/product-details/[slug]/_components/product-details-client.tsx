@@ -455,7 +455,7 @@ export default function ProductDetailsClient({
 
             {/* Price */}
             {selectedVariation && (
-              <div className="py-4">
+              <div className="py-1">
                 <div className="flex items-center gap-3">
                   {selectedVariation.offer ? (
                     <>
@@ -481,7 +481,7 @@ export default function ProductDetailsClient({
             )}
 
             {/* Sizes */}
-            <div className="py-4">
+            <div className="py-2">
               <h4 className="text-sm text-[#666] mb-2">{t("product.sizes")}</h4>
               <ul className="flex flex-wrap gap-2">
                 {availableSizes.map((size) => {
@@ -506,7 +506,7 @@ export default function ProductDetailsClient({
             </div>
 
             {/* Colors */}
-            <div className="py-4">
+            <div className="py-2">
               <h4 className="text-sm mb-2 text-[#666]">
                 {t("product.colors")}
               </h4>

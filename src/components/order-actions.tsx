@@ -11,11 +11,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./ui/dialog";
-import { getReceipt } from "@/lib/apis/orderClient";
+import { cancelOrder, getReceipt, makeReorder } from "@/lib/apis/orderClient";
 import useAxios from "@/hooks/use-axios";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import Spinner from "./spinner";
+import { queryKeys } from "@/lib/queries/queryKeys";
+import { useRouter } from "next/navigation";
 
 export default function OrderActions({
   id,
@@ -29,6 +31,8 @@ export default function OrderActions({
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [reorderDialogOpen, setReorderDialogOpen] = useState(false);
   const Axios = useAxios();
+  const queryClient = useQueryClient()
+  const router = useRouter()
 
   const downloadReceiptMutation = useMutation({
     mutationFn: (id: string) => getReceipt(Axios, id),
@@ -48,14 +52,35 @@ export default function OrderActions({
     },
   });
 
+  const reorderMutation = useMutation({
+    mutationFn: (id: string) => makeReorder(Axios, id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({queryKey: queryKeys.cart()})
+      setReorderDialogOpen(false);
+      router.push(`/checkout`)
+    },
+    onError: () => {
+      toast.error(t("error"));
+    },
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: (id: string) => cancelOrder(Axios, id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({queryKey: [queryKeys.currentUser, "orders"]})
+      setCancelDialogOpen(false);
+    },
+    onError: () => {
+      toast.error(t("error"));
+    },
+  });
+
   const handleCancelOrder = () => {
-    console.log("Canceling order:", id);
-    setCancelDialogOpen(false);
+    cancelMutation.mutate(id)
   };
 
   const handleReorder = () => {
-    console.log("Reordering:", id);
-    setReorderDialogOpen(false);
+    reorderMutation.mutate(id)
   };
 
   if (isCanceled) {
@@ -109,10 +134,11 @@ export default function OrderActions({
               {t("orders.cancel_dialog.no")}
             </Button>
             <Button
-              className="bg-red-600 hover:bg-red-700 border-red-600"
+              className="bg-red-600 hover:bg-red-700 disabled:cursor-not-allowed border-red-600"
               onClick={handleCancelOrder}
+              disabled={cancelMutation.isPending}
             >
-              {t("orders.cancel_dialog.yes")}
+              {cancelMutation.isPending ? <Spinner /> : t("orders.cancel_dialog.yes")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -135,10 +161,11 @@ export default function OrderActions({
               {t("orders.reorder_dialog.no")}
             </Button>
             <Button
-              className="bg-green-600 hover:bg-green-700 border-green-600"
+              className="bg-green-600 hover:bg-green-700 disabled:cursor-not-allowed border-green-600"
               onClick={handleReorder}
+              disabled={reorderMutation.isPending}
             >
-              {t("orders.reorder_dialog.yes")}
+              {reorderMutation.isPending ? <Spinner /> : t("orders.reorder_dialog.yes")}
             </Button>
           </DialogFooter>
         </DialogContent>

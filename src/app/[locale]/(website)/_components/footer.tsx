@@ -180,7 +180,7 @@ export default function Footer() {
                       </Link>
                     </li>
                     <li>
-                      <Link className="text-[#666] hover:underline" href="/">
+                      <Link className="text-[#666] hover:underline" href="/orders">
                         {t("footer.orders")}
                       </Link>
                     </li>
@@ -200,7 +200,7 @@ export default function Footer() {
                     </Link>
                   </li>
                   <li>
-                    <Link className="text-[#666] hover:underline" href="/">
+                    <Link className="text-[#666] hover:underline" href="/orders">
                       {t("footer.orders")}
                     </Link>
                   </li>
@@ -237,11 +237,6 @@ export default function Footer() {
                         {t("footer.returnPolicy")}
                       </Link>
                     </li>
-                    <li>
-                      <Link className="text-[#666] hover:underline" href="/">
-                        {t("footer.taxNumber")}
-                      </Link>
-                    </li>
                   </ul>
                 )}
               </div>
@@ -257,11 +252,6 @@ export default function Footer() {
                   <li>
                     <Link className="text-[#666] hover:underline" href="/">
                       {t("footer.returnPolicy")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link className="text-[#666] hover:underline" href="/">
-                      {t("footer.taxNumber")}
                     </Link>
                   </li>
                 </ul>

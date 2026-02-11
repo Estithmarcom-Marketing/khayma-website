@@ -1,22 +1,27 @@
-"use client"
+"use client";
 
-import SpecialHeader from "@/components/special-header"
+import SpecialHeader from "@/components/special-header";
 import {
   Marquee,
   MarqueeContent,
   MarqueeFade,
   MarqueeItem,
-} from "@/components/ui/shadcn-io/marquee"
-import { RenderElementLocale } from "@/helper/render-element-locale"
-import { useLocale } from "@/hooks/use-locale"
-import { getTranslator } from "@/lib/i18n"
-import { CategoryType } from "@/lib/types/category"
-import { Tent } from "lucide-react"
-import Link from "next/link"
+} from "@/components/ui/shadcn-io/marquee";
+import { RenderElementLocale } from "@/helper/render-element-locale";
+import { useLocale } from "@/hooks/use-locale";
+import { getTranslator } from "@/lib/i18n";
+import { CategoryType } from "@/lib/types/category";
+import { Tent } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
-export default function CategoriesMarquee({categories}: {categories: CategoryType[]}) {
-  const locale = useLocale()
-  const { t } = getTranslator(locale)
+export default function CategoriesMarquee({
+  categories,
+}: {
+  categories: CategoryType[];
+}) {
+  const locale = useLocale();
+  const { t } = getTranslator(locale);
 
   return (
     <div>
@@ -42,9 +47,15 @@ export default function CategoriesMarquee({categories}: {categories: CategoryTyp
                 className="flex flex-col gap-2 mx-8 items-center"
                 key={index}
               >
-                <div className="rounded-full bg-(--main-color) gap-2 px-6 py-6 shadow-sm">
-                  <Tent size={50} className="text-white" />
-                </div>
+                {category.image ? (
+                  <div className="rounded-full overflow-hidden relative bg-(--main-color) gap-2 w-24.5 h-24.5 shadow-sm">
+                    <Image src={category.image} alt={RenderElementLocale("name", locale, category)} fill />
+                  </div>
+                ) : (
+                  <div className="rounded-full bg-(--main-color) gap-2 px-6 py-6 shadow-sm">
+                    <Tent size={50} className="text-white" />
+                  </div>
+                )}
                 <span className="font-medium text-sm text-[#666]">
                   {RenderElementLocale("name", locale, category)}
                 </span>
@@ -54,5 +65,5 @@ export default function CategoriesMarquee({categories}: {categories: CategoryTyp
         </MarqueeContent>
       </Marquee>
     </div>
-  )
+  );
 }

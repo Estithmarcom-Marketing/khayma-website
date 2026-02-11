@@ -145,7 +145,7 @@
   "account.info.editPhoto": "تعديل الصورة",
   "account.info.zoom": "التكبير",
   "account.info.rotate": "تدوير 90°",
-  "account.info.maxName": "الأسم يجب ان لا يتخطى 15 حرف",
+  "account.info.maxName": "الأسم يجب ان لا يتخطى 25 حرف",
   "account.info.minName": "الأسم يجب ان لا يقل عن حرفين",
   "account.info.emailValidation": "الرجاء ادخال بريد الكتروني صالح",
   "common.cancel": "إلغاء",

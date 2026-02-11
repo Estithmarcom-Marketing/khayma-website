@@ -42,6 +42,7 @@ import { toast } from "sonner";
 import Cookies from "js-cookie";
 import NotificationMenu from "./notification-menu";
 import { useUserNotifications } from "@/lib/queries/useUserNotifications";
+import truncateText from "@/helper/truncate-text";
 
 const LanguageSelector = dynamic(
   () =>
@@ -142,7 +143,7 @@ export default function NavBar() {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button className="text-[#666] cursor-pointer hidden sm:flex text-[12px] gap-2 items-center hover:underline focus:outline-none">
-                      {t("welcome") + `, ${user.name}`}
+                      {t("welcome") + `, ${truncateText(user.name, 10)}`}
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align={locale === "ar" ? "end" : "start"} className="w-48 mt-2">
@@ -223,9 +224,9 @@ export default function NavBar() {
                 <ShoppingCart size={18} />
               </button>
 
-              <span className="text-[#666] text-sm">|</span>
+              {user && <span className="text-[#666] text-sm">|</span>}
 
-              <NotificationMenu notificationsData={notifications} />
+              {user && <NotificationMenu notificationsData={notifications} />}
 
               <div className="hidden sm:block">
                 <LanguageSelector />

@@ -34,7 +34,6 @@ export default function CartClient() {
 
   const {
     data: cart,
-    isFetching: isFetchingCart,
     isLoading: isLoadingCart,
   } = useUserCart();
 
@@ -272,7 +271,7 @@ export default function CartClient() {
                             size="sm"
                             className="p-0 rounded-s-sm border border-(--main-color) rounded-e-none"
                             onClick={() => handleDecrease(item)}
-                            disabled={isLoading || isFetchingCart}
+                            disabled={isLoading}
                             aria-label={t("cart.decreaseQuantity")}
                           >
                             {isLoading ? (
@@ -292,7 +291,6 @@ export default function CartClient() {
                             onClick={() => handleIncrease(item)}
                             disabled={
                               isLoading ||
-                              isFetchingCart ||
                               item.quantity >=
                                 item.product_variation.stock_quantity
                             }
@@ -308,7 +306,7 @@ export default function CartClient() {
 
                         <button
                           className="text-red-500 cursor-pointer text-sm hover:underline flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
-                          disabled={isLoading || isFetchingCart}
+                          disabled={isLoading}
                           onClick={() =>
                             handleRemove(item.id, item.product_variation.id)
                           }

@@ -188,7 +188,7 @@ export default function AccountClient() {
                 )}
               </div>
               <Button
-                className="mt-10 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="mt-10 h-12 disabled:opacity-50 disabled:cursor-not-allowed"
                 type="submit"
                 disabled={mutation.isPending}
               >

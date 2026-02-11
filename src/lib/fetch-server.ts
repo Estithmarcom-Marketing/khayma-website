@@ -1,51 +1,43 @@
-import "server-only"
-
-import { cookies } from "next/headers"
+import "server-only";
+import { cookies } from "next/headers";
 
 type FetcherOptions = {
-  method?: "GET" | "POST" | "PUT" | "DELETE" | "PATCH"
-  body?: any
-  headers?: HeadersInit
-  cache?: RequestCache
-  revalidate?: number
-  tags?: string[]
+  method?: "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
+  body?: any;
+  headers?: HeadersInit;
+  cache?: RequestCache;
   next?: {
-    revalidate?: number | false
-    tags?: string[]
-  }
-}
+    revalidate?: number | false;
+    tags?: string[];
+  };
+};
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_BASE_URL!
+const API_BASE_URL = process.env.NEXT_PUBLIC_BASE_URL!;
 
 export async function fetcher<T>(
   endpoint: string,
-  options: FetcherOptions = {}
+  options: FetcherOptions = {},
 ): Promise<T> {
-  const {
-    method = "GET",
-    body,
-    headers: customHeaders,
-    revalidate,
-    tags,
-  } = options
+  const { method = "GET", body, headers: customHeaders, cache, next } = options;
 
-  const cookieStore = await cookies()
-  const token = cookieStore.get("access_token")?.value
+  const cookieStore = await cookies();
+  const token = cookieStore.get("access_token")?.value;
 
   const res = await fetch(`${API_BASE_URL}${endpoint}`, {
     method,
     body: body ? JSON.stringify(body) : undefined,
+    cache,
+    next,
     headers: {
       "Content-Type": "application/json",
-      "Accept-Language": cookieStore.get("alkhimah_lang")?.value === "en" ? "en" : "ar",
+      "Accept-Language":
+        cookieStore.get("alkhimah_lang")?.value === "en" ? "en" : "ar",
       ...(token && { Authorization: `Bearer ${token}` }),
       ...customHeaders,
     },
-    ...(revalidate !== undefined && {
-      next: { revalidate, tags },
-    }),
-  })
-
-
-  return res.json()
+  });
+  if (!res.ok) {
+    throw new Error(`Fetch failed: ${res.status}`);
+  }
+  return res.json();
 }

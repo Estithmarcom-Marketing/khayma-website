@@ -360,10 +360,10 @@ export default function ProductDetailsClient({
       {isLoadingVariations ? (
         <ProductDetailsSkeleton />
       ) : (
-        <div className="pt-5 flex flex-col md:flex-row gap-10">
-          <div className="max-w-2xl">
+        <div className="pt-5 flex flex-col lg:flex-row gap-10">
+          <div>
             <div
-              className={`mb-4 relative aspect-square w-full md:w-100 ${product.images.length > 0 ? "cursor-pointer" : ""} flex justify-center overflow-hidden rounded-md`}
+              className={`mb-4 relative aspect-square w-full lg:w-100 ${product.images.length > 0 ? "cursor-pointer" : ""} flex justify-center overflow-hidden rounded-md`}
               onClick={() =>
                 product.images.length > 0 && setIsLightboxOpen(true)
               }
@@ -410,7 +410,7 @@ export default function ProductDetailsClient({
                 </span>
               </div>
             )}
-            <div className="flex flex-col-reverse sm:flex-row md:flex-col-reverse lg:flex-row gap-y-4 justify-between">
+            <div className="flex gap-5 flex-col-reverse sm:flex-row md:flex-col-reverse lg:flex-row justify-between">
               <div>
                 <h1 className="text-3xl duration-300 sm:text-4xl font-bold">
                   {RenderElementLocale("name", locale, product)}

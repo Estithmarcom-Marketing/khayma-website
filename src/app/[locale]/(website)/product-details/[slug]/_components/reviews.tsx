@@ -6,13 +6,9 @@ import { formatDate } from "@/helper/format-date"
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
 import { RatingStatisticsType, ReviewType, RatingKey } from "@/lib/types/review"
-import { Star, StarHalf } from "lucide-react"
+import { Star } from "lucide-react"
 import { useState } from "react"
 import MakeReviewDialog from "./make-review-dialog"
-import { ReviewFormValues } from "@/lib/schemas/review.schema"
-import { useQuery } from "@tanstack/react-query"
-import { getUserClient } from "@/lib/apis/authClient"
-import useAxios from "@/hooks/use-axios"
 import Link from "next/link"
 import RenderStars from "@/helper/render-stars"
 import { useCurrentUser } from "@/lib/queries/useCurrentUser"
@@ -33,7 +29,6 @@ export default function Reviews({
   const locale = useLocale()
   const { t } = getTranslator(locale)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const Axios = useAxios()
 
   const { data: user } = useCurrentUser();
 
@@ -41,7 +36,7 @@ export default function Reviews({
 
   return (
     <div>
-      <div className="flex justify-between gap-x-5 flex-wrap">
+      <div className="flex justify-between gap-x-5 mb-4 flex-wrap">
         <SpecialHeader size="large" title={t("reviews.title")} />
         {!isLoading &&
           (user ? (

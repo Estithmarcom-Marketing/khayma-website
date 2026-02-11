@@ -203,7 +203,7 @@ export default function NavBar() {
               >
                 <Heart size={18} />
                 {(favorites?.length ?? 0) > 0 && (
-                  <span className="absolute -top-2 -end-2 text-[10px] min-w-4.5 h-4.5 flex justify-center items-center bg-(--main-color) rounded-full text-white">
+                  <span className="absolute -top-2 -start-2 text-[10px] min-w-4.5 h-4.5 flex justify-center items-center bg-(--main-color) rounded-full text-white">
                     {favorites!.length}
                   </span>
                 )}
@@ -217,7 +217,7 @@ export default function NavBar() {
                 onClick={() => setIsCartOpen(true)}
               >
                 {cartLength !== 0 && (
-                  <span className="absolute -top-2 -end-2 text-[10px] min-w-4.5 h-4.5 flex justify-center items-center bg-(--main-color) rounded-full text-white">
+                  <span className="absolute -top-2 -start-2 text-[10px] min-w-4.5 h-4.5 flex justify-center items-center bg-(--main-color) rounded-full text-white">
                     {cartLength}
                   </span>
                 )}

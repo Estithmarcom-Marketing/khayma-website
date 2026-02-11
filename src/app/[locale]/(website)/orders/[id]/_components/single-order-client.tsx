@@ -17,12 +17,14 @@ import {
   ChevronsUp,
   Hash,
   BadgePercent,
+  Calendar,
 } from "lucide-react";
 import CurrencySVG from "@/components/currencySVG";
 import { RenderElementLocale } from "@/helper/render-element-locale";
 import OrderActions from "@/components/order-actions";
 import truncateText from "@/helper/truncate-text";
 import { useState } from "react";
+import Link from "next/link";
 
 export default function SingleOrderClient({ order }: { order: OrderItemType }) {
   const locale = useLocale();
@@ -275,8 +277,8 @@ export default function SingleOrderClient({ order }: { order: OrderItemType }) {
           </div>
 
           <div className="border rounded-lg p-6 bg-white shadow-sm">
-            <h2 className="text-xl text-(--main-color) font-bold mb-4 flex items-center gap-2">
-              <CreditCard className="w-5 h-5" />
+            <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+              <CreditCard className="w-5 h-5 text-(--main-color)" />
               {t("orders.payment.info_title")}
             </h2>
             <div className="space-y-4">
@@ -324,7 +326,9 @@ export default function SingleOrderClient({ order }: { order: OrderItemType }) {
 
               <div className="flex items-start gap-3">
                 <div className="w-5 h-5 flex items-center justify-center shrink-0">
-                  <span className="text-gray-400">📅</span>
+                  <span className="text-gray-400">
+                    <Calendar className="w-5 h-5" />
+                  </span>
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-500 mb-1">
@@ -366,6 +370,19 @@ export default function SingleOrderClient({ order }: { order: OrderItemType }) {
                 </div>
               )}
             </div>
+          </div>
+
+          <div className="bg-(--main-more-light-color) p-6 border rounded-md border-(--main-color)">
+            <div className="mb-4">
+              <h2 className="mb-2 text-xl font-bold">{t("orders.needhelp")}</h2>
+              <p className="text-sm text-[#666]">{t("orders.needhelp.desc")}</p>
+            </div>
+            <Link
+              className="text-white font-bold text-sm h-12 text-center bg-(--main-color) duration-300 hover:bg-(--main-hover-color) rounded-md w-full flex justify-center items-center"
+              href={`/help`}
+            >
+              {t("sidebar.help")}
+            </Link>
           </div>
         </div>
       </div>

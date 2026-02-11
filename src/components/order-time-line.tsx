@@ -47,7 +47,7 @@ export default function OrderTimeline({
   if (isCanceled) {
     if(singleOrder){
       return (
-      <div className="m-6 p-4 flex-1 flex justify-center items-center bg-red-50 border border-red-200 rounded-lg">
+      <div className="p-4 flex-1 flex justify-center items-center bg-red-50 border border-red-200 rounded-lg">
         <p className="text-red-600 font-semibold text-center">
           {isRTL ? "تم إلغاء هذا الطلب" : "This order has been canceled"}
         </p>

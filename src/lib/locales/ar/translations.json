@@ -293,6 +293,8 @@
   "orders.shipping.address": "العنوان",
   "orders.shipping.phone": "رقم الهاتف",
   "orders.shipping.delivery_method": "طريقة التوصيل",
+  "orders.needhelp": "هل تحتاج إلى مساعدة؟",
+  "orders.needhelp.desc": "قد تجد إجابة على استفسارك ضمن قسم المساعدة أو الأسئلة الشائعة",
   "tent-detailing.title": "تفصيل خيمة",
   "tent-detailing.nameRequired": "الاسم مطلوب",
   "tent-detailing.phoneRequired": "رقم الهاتف مطلوب",

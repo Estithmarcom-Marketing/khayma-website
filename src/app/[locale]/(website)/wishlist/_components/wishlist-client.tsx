@@ -129,12 +129,12 @@ export default function WishlistClient() {
                         </Link>
 
                         <div className="flex-1">
-                          <h4 className="text-sm font-semibold text-gray-800 hover:text-(--main-color) transition-colors">
+                          <Link href={`/product-details/${RenderElementLocale("slug", locale, item.product)}`} className="text-sm font-semibold text-gray-800 hover:text-(--main-color) transition-colors">
                             {truncateText(
                               RenderElementLocale("name", locale, item.product),
                               80,
                             )}
-                          </h4>
+                          </Link>
                           <p className="text-xs mt-2 text-gray-600">
                             {truncateText(
                               RenderElementLocale(
@@ -142,7 +142,7 @@ export default function WishlistClient() {
                                 locale,
                                 item.product,
                               ),
-                              100,
+                              300,
                             )}
                           </p>
                         </div>

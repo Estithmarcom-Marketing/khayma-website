@@ -228,12 +228,12 @@ export default function Footer() {
                 {openSections.links && (
                   <ul className="space-y-2 mt-2">
                     <li>
-                      <Link className="text-[#666] hover:underline" href="/">
+                      <Link className="text-[#666] hover:underline" href="/privacy-policy">
                         {t("footer.privacy")}
                       </Link>
                     </li>
                     <li>
-                      <Link className="text-[#666] hover:underline" href="/">
+                      <Link className="text-[#666] hover:underline" href="/return-policy">
                         {t("footer.returnPolicy")}
                       </Link>
                     </li>
@@ -245,12 +245,12 @@ export default function Footer() {
                 <p className="font-bold mb-2">{t("footer.links")}</p>
                 <ul className="space-y-2">
                   <li>
-                    <Link className="text-[#666] hover:underline" href="/">
+                    <Link className="text-[#666] hover:underline" href="/privacy-policy">
                       {t("footer.privacy")}
                     </Link>
                   </li>
                   <li>
-                    <Link className="text-[#666] hover:underline" href="/">
+                    <Link className="text-[#666] hover:underline" href="/return-policy">
                       {t("footer.returnPolicy")}
                     </Link>
                   </li>

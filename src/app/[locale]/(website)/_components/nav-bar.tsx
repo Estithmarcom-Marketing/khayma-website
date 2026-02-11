@@ -102,17 +102,17 @@ export default function NavBar() {
     },
     {
       title: t("sidebar.privacy"),
-      url: "/profile",
+      url: "/privacy-policy",
       icon: EyeOff,
     },
     {
       title: t("sidebar.terms"),
-      url: "/",
+      url: "/terms-of-use",
       icon: TicketCheck,
     },
     {
       title: t("sidebar.help"),
-      url: "/",
+      url: "/help",
       icon: BadgeInfo,
     },
   ];

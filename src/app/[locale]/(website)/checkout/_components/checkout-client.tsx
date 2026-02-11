@@ -186,7 +186,7 @@ export default function CheckoutClient() {
     isLoadingCart ||
     isLoadingDeliveryMethods ||
     isLoadingpaymentMethods ||
-    isLoadingAddresses
+    isLoadingAddresses || !addresses
   ) {
     return (
       <div className="pt-5">
@@ -263,7 +263,7 @@ export default function CheckoutClient() {
     calculationsMutation.data?.subtotal ?? subtotal ?? 0;
   const calculatedShipping = calculationsMutation.data?.shipping ?? 0;
   const calculatedDiscount = calculationsMutation.data?.discount ?? 0;
-  const calculatedTotal = calculationsMutation.data?.total ?? subtotal ?? 0;
+  const calculatedTotal = calculationsMutation.data?.total ?? 0;
 
   return (
     <div>
@@ -440,7 +440,7 @@ export default function CheckoutClient() {
           />
 
           {/* Order Summary */}
-          <div className="lg:col-span-1 ">
+          {addresses?.length > 0 && <div className="lg:col-span-1 ">
             <div className="sticky top-4">
               <div className="mb-2 border rounded-lg p-5 bg-white shadow-sm">
                 <div className="flex gap-2">
@@ -513,7 +513,7 @@ export default function CheckoutClient() {
                         {t("cart.discount")}
                       </span>
                       <span className="font-semibold text-green-600 flex gap-1 items-end">
-                        <span>-{calculatedDiscount}</span>{" "}
+                        <span>-{calculatedDiscount.toFixed()}</span>{" "}
                         <CurrencySVG size={16} color="green" />
                       </span>
                     </div>
@@ -525,7 +525,7 @@ export default function CheckoutClient() {
                         {t("cart.total")}
                       </span>
                       <span className="text-lg font-bold text-black flex gap-1 items-end">
-                        <span>{calculatedTotal}</span>{" "}
+                        <span>{calculatedTotal.toFixed()}</span>{" "}
                         <CurrencySVG size={24} color="black" />
                       </span>
                     </div>
@@ -545,7 +545,7 @@ export default function CheckoutClient() {
                 </Button>
               </div>
             </div>
-          </div>
+          </div>}
         </div>
       </form>
     </div>

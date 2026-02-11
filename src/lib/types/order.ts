@@ -1,10 +1,16 @@
 import { DeliveryMethodType, PaymentMethodsType } from "./checkout"
+import { ColorType } from "./color"
 import { PaginationType } from "./pagination"
 import { imagesType } from "./product"
 
 export interface OrderCartItems {
   quantity: number
   price: string
+  color: ColorType
+  size: {
+    name_ar: string
+    name_en: string
+  }
   offer: string | null
   total: string
   product_variation_id: number
@@ -33,8 +39,10 @@ export interface OrderItemType {
   shipping: string
   total: string
   items: OrderCartItems[]
+  discount: string
   address_details: string
   phone: string
+  promo_code: string
   delivery_method: DeliveryMethodType
   payment_method: PaymentMethodsType
   delivered_at: string | null

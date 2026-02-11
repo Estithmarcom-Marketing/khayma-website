@@ -25,7 +25,7 @@ export async function getCalculations(
   data: any,
 ): Promise<CalculationsType> {
   const res = await axiosInstance.post("/orders/calculate", data);
-  return res.data.data.data;
+  return res.data.data;
 }
 
 export async function makeOrder(

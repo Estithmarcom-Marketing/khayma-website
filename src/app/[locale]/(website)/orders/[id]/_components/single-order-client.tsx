@@ -15,6 +15,8 @@ import {
   Truck,
   ChevronsDown,
   ChevronsUp,
+  Hash,
+  BadgePercent,
 } from "lucide-react";
 import CurrencySVG from "@/components/currencySVG";
 import { RenderElementLocale } from "@/helper/render-element-locale";
@@ -27,6 +29,7 @@ export default function SingleOrderClient({ order }: { order: OrderItemType }) {
   const isRTL = locale === "ar";
   const { t } = getTranslator(locale);
   const [showAllItems, setShowAllItems] = useState(false);
+  console.log(order);
 
   const displayedItems = showAllItems ? order.items : order.items.slice(0, 4);
   const hasMoreItems = order.items.length > 4;
@@ -42,7 +45,11 @@ export default function SingleOrderClient({ order }: { order: OrderItemType }) {
       <div className="border rounded-lg p-6 mb-6 bg-white shadow-sm">
         <h2 className="text-xl font-bold mb-4">{t("orders.status.title")}</h2>
         <div className="mt-6">
-          <OrderTimeline isRTL={isRTL} currentStatus={order.status} />
+          <OrderTimeline
+            singleOrder={true}
+            isRTL={isRTL}
+            currentStatus={order.status}
+          />
         </div>
       </div>
 
@@ -76,7 +83,7 @@ export default function SingleOrderClient({ order }: { order: OrderItemType }) {
                   {displayedItems.map((item, index) => (
                     <tr key={index} className="border-b last:border-b-0">
                       <td className="py-4 px-2 min-w-60">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-3">
                           <div className="relative w-16 h-16 rounded-lg overflow-hidden border shrink-0">
                             <Image
                               src={
@@ -100,7 +107,16 @@ export default function SingleOrderClient({ order }: { order: OrderItemType }) {
                                 18,
                               )}
                             </h3>
-                            {/* Variations HERE when sayed finish it */}
+                            <div className="gap-2 flex items-center text-center">
+                              <span
+                                className="font-medium inline-block w-4 h-4 rounded-full"
+                                style={{ backgroundColor: item.color.code }}
+                              ></span>
+                              <span className="text-gray-400">|</span>
+                              <span className="text-gray-400 text-[12px]">
+                                {RenderElementLocale("name", locale, item.size)}
+                              </span>
+                            </div>
                           </div>
                         </div>
                       </td>
@@ -179,6 +195,16 @@ export default function SingleOrderClient({ order }: { order: OrderItemType }) {
                 </div>
               </div>
 
+              {order.discount && order.discount !== "0.00" && (
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-600">{t("cart.discount")}</span>
+                  <div className="flex items-center gap-1">
+                    <span className="text-green-700">{order.discount}</span>
+                    <CurrencySVG color="green" size={20} />
+                  </div>
+                </div>
+              )}
+
               <div className="flex justify-between items-center">
                 <span className="text-gray-600">{t("orders.payment.tax")}</span>
                 <div className="flex items-center gap-1">
@@ -249,11 +275,8 @@ export default function SingleOrderClient({ order }: { order: OrderItemType }) {
           </div>
 
           <div className="border rounded-lg p-6 bg-white shadow-sm">
-            <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-              <CreditCard
-                className="w-5 h-5"
-                style={{ color: "var(--main-color)" }}
-              />
+            <h2 className="text-xl text-(--main-color) font-bold mb-4 flex items-center gap-2">
+              <CreditCard className="w-5 h-5" />
               {t("orders.payment.info_title")}
             </h2>
             <div className="space-y-4">
@@ -271,13 +294,31 @@ export default function SingleOrderClient({ order }: { order: OrderItemType }) {
 
               <div className="flex items-start gap-3">
                 <div className="w-5 h-5 flex items-center justify-center shrink-0">
-                  <span className="text-gray-400">#</span>
+                  <span className="text-gray-400">
+                    <Hash className="w-5 h-5" />
+                  </span>
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-500 mb-1">
                     {t("orders.payment.order_id")}
                   </p>
                   <p className="text-sm font-mono break-all">{order.id}</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <div className="w-5 h-5 flex items-center justify-center shrink-0">
+                  <span className="text-gray-400">
+                    <BadgePercent className="w-5 h-5" />
+                  </span>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500 mb-1">
+                    {t("checkout.promoCode")}
+                  </p>
+                  <p className="text-sm font-mono break-all">
+                    {(order.promo_code ?? isRTL) ? "لا يوجد" : "Not found"}
+                  </p>
                 </div>
               </div>
 

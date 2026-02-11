@@ -274,6 +274,7 @@
   "orders.summary.title": "ملخص الطلب",
   "orders.summary.total": "المجموع",
   "orders.summary.quantity": "الكمية",
+  "orders.summary.variation": "النوع",
   "orders.summary.price": "السعر",
   "orders.summary.product": "المنتج",
   "orders.summary.color": "اللون:",

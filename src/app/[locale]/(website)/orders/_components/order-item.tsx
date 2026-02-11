@@ -54,7 +54,7 @@ export default function OrderItem({ order }: OrderItemProps) {
             </div>
 
             <div className="mb-6">
-              <OrderTimeline currentStatus={order.status} isRTL={isRTL} />
+              <OrderTimeline singleOrder={false} currentStatus={order.status} isRTL={isRTL} />
             </div>
 
             <div className="border-t pt-4">

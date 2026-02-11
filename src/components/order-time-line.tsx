@@ -6,11 +6,13 @@ import { Clock, Package, Truck, PackageCheck } from "lucide-react";
 interface OrderTimelineProps {
   currentStatus: OrderStatusType;
   isRTL: boolean;
+  singleOrder?: boolean;
 }
 
 export default function OrderTimeline({
   currentStatus,
   isRTL,
+  singleOrder
 }: OrderTimelineProps) {
   const statusSequence = ["pending", "processing", "shipped", "delivered"];
 
@@ -43,7 +45,16 @@ export default function OrderTimeline({
   };
 
   if (isCanceled) {
-    return null;
+    if(singleOrder){
+      return (
+      <div className="m-6 p-4 flex-1 flex justify-center items-center bg-red-50 border border-red-200 rounded-lg">
+        <p className="text-red-600 font-semibold text-center">
+          {isRTL ? "تم إلغاء هذا الطلب" : "This order has been canceled"}
+        </p>
+      </div>
+    );
+    }
+    return null
   }
 
   return (
@@ -51,23 +62,23 @@ export default function OrderTimeline({
       <div className="relative h-full">
         {/* Desktop horizontal line */}
         <div className="absolute top-6 left-0 right-0 h-1 bg-gray-200 rounded-full hidden md:block" />
-        
+
         <div
           className="absolute top-6 left-0 h-1 rounded-full transition-all duration-700 ease-in-out hidden md:block"
           style={{
             width: `${(currentStatusIndex / (statusSequence.length - 1)) * 100}%`,
-            background: 'var(--main-color)',
+            background: "var(--main-color)",
           }}
         />
 
         {/* Mobile vertical line - centered on circles */}
         <div className="absolute start-5.5 top-6 bottom-6 w-1 bg-gray-200 rounded-full md:hidden" />
-        
+
         <div
           className="absolute top-6 w-1 rounded-full transition-all duration-700 ease-in-out md:hidden"
           style={{
             height: `calc(${(currentStatusIndex / (statusSequence.length - 1)) * 100}% - 1.5rem)`,
-            background: 'var(--main-color)',
+            background: "var(--main-color)",
           }}
         />
 
@@ -102,17 +113,15 @@ export default function OrderTimeline({
                         isCurrent ? "animate-pulse" : ""
                       }`}
                       style={{
-                        color: isCompleted
-                          ? "var(--main-color)"
-                          : "#9ca3af",
+                        color: isCompleted ? "var(--main-color)" : "#9ca3af",
                         opacity: isCompleted ? 1 : 0.5,
                       }}
                     />
 
                     {isCurrent && (
-                      <span 
+                      <span
                         className="absolute inline-flex h-full w-full rounded-full opacity-20 animate-ping"
-                        style={{ backgroundColor: 'var(--main-color)' }}
+                        style={{ backgroundColor: "var(--main-color)" }}
                       />
                     )}
                   </div>
@@ -120,9 +129,7 @@ export default function OrderTimeline({
                   <div className="flex-1 md:flex-none md:text-center">
                     <p
                       className={`text-sm font-medium transition-all duration-500 whitespace-nowrap ${
-                        isCompleted
-                          ? "text-(--main-color)"
-                          : "text-gray-400"
+                        isCompleted ? "text-(--main-color)" : "text-gray-400"
                       }`}
                     >
                       {getStatusLabel(status)}

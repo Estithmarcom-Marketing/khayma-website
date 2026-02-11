@@ -13,15 +13,16 @@ import Image from "next/image";
 import image_placeholder from "@/assets/image_placeholder.jpg";
 import useAxios from "@/hooks/use-axios";
 import { useQuery } from "@tanstack/react-query";
-import RenderStars from "@/helper/render-stars";
 import CurrencySVG from "@/components/currencySVG";
+import truncateText from "@/helper/truncate-text";
 
-export default function SearchInput() {
+export default function SearchInput({setSticky}: {setSticky: (arg: boolean) => void}) {
   const locale = useLocale();
   const { t } = getTranslator(locale);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [debouncedQuery, setDebouncedQuery] = useState<string>("");
   const [showDropdown, setShowDropdown] = useState<boolean>(false);
+  setSticky(showDropdown)
   const [loading, setLoading] = useState<boolean>(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const Axios = useAxios();
@@ -81,6 +82,8 @@ export default function SearchInput() {
   }, []);
 
   const filteredProducts = searchProductsRes?.products || [];
+  const displayedProducts = filteredProducts.slice(0, 3);
+  const hasMoreResults = filteredProducts.length > 3;
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -110,44 +113,120 @@ export default function SearchInput() {
                 {t("search.searching") || "Searching..."}
               </p>
             </div>
-          ) : filteredProducts.length > 0 ? (
-            <div className="py-2">
-              {filteredProducts.map((product) => (
+          ) : displayedProducts.length > 0 ? (
+            <div className="">
+              {displayedProducts.map((product, index) => (
                 <Link
                   key={product.id}
                   href={`/product-details/${RenderElementLocale("slug", locale, product)}`}
-                  className="flex gap-3 p-3 hover:bg-gray-50 transition-colors"
+                  className={`block w-full ${displayedProducts.length - 1 === index ? "" : "border-b"} gap-3 p-3 hover:bg-gray-50 transition-colors`}
                   onClick={() => setShowDropdown(false)}
                 >
-                  <Image
-                    src={product.images?.[0]?.url || image_placeholder}
-                    alt={product.images?.[0]?.name || "no image"}
-                    width={80}
-                    height={80}
-                    className="object-cover aspect-square rounded"
-                  />
-                  <div className="flex-1">
-                    <h3 className="font-medium text-sm text-gray-900">
-                      {RenderElementLocale("name", locale, product)}
-                    </h3>
-                    <ul className="flex gap-2 mt-1">
-                      {RenderStars(product.rating.average, "small")}
-                    </ul>
-                    <div className="flex items-end gap-2">
-                      <p className="text-sm text-(--main-color) flex gap-1 items-end font-semibold mt-1">
-                        <span>{product.price - (product.offer || 0)}</span>{" "}
-                        <CurrencySVG size={20} color="main" />
+                  <div className="flex gap-3 justify-between">
+                    <div className="flex items-center gap-3">
+                      <Image
+                        src={product.images?.[0]?.url || image_placeholder}
+                        alt={product.images?.[0]?.name || "no image"}
+                        width={140}
+                        height={140}
+                        className="object-cover aspect-square rounded hidden md:block"
+                      />
+                      <div className="flex-1">
+                        <h3 className="font-medium text-gray-900">
+                          {RenderElementLocale("name", locale, product)}
+                        </h3>
+                        <p className="mt-2 text-[12px] text-[#666]">
+                          {truncateText(
+                            RenderElementLocale("description", locale, product),
+                            50,
+                          )}
+                        </p>
+                        <div className="flex gap-2 mt-2">
+                          <h6 className="text-[12px]">
+                            {t("product.colors")}:
+                          </h6>
+                          <ul className="flex flex-wrap gap-1">
+                            {Array.from(
+                              new Map(
+                                product.variations.map((v) => [
+                                  v.color.id,
+                                  v.color,
+                                ]),
+                              ).values(),
+                            ).map((color, index) => (
+                              <li
+                                aria-label={RenderElementLocale(
+                                  "name",
+                                  locale,
+                                  color,
+                                )}
+                                style={{
+                                  backgroundColor: color.code,
+                                }}
+                                className="w-4 h-4 rounded-full"
+                                key={index}
+                              ></li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="flex gap-2 mt-2">
+                          <h6 className="text-[12px]">{t("product.sizes")}:</h6>
+                          <ul className="flex flex-wrap gap-1">
+                            {Array.from(
+                              new Map(
+                                product.variations.map((v) => [
+                                  v.size.id,
+                                  v.size,
+                                ]),
+                              ).values(),
+                            ).map((size, index) => (
+                              <li
+                                className="text-[10px] text-[#666] border px-2 py-0.5 rounded-md"
+                                key={index}
+                              >
+                                {RenderElementLocale("name", locale, size)}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div className="flex items-end gap-2">
+                          <p className="text-sm text-(--main-color) flex gap-1 items-end font-semibold mt-1">
+                            <span>{product.price - (product.offer || 0)}</span>{" "}
+                            <CurrencySVG size={20} color="main" />
+                          </p>
+                          {product.offer && (
+                            <del className="text-[11px] flex gap-1 items-center text-[#666] font-semibold mt-1">
+                              <span>{product.price}</span>{" "}
+                              <CurrencySVG size={12} color="black" />
+                            </del>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex h-fit items-center gap-1">
+                      <p className="text-sm text-[#666]">
+                        {product.rating.average}
                       </p>
-                      {true && (
-                        <del className="text-[11px] flex gap-1 items-center text-[#666] font-semibold mt-1">
-                          <span>{product.price}</span>{" "}
-                          <CurrencySVG size={12} color="black" />
-                        </del>
-                      )}
+                      <Star
+                        size={12}
+                        className={`fill-yellow-500 text-yellow-500`}
+                      />
                     </div>
                   </div>
                 </Link>
               ))}
+              {hasMoreResults && (
+                <Link
+                  href={`/shop?search=${encodeURIComponent(searchQuery)}`}
+                  className="block w-full p-3 text-center text-sm font-medium text-(--main-color) hover:bg-gray-50 transition-colors border-t"
+                  onClick={() => setShowDropdown(false)}
+                >
+                  {t("buttons.showall") ||
+                    `Show all ${filteredProducts.length} results`}
+                </Link>
+              )}
             </div>
           ) : (
             <div className="p-8 text-center">

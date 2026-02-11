@@ -31,7 +31,6 @@ export default function SingleOrderClient({ order }: { order: OrderItemType }) {
   const isRTL = locale === "ar";
   const { t } = getTranslator(locale);
   const [showAllItems, setShowAllItems] = useState(false);
-  console.log(order);
 
   const displayedItems = showAllItems ? order.items : order.items.slice(0, 4);
   const hasMoreItems = order.items.length > 4;
@@ -112,6 +111,7 @@ export default function SingleOrderClient({ order }: { order: OrderItemType }) {
                             <div className="gap-2 flex items-center text-center">
                               <span
                                 className="font-medium inline-block w-4 h-4 rounded-full"
+                                aria-label={RenderElementLocale("name", locale, item.color)}
                                 style={{ backgroundColor: item.color.code }}
                               ></span>
                               <span className="text-gray-400">|</span>

@@ -59,7 +59,7 @@ export default function NavBar() {
   const queryClient = useQueryClient();
   const zustandCartItems = useCartStore((state) => state.items);
   const [isCartOpen, setIsCartOpen] = useState(false);
-
+  const [sticky, setSticky] = useState<boolean>(false)
   const { data: user } = useCurrentUser();
   const { data: cart } = useUserCart();
   const { data: favorites } = useUserFavorites();
@@ -119,7 +119,7 @@ export default function NavBar() {
 
   return (
     <>
-      <nav className="bg-white py-1 border-b">
+      <nav className={`bg-white py-1 z-10 border-b ${sticky ? "sticky top-0" : ""}`}>
         <div className="container mx-auto px-4">
           <div className="flex items-center py-2 flex-wrap gap-x-5 justify-between min-h-16">
             <div className="sm:hidden min-w-[109.44px]">
@@ -135,7 +135,7 @@ export default function NavBar() {
             </Link>
 
             <div className="flex-1 my-2 search-wrapper min-w-75 order-3 lg:order-0">
-              <SearchInput />
+              <SearchInput setSticky={setSticky} />
             </div>
 
             <div className="flex min-h-12.5 items-center gap-3">

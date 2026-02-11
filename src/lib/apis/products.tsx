@@ -30,6 +30,14 @@ export async function getRecentProducts(): Promise<ProductType[]> {
   return res.data.products
 }
 
+export async function getSuggestedProducts(): Promise<ProductType[]> {
+  const res = await fetcher<any>("/home/products/suggested", {
+    revalidate: 60,
+    tags: ["suggested-products"],
+  })
+  return res.data.products
+}
+
 export async function getFeaturedProducts(): Promise<ProductType[]> {
   const res = await fetcher<any>("/home/products/common", {
     revalidate: 60,

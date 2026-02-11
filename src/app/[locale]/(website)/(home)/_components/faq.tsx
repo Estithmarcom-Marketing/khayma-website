@@ -39,6 +39,8 @@ export default function FAQ() {
     queryFn: () => getFAQClient(Axios),
   });
 
+  if(faq?.length === 0) return null
+
   return (
     <div>
       <SpecialHeader size="large" title={t("faq.title")} />

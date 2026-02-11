@@ -48,6 +48,13 @@ export async function getFeaturedProductsClient(
   return res.data.data.products
 }
 
+export async function getSuggestedProductsClient(
+  axiosInstance: AxiosInstance
+): Promise<ProductType[]> {
+  const res = await axiosInstance.get(`/home/products/suggested`)
+  return res.data.data.products
+}
+
 export async function getMostOrderedProductsClient(
   axiosInstance: AxiosInstance
 ): Promise<ProductType[]> {

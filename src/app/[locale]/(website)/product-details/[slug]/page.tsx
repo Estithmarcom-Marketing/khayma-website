@@ -20,7 +20,7 @@ export async function generateMetadata({
   const { slug, locale } = await params;
   const product = await getSingleProduct(slug);
   const { t } = getTranslator(locale);
-  const title = RenderElementLocale("meta_title", locale, product);
+  const title = `${RenderElementLocale("meta_title", locale, product)} | ${t("website")}`;
   const description = RenderElementLocale("meta_description", locale, product);
   const name = RenderElementLocale("name", locale, product);
   const firstImage = product?.images[0]?.url;

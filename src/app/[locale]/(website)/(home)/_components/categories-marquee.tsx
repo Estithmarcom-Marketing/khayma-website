@@ -44,7 +44,7 @@ export default function CategoriesMarquee({
             <MarqueeItem>
               <Link
                 href={`/shop?categories%5B%5D=${category.id}`}
-                className="flex flex-col gap-2 mx-8 items-center"
+                className="flex flex-col gap-2 mx-4 items-center"
                 key={index}
               >
                 {category.image ? (

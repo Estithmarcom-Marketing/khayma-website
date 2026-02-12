@@ -198,8 +198,6 @@ export default function ProductDetailsClient({
     }
   }
 
-  console.log(selectedVariationId);
-
   const selectedVariation = useMemo(() => {
     return variations?.find((v) => v.id === selectedVariationId);
   }, [variations, selectedVariationId]);
@@ -277,8 +275,6 @@ export default function ProductDetailsClient({
       setSelectedVariationId(newVariation.id);
     }
   };
-
-  console.log(product);
 
   const handleAddToCart = () => {
     if (!selectedVariation) return;

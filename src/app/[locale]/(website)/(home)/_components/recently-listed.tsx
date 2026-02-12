@@ -8,34 +8,92 @@ import useAxios from "@/hooks/use-axios";
 import { useLocale } from "@/hooks/use-locale";
 import { getRecentProductsClient } from "@/lib/apis/productsClient";
 import { getTranslator } from "@/lib/i18n";
-import { ProductType } from "@/lib/types/product";
 import { useQuery } from "@tanstack/react-query";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+} from "@/components/ui/carousel";
+import { useEffect, useState } from "react";
+import type { CarouselApi } from "@/components/ui/carousel";
 
 export default function RecentlyListed() {
   const locale = useLocale();
   const { t } = getTranslator(locale);
   const Axios = useAxios();
+  const [api, setApi] = useState<CarouselApi>();
+  const [current, setCurrent] = useState(0);
+  const [count, setCount] = useState(0);
 
   const { data: products } = useQuery({
     queryKey: ["recent-products"],
     queryFn: () => getRecentProductsClient(Axios),
   });
 
+  useEffect(() => {
+    if (!api) return;
+
+    setCount(api.scrollSnapList().length);
+    setCurrent(api.selectedScrollSnap());
+
+    api.on("select", () => {
+      setCurrent(api.selectedScrollSnap());
+    });
+  }, [api]);
+
   return (
-    <div>
-      <header className="flex gap-x-2 flex-wrap justify-between mb-2">
+    <div className="pb-10">
+      <header className="flex gap-x-2 flex-wrap justify-between mb-6">
         <SpecialHeader title={t("recentlyListed.title")} size="large" />
         <ShowAll link={`/shop`} />
       </header>
-      <section className="pb-10 special-grid">
-        {products ? (
-          products.map((product: any) => (
-            <SingleProduct invalidate={["recent-products"]} key={product.id} product={product} />
-          ))
-        ) : (
+
+      {products ? (
+        <div className="relative">
+          <Carousel
+            setApi={setApi}
+            opts={{
+              align: "start",
+              loop: true,
+              direction: locale === "ar" ? "rtl" : "ltr",
+            }}
+            className="w-full"
+          >
+            <CarouselContent className="-ml-2 md:-ml-4">
+              {products.map((product) => (
+                <CarouselItem
+                  key={product.id}
+                  className="pl-2 md:pl-4 basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5"
+                >
+                  <SingleProduct
+                    invalidate={["recent-products"]}
+                    product={product}
+                  />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+          </Carousel>
+
+          <div className="flex justify-center gap-2 mt-4">
+            {Array.from({ length: count }).map((_, index) => (
+              <button
+                key={index}
+                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                  index === current
+                    ? "w-8 bg-(--main-color)"
+                    : "w-2 bg-gray-300 hover:bg-gray-400"
+                }`}
+                onClick={() => api?.scrollTo(index)}
+                aria-label={`Go to slide ${index + 1}`}
+              />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="special-grid">
           <SingleProductSkeleton />
-        )}
-      </section>
+        </div>
+      )}
     </div>
   );
 }

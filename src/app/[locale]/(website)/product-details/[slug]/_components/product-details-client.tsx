@@ -198,6 +198,8 @@ export default function ProductDetailsClient({
     }
   }
 
+  console.log(selectedVariationId);
+
   const selectedVariation = useMemo(() => {
     return variations?.find((v) => v.id === selectedVariationId);
   }, [variations, selectedVariationId]);
@@ -354,8 +356,7 @@ export default function ProductDetailsClient({
   const isReminderLoading =
     addReminderMutation.isPending ||
     removeReminderMutation.isPending ||
-    isLoadingReminders ||
-    isFetchingReminders;
+    isLoadingReminders
 
   return (
     <div className="space-y-10">

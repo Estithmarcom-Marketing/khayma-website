@@ -35,6 +35,8 @@ export default function SingleOrderClient({ order }: { order: OrderItemType }) {
   const displayedItems = showAllItems ? order.items : order.items.slice(0, 4);
   const hasMoreItems = order.items.length > 4;
 
+  console.log(order);
+
   return (
     <div className="container mx-auto px-4 py-8">
       <SpecialBreadCrumb locale={locale} />
@@ -319,7 +321,7 @@ export default function SingleOrderClient({ order }: { order: OrderItemType }) {
                     {t("checkout.promoCode")}
                   </p>
                   <p className="text-sm font-mono break-all">
-                    {(order.promo_code ?? isRTL) ? "لا يوجد" : "Not found"}
+                    {order.promo_code ? order.promo_code : isRTL ? "لا يوجد" : "Not found"}
                   </p>
                 </div>
               </div>

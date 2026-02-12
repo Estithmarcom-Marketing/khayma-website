@@ -26,8 +26,7 @@ export default function SimilarProducts({
       <section className="pb-10 special-grid">
         {products ? (
           products.map((product: any) => (
-            // <SingleProduct invalidate={invalidate} key={product.id} product={product} />
-            <div>{product.name_ar}</div>
+            <SingleProduct invalidate={invalidate} key={product.id} product={product} />
           ))
         ) : (
           <>

@@ -19,5 +19,5 @@ export async function removeProductReminder(
   axiosInstance: AxiosInstance,
   id: number,
 ): Promise<void> {
-  return await axiosInstance.delete(`/product-reminders/variations/1`)
+  return await axiosInstance.delete(`/product-reminders/variations/${id}`)
 }

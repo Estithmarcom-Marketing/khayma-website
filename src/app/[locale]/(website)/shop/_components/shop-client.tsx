@@ -359,7 +359,7 @@ export default function ShopClient() {
             <span>{t("filters.title")}</span>
           </DrawerTrigger>
           <DrawerContent className="h-[90vh]">
-            <DrawerHeader>
+            <DrawerHeader className="sr-only">
               <DrawerTitle>{t("filters.header")}</DrawerTitle>
               <DrawerDescription>{t("filters.description")}</DrawerDescription>
             </DrawerHeader>

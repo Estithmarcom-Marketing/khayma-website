@@ -148,7 +148,7 @@ export default function SearchInput({
                             50,
                           )}
                         </p>
-                        <div className="hidden sm:flex gap-2 mt-2">
+                        <div className="flex gap-2 mt-2">
                           <h6 className="text-[12px]">
                             {t("product.colors")}:
                           </h6>
@@ -177,7 +177,7 @@ export default function SearchInput({
                           </ul>
                         </div>
 
-                        <div className="hidden sm:flex gap-2 mt-2">
+                        <div className="flex gap-2 mt-2">
                           <h6 className="text-[12px]">{t("product.sizes")}:</h6>
                           <ul className="flex flex-wrap gap-1">
                             {Array.from(

@@ -25,17 +25,26 @@ import OrderActions from "@/components/order-actions";
 import truncateText from "@/helper/truncate-text";
 import { useState } from "react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { getSingleOrder } from "@/lib/apis/orderClient";
+import { useParams } from "next/navigation";
+import useAxios from "@/hooks/use-axios";
 
-export default function SingleOrderClient({ order }: { order: OrderItemType }) {
+export default function SingleOrderClient({ serverOrder }: { serverOrder: OrderItemType }) {
   const locale = useLocale();
   const isRTL = locale === "ar";
+  const { id } = useParams()
+  const Axios = useAxios()
   const { t } = getTranslator(locale);
   const [showAllItems, setShowAllItems] = useState(false);
 
+  const { data: order } = useQuery({
+    queryKey: ["order", id],
+    queryFn: () => getSingleOrder(Axios, id),
+    initialData: serverOrder
+  });
   const displayedItems = showAllItems ? order.items : order.items.slice(0, 4);
   const hasMoreItems = order.items.length > 4;
-
-  console.log(order);
 
   return (
     <div className="container mx-auto px-4 py-8">

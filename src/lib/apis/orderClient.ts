@@ -28,7 +28,7 @@ export async function getOrders(
 
 export async function getSingleOrder(
   axiosInstance: AxiosInstance,
-  id: string,
+  id: any,
 ): Promise<OrderItemType> {
   const res = await axiosInstance.get(`/orders/${id}`)
   return res.data.data.order

@@ -68,6 +68,7 @@ export default function OrderActions({
     mutationFn: (id: string) => cancelOrder(Axios, id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({queryKey: [queryKeys.currentUser, "orders"]})
+      await queryClient.invalidateQueries({queryKey: ["order", id]})
       setCancelDialogOpen(false);
     },
     onError: () => {

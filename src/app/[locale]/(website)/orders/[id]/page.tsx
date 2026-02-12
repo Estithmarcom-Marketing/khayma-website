@@ -3,6 +3,7 @@ import SingleOrderClient from "./_components/single-order-client";
 import { redirect } from "next/navigation";
 import { Metadata } from "next";
 import { getTranslator, Locale } from "@/lib/i18n";
+import { QueryClient } from "@tanstack/react-query";
 
 type OrderPageProps = {
   params: Promise<{
@@ -34,16 +35,25 @@ export async function generateMetadata({
   };
 }
 
+export default async function SingleOrderPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const queryClient = new QueryClient();
 
-export default async function SingleOrderPage({params}: {params: Promise<{id: string}>}) {
-  const { id } = await params
-  const order = await getSingleOrderServer(id)
-  if(!order){
-    redirect(`/`)
+  const order = await queryClient.fetchQuery({
+    queryKey: ["order", id],
+    queryFn: () => getSingleOrderServer(id),
+  });
+
+  if (!order) {
+    redirect(`/`);
   }
   return (
     <div className="container">
-      <SingleOrderClient order={order} />
+      <SingleOrderClient serverOrder={order} />
     </div>
   );
 }

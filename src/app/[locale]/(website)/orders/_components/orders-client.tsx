@@ -3,10 +3,10 @@
 import { getTranslator } from "@/lib/i18n";
 import { useLocale } from "@/hooks/use-locale";
 import SpecialBreadCrumb from "@/components/bread-crumb-component";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import useAxios from "@/hooks/use-axios";
 import SpecialHeader from "@/components/special-header";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { OrderItemType, OrderStatusType } from "@/lib/types/order";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import OrderItem from "./order-item";
@@ -21,7 +21,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ListFilter } from "lucide-react";
-import { getOrders } from "@/lib/apis/orderClient";
+
+interface OrdersResponse {
+  orders: OrderItemType[];
+  links?: {
+    next?: string;
+    prev?: string;
+  };
+}
 
 export default function MyOrdersClient() {
   const locale = useLocale();
@@ -36,10 +43,6 @@ export default function MyOrdersClient() {
 
   const [selected, setSelected] = useState<OrderStatusType>(statusFromUrl);
   const [sortBy, setSortBy] = useState<string>(sortByFromUrl);
-  const [allOrders, setAllOrders] = useState<OrderItemType[]>([]);
-  const [hasMore, setHasMore] = useState(false);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     setSelected(statusFromUrl);
@@ -49,60 +52,42 @@ export default function MyOrdersClient() {
     setSortBy(sortByFromUrl);
   }, [sortByFromUrl]);
 
-  const { data: ordersRes, isLoading: isLoadingOrders } = useQuery({
+  const {
+    data,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery<OrdersResponse>({
     queryKey: [queryKeys.currentUser, "orders", selected, sortBy],
-    queryFn: () => getOrders(Axios, selected === "all" ? "" : selected, sortBy),
-  });
-
-  useEffect(() => {
-    if (ordersRes) {
-      setAllOrders(ordersRes.orders ?? []);
-      setHasMore(!!ordersRes.links?.next);
-      setCurrentPage(1);
-    }
-  }, [ordersRes]);
-
-  const handleLoadMore = useCallback(async () => {
-    if (!hasMore || isLoadingMore) return;
-
-    setIsLoadingMore(true);
-    try {
-      const newPage = currentPage + 1;
-
+    queryFn: async ({ pageParam = 1 }: any) => {
       const params = new URLSearchParams();
+      
       if (selected !== "all") {
         params.set("status", selected);
       }
+      
       if (sortBy === "oldest") {
         params.set("sort_by", "created_at");
         params.set("order_by", "asc");
       }
-      params.set("page", newPage.toString());
+      
+      params.set("page", pageParam.toString());
 
       const url = `/orders/filter?${params.toString()}`;
       const response = await Axios.get(url);
-      const newOrders = response.data.data.orders ?? [];
+      
+      return response.data.data as OrdersResponse;
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      return lastPage.links?.next ? allPages.length + 1 : undefined;
+    },
+    initialPageParam: 1,
+  });
 
-      setAllOrders((prev) => [...prev, ...newOrders]);
-      setHasMore(!!response.data.data.links?.next);
-      setCurrentPage(newPage);
-
-      const urlParams = new URLSearchParams();
-      if (selected !== "all") {
-        urlParams.set("status", selected);
-      }
-      if (sortBy === "oldest") {
-        urlParams.set("sort_by", sortBy);
-      }
-      urlParams.set("page", newPage.toString());
-
-      router.replace(`?${urlParams.toString()}`, { scroll: false });
-    } catch (error) {
-      console.error("Failed to load more orders:", error);
-    } finally {
-      setIsLoadingMore(false);
-    }
-  }, [hasMore, isLoadingMore, Axios, currentPage, router, selected, sortBy]);
+  const allOrders = useMemo(() => {
+    return data?.pages.flatMap((page) => page.orders) ?? [];
+  }, [data]);
 
   const handleStatusChange = (value: OrderStatusType) => {
     setSelected(value);
@@ -195,7 +180,7 @@ export default function MyOrdersClient() {
         </div>
       </div>
 
-      {isLoadingOrders ? (
+      {isLoading ? (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
           {[1, 2, 3, 4].map((i) => (
             <OrderItemSkeleton key={i} />
@@ -214,9 +199,9 @@ export default function MyOrdersClient() {
           </div>
 
           <InfiniteScroll
-            hasMore={hasMore}
-            isLoading={isLoadingMore}
-            onLoadMore={handleLoadMore}
+            hasMore={!!hasNextPage}
+            isLoading={isFetchingNextPage}
+            onLoadMore={fetchNextPage}
             skeleton={
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 w-full">
                 {[1, 2].map((i) => (

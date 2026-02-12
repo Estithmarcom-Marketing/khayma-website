@@ -349,7 +349,7 @@ export default function ShopClient() {
       {search && (
         <p className="text-[12px]">
           {t("search.resultsFor")}
-          <span className="font-bold text-(--main-color)">"{search}"</span>
+          <span className="font-bold mb-5 inline-block text-(--main-color)">"{search}"</span>
         </p>
       )}
       <div className="flex flex-wrap gap-2 items-center justify-end">

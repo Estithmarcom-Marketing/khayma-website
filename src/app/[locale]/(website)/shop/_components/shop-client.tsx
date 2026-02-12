@@ -354,7 +354,7 @@ export default function ShopClient() {
       )}
       <div className="flex flex-wrap gap-2 items-center justify-end">
         <Drawer open={openDrawer} onOpenChange={setOpenDrawer}>
-          <DrawerTrigger className="text-[12px] text-[#666] sm:hidden group px-4 py-2 border cursor-pointer hover:bg-black hover:text-white duration-300 rounded-sm flex gap-2 items-center">
+          <DrawerTrigger className="text-[12px] text-[#666] sm:hidden group px-4 py-2 border cursor-pointer rounded-sm flex gap-2 items-center">
             <ListFilter size={14} />
             <span>{t("filters.title")}</span>
           </DrawerTrigger>

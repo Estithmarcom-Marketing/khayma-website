@@ -276,6 +276,8 @@ export default function ProductDetailsClient({
     }
   };
 
+  console.log(product);
+
   const handleAddToCart = () => {
     if (!selectedVariation) return;
 

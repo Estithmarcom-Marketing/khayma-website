@@ -122,7 +122,7 @@ export default function NavBar() {
       <nav className={`bg-white relative py-1 z-30 border-b ${sticky ? "sticky top-0" : ""}`}>
         <div className="container mx-auto px-4">
           <div className="flex items-center py-2 flex-wrap gap-x-5 justify-between min-h-16">
-            <div className="sm:hidden min-w-[109.44px]">
+            <div className="sm:hidden w-fit">
               <WebsiteSideBar handleLogout={handleLogout} navigation={navigation} />
             </div>
             <Link href={`/`} className="logoDisplay relative w-30 h-12.5 items-center">

@@ -16,16 +16,23 @@ import { useQuery } from "@tanstack/react-query";
 import CurrencySVG from "@/components/currencySVG";
 import truncateText from "@/helper/truncate-text";
 
-export default function SearchInput({setSticky}: {setSticky: (arg: boolean) => void}) {
+export default function SearchInput({
+  setSticky,
+}: {
+  setSticky: (arg: boolean) => void;
+}) {
   const locale = useLocale();
   const { t } = getTranslator(locale);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [debouncedQuery, setDebouncedQuery] = useState<string>("");
   const [showDropdown, setShowDropdown] = useState<boolean>(false);
-  setSticky(showDropdown)
   const [loading, setLoading] = useState<boolean>(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const Axios = useAxios();
+
+  useEffect(() => {
+    setSticky(showDropdown);
+  }, [showDropdown, setSticky]);
 
   const { data: searchProductsRes } = useQuery({
     queryKey: ["products", debouncedQuery],

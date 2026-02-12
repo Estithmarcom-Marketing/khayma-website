@@ -21,6 +21,7 @@ import SelectVariationDialog from "./select-variation-dialog";
 import Spinner from "./spinner";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
 import CurrencySVG from "./currencySVG";
+import truncateText from "@/helper/truncate-text";
 
 export default function SingleProduct({
   product,
@@ -189,7 +190,7 @@ export default function SingleProduct({
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[10px] font-medium px-2.5 py-1 bg-linear-to-r from-gray-100 to-gray-50 text-gray-700 rounded-full border border-gray-200">
               <Package size={10} />
-              {RenderElementLocale("name", locale, product?.category)}
+              {truncateText(RenderElementLocale("name", locale, product?.category), 10)}
             </span>
 
             <div className="flex items-center gap-1">

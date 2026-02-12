@@ -134,7 +134,7 @@ export default function NavBar() {
               />
             </Link>
 
-            <div className="flex-1 my-2 search-wrapper min-w-75 order-3 lg:order-0">
+            <div className="flex-1 my-2 search-wrapper min-w-75 order-3 lg:order-0 basis-full lg:basis-auto">
               <SearchInput setSticky={setSticky} />
             </div>
 

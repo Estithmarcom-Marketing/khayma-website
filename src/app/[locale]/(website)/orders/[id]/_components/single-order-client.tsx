@@ -51,7 +51,7 @@ export default function SingleOrderClient({ serverOrder }: { serverOrder: OrderI
       <SpecialBreadCrumb locale={locale} />
       <div className="flex justify-between gap-2 flex-col md:flex-row mb-2">
         <SpecialHeader size="large" title={t("order.title")} />
-        <OrderActions id={order.id} isCanceled={order.status === "canceled"} />
+        <OrderActions created={order.created_at} id={order.id} isCanceled={order.status === "canceled"} />
       </div>
 
       <div className="border rounded-lg p-6 mb-6 bg-white shadow-sm">

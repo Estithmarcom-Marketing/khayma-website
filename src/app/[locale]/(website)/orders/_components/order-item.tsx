@@ -119,7 +119,7 @@ export default function OrderItem({ order }: OrderItemProps) {
       </Link>
       {!isCanceled && (
         <div className="p-6">
-          <OrderActions isCanceled={isCanceled} id={order.id} />
+          <OrderActions created={order.created_at} isCanceled={isCanceled} id={order.id} />
         </div>
       )}
       {isCanceled && (

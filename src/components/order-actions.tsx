@@ -22,7 +22,9 @@ import { useRouter } from "next/navigation";
 export default function OrderActions({
   id,
   isCanceled,
+  created
 }: {
+  created: string
   id: string;
   isCanceled: boolean;
 }) {
@@ -33,6 +35,14 @@ export default function OrderActions({
   const Axios = useAxios();
   const queryClient = useQueryClient()
   const router = useRouter()
+  const isOlderThan72Hours = () => {
+    const orderDate = new Date(created);
+    const now = new Date();
+    const hoursDifference = (now.getTime() - orderDate.getTime()) / (1000 * 60 * 60);
+    return hoursDifference > 72;
+  };
+
+  const canCancelOrder = !isCanceled && !isOlderThan72Hours();
 
   const downloadReceiptMutation = useMutation({
     mutationFn: (id: string) => getReceipt(Axios, id),
@@ -110,12 +120,14 @@ export default function OrderActions({
         >
           <Repeat /> {t("orders.reorder")}
         </Button>
-        <Button
-          onClick={() => setCancelDialogOpen(true)}
-          className="bg-red-600 border-red-600 hover:bg-red-700 disabled:cursor-not-allowed font-bold"
-        >
-          <Delete /> {t("orders.cancel")}
-        </Button>
+        {canCancelOrder && (
+          <Button
+            onClick={() => setCancelDialogOpen(true)}
+            className="bg-red-600 border-red-600 hover:bg-red-700 disabled:cursor-not-allowed font-bold"
+          >
+            <Delete /> {t("orders.cancel")}
+          </Button>
+        )}
       </div>
 
       {/* Cancel Order Dialog */}

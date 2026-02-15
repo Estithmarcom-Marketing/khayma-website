@@ -1,3 +1,4 @@
+import { PaginationType } from "./pagination";
 import { imagesType } from "./product";
 
 export interface FavoriteType {
@@ -17,4 +18,9 @@ export interface FavoriteType {
       count: number;
     };
   };
+}
+
+export interface FavoriteRes {
+  favourites: FavoriteType[]
+  links: PaginationType
 }

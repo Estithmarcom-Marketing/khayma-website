@@ -18,14 +18,17 @@ import { removeFavouriteItem } from "@/lib/apis/favourite";
 import useAxios from "@/hooks/use-axios";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
+import { FavoriteType } from "@/lib/types/favourite";
 
 export default function WishlistClient() {
   const locale = useLocale();
   const { t } = getTranslator(locale);
-  const { data: favorites, isLoading: isFavoriteLoading } = useUserFavorites();
+  const { data: favoritesData, isLoading: isFavoriteLoading } = useUserFavorites();
   const { isLoading: isUserLoading } = useCurrentUser();
   const queryClient = useQueryClient();
   const Axios = useAxios();
+
+  const favorites: FavoriteType[] = favoritesData?.favourites ?? []
 
   const removeFavoriteMutation = useMutation({
     mutationFn: (id: number) => removeFavouriteItem(Axios, id),

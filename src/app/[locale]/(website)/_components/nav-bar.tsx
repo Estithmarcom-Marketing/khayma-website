@@ -43,6 +43,7 @@ import Cookies from "js-cookie";
 import NotificationMenu from "./notification-menu";
 import { useUserNotifications } from "@/lib/queries/useUserNotifications";
 import truncateText from "@/helper/truncate-text";
+import { FavoriteType } from "@/lib/types/favourite";
 
 const LanguageSelector = dynamic(
   () =>
@@ -62,8 +63,10 @@ export default function NavBar() {
   const [sticky, setSticky] = useState<boolean>(false)
   const { data: user } = useCurrentUser();
   const { data: cart } = useUserCart();
-  const { data: favorites } = useUserFavorites();
+  const { data: favoritesData } = useUserFavorites();
   const { data: notifications } = useUserNotifications();
+
+  const favorites: FavoriteType[] = favoritesData?.favourites ?? []
 
   const cartItems = user && cart ? cart : zustandCartItems;
   const cartLength = cartItems.length;

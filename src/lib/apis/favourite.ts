@@ -1,12 +1,11 @@
 import { AxiosInstance } from "axios";
-import { CartItemType } from "../types/cart";
-import { FavoriteType } from "../types/favourite";
+import { FavoriteRes } from "../types/favourite";
 
 export async function getFavouriteItems(
   axiosInstance: AxiosInstance,
-): Promise<FavoriteType[]> {
+): Promise<FavoriteRes> {
   const res = await axiosInstance.get("/favourites");
-  return res.data.data.favourites;
+  return res.data.data;
 }
 
 export async function addFavouriteItem(

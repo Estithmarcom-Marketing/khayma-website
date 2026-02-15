@@ -19,12 +19,16 @@ import { Button } from "@/components/ui/button";
 import Spinner from "@/components/spinner";
 import truncateText from "@/helper/truncate-text";
 import { toast } from "sonner";
-import { TentDetailingFormData, tentDetailingSchema } from "@/lib/schemas/tent-detailing.schema";
+import {
+  TentDetailingFormData,
+  tentDetailingSchema,
+} from "@/lib/schemas/tent-detailing.schema";
 import TentDetailingSkeleton from "./tent-detailling-skeleton";
 
 export default function TentDetailingClient() {
   const locale = useLocale();
   const { t } = getTranslator(locale);
+  const code = process.env.NEXT_PUBLIC_CODE;
   const { data: user, isLoading: isUserLoading } = useCurrentUser();
   const Axios = useAxios();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -37,7 +41,7 @@ export default function TentDetailingClient() {
     formState: { errors },
     setValue,
     watch,
-    reset
+    reset,
   } = useForm<TentDetailingFormData>({
     resolver: zodResolver(tentDetailingSchema),
     defaultValues: {
@@ -68,11 +72,19 @@ export default function TentDetailingClient() {
     },
     onError: (err: any) => {
       toast.error(err.response?.data?.message || t("error"));
-    }
+    },
   });
 
   const onSubmit = (data: TentDetailingFormData) => {
-    mutation.mutate(data);
+    if (!user) {
+      const payload = {
+        ...data,
+        phone: `${code}${data.phone}`,
+      };
+      mutation.mutate(payload);
+    } else {
+      mutation.mutate(data);
+    }
   };
 
   const handleFileChange = (files: FileList | null) => {
@@ -129,15 +141,21 @@ export default function TentDetailingClient() {
             <div className="relative">
               <Input
                 type="number"
+                id="phone"
                 inputMode="numeric"
-                disabled={true}
+                disabled={!!user}
                 className="w-full bg-white pe-20 text-[#666]"
                 placeholder={t("login.phonePlaceholder")}
-                value={user?.phone || ""}
+                value={user?.phone}
                 {...register("phone")}
               />
               <div className="absolute end-4 top-1/2 -translate-y-1/2">
                 <div className="flex gap-2 items-center">
+                  {!user && (
+                    <span className="font-bold text-sm text-[#666]">
+                      +{code}
+                    </span>
+                  )}
                   <Flag_AR size={20} />
                 </div>
               </div>
@@ -166,10 +184,7 @@ export default function TentDetailingClient() {
           </div>
 
           <div className="md:w-1/3">
-            <label
-              className="text-[#818181] mb-2 block text-sm"
-              htmlFor="size"
-            >
+            <label className="text-[#818181] mb-2 block text-sm" htmlFor="size">
               {t("tent-detailing.dimensions")}
             </label>
             <Input
@@ -282,9 +297,7 @@ export default function TentDetailingClient() {
             disabled={mutation.isPending}
             className="h-12 disabled:cursor-not-allowed px-10!"
           >
-            {mutation.isPending
-              ? <Spinner />
-              : t("tent-detailing.submit")}
+            {mutation.isPending ? <Spinner /> : t("tent-detailing.submit")}
           </Button>
         </div>
       </form>

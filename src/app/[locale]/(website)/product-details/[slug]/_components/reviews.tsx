@@ -198,7 +198,7 @@ export default function Reviews({
                       <div className="flex flex-col-reverse sm:flex-row justify-between flex-1">
                         <div className="flex items-center justify-between">
                           <h4 className="font-semibold text-[#333]">
-                            {truncateText(review.user.name, 10)}
+                            {review.user.name}
                           </h4>
                         </div>
 

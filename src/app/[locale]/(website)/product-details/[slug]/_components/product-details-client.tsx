@@ -361,7 +361,7 @@ export default function ProductDetailsClient({
       {isLoadingVariations ? (
         <ProductDetailsSkeleton />
       ) : (
-        <div className="pt-5 flex flex-col lg:flex-row gap-10">
+        <div className="mt-10 flex flex-col lg:flex-row gap-10">
           <div>
             <div
               className={`mb-4 relative aspect-square w-full lg:w-100 ${product.images.length > 0 ? "cursor-pointer" : ""} flex justify-center overflow-hidden rounded-md`}
@@ -417,7 +417,10 @@ export default function ProductDetailsClient({
                   {RenderElementLocale("name", locale, product)}
                 </h1>
                 <p className="py-4 text-sm text-[#666]">
-                  {truncateText(RenderElementLocale("description", locale, product), 250)}
+                  {truncateText(
+                    RenderElementLocale("description", locale, product),
+                    250,
+                  )}
                 </p>
               </div>
               <button
@@ -679,7 +682,7 @@ export default function ProductDetailsClient({
       )}
 
       <div>
-        <h2 className="text-2xl mb-5 font-bold">{t("product.details")}</h2>
+        <SpecialHeader size="large" title={t("product.overview")} />
         <div className="space-y-3">
           <div className="space-y-1">
             <p className="font-bold text-[#333]">{t("product.desc")}:</p>
@@ -687,16 +690,23 @@ export default function ProductDetailsClient({
               {RenderElementLocale("description", locale, product)}
             </span>
           </div>
-          {selectedVariation?.properties.map((el) => (
-            <div key={el.id} className="flex flex-col sm:flex-row items-start gap-1">
-              <p className="font-bold text-sm text-[#333]">
-                {RenderElementLocale("name", locale, el)}:
-              </p>
-              <span className="text-sm text-[#666]">
-                {RenderElementLocale("value", locale, el)}
-              </span>
-            </div>
-          ))}
+          <div className="grid grid-cols-2 gap-x-8">
+            {selectedVariation?.properties.map((el, index) => (
+              <div
+                key={el.id}
+                className={`flex items-start gap-2 p-3 ${
+                  Math.floor(index / 2) % 2 === 0 ? "bg-gray-50" : "bg-white"
+                }`}
+              >
+                <p className="font-bold text-sm text-[#333] whitespace-nowrap">
+                  {RenderElementLocale("name", locale, el)}:
+                </p>
+                <span className="text-sm text-[#666]">
+                  {RenderElementLocale("value", locale, el)}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 

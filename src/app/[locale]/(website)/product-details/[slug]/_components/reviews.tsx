@@ -1,24 +1,29 @@
-import SpecialHeader from "@/components/special-header"
-import { Avatar, AvatarImage } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
-import { formatDate } from "@/helper/format-date"
-import { useLocale } from "@/hooks/use-locale"
-import { getTranslator } from "@/lib/i18n"
-import { RatingStatisticsType, ReviewType, RatingKey } from "@/lib/types/review"
-import { Star } from "lucide-react"
-import { useState } from "react"
-import MakeReviewDialog from "./make-review-dialog"
-import Link from "next/link"
-import RenderStars from "@/helper/render-stars"
-import { useCurrentUser } from "@/lib/queries/useCurrentUser"
+import SpecialHeader from "@/components/special-header";
+import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatDate } from "@/helper/format-date";
+import { useLocale } from "@/hooks/use-locale";
+import { getTranslator } from "@/lib/i18n";
+import {
+  RatingStatisticsType,
+  ReviewType,
+  RatingKey,
+} from "@/lib/types/review";
+import { Star } from "lucide-react";
+import { useState } from "react";
+import MakeReviewDialog from "./make-review-dialog";
+import Link from "next/link";
+import RenderStars from "@/helper/render-stars";
+import { useCurrentUser } from "@/lib/queries/useCurrentUser";
+import truncateText from "@/helper/truncate-text";
 
 type ReviewsProps = {
-  productId: number
-  productSlug: string
-  ratingStatistics: RatingStatisticsType | undefined
-  reviewsData: ReviewType[] | undefined
-}
+  productId: number;
+  productSlug: string;
+  ratingStatistics: RatingStatisticsType | undefined;
+  reviewsData: ReviewType[] | undefined;
+};
 
 export default function Reviews({
   productId,
@@ -26,13 +31,13 @@ export default function Reviews({
   ratingStatistics,
   reviewsData,
 }: ReviewsProps) {
-  const locale = useLocale()
-  const { t } = getTranslator(locale)
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const locale = useLocale();
+  const { t } = getTranslator(locale);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const { data: user } = useCurrentUser();
 
-  const isLoading = ratingStatistics === undefined
+  const isLoading = ratingStatistics === undefined;
 
   return (
     <div>
@@ -83,21 +88,22 @@ export default function Reviews({
           </>
         ) : (
           <>
-            <button className="bg-gray-50 w-full lg:w-auto flex flex-col gap-4 hover:bg-gray-100 rounded-lg py-10 px-30">
-              <h6 className="font-bold text-6xl">
+            <div className="bg-gray-50 w-full lg:w-auto flex flex-col gap-4 hover:bg-gray-100 rounded-lg py-10 md:px-30">
+              <h6 className="font-bold text-center text-5xl sm:text-6xl">
                 {ratingStatistics.averageRating.toFixed(1)}
               </h6>
               <ul className="flex gap-2 justify-center items-center">
                 {RenderStars(ratingStatistics.averageRating, "large")}
               </ul>
-              <p className="text-sm text-[#666]">
+              <p className="text-sm text-center text-[#666]">
                 ({ratingStatistics.totalReviews}) {t("reviews.reviewsCount")}
               </p>
-            </button>
+            </div>
             <div className="flex-1 w-full">
               <ul className="flex flex-col gap-6">
                 {(["5", "4", "3", "2", "1"] as RatingKey[]).map((rating) => {
-                  const percentage = ratingStatistics.ratingDistribution[rating]
+                  const percentage =
+                    ratingStatistics.ratingDistribution[rating];
 
                   return (
                     <li
@@ -121,7 +127,7 @@ export default function Reviews({
                         {percentage}%
                       </span>
                     </li>
-                  )
+                  );
                 })}
               </ul>
             </div>
@@ -163,7 +169,7 @@ export default function Reviews({
                 key={review.id}
                 className={`bg-white py-5 mb-0 ${idx === reviewsData.length - 1 ? "" : "border-b"}`}
               >
-                <div className="flex justify-between">
+                <div>
                   <div className="flex items-start gap-4">
                     <div>
                       {review.user.image ? (
@@ -186,10 +192,24 @@ export default function Reviews({
                     </div>
 
                     <div className="flex-1">
-                      <div className="flex items-center justify-between">
-                        <h4 className="font-semibold text-[#333]">
-                          {review.user.name}
-                        </h4>
+                      <div className="flex flex-col-reverse sm:flex-row justify-between flex-1">
+                        <div className="flex items-center justify-between">
+                          <h4 className="font-semibold text-[#333]">
+                            {truncateText(review.user.name, 10)}
+                          </h4>
+                        </div>
+
+                        <div className="sm:flex-col flex-wrap sm:items-end flex justify-between">
+                          <p className="text-[12px] text-[#666]">
+                            {formatDate(review.created_at, locale)}
+                          </p>
+                          {review.updated_at &&
+                            review.updated_at !== review.created_at && (
+                              <p className="text-[12px] text-(--main-color) font-bold">
+                                {t("reviews.edited")}
+                              </p>
+                            )}
+                        </div>
                       </div>
 
                       <div className="flex gap-1 mb-3">
@@ -211,17 +231,6 @@ export default function Reviews({
                       </p>
                     </div>
                   </div>
-                  <div className="flex-col items-end flex justify-between">
-                    <p className="text-sm text-[#666]">
-                      {formatDate(review.created_at, locale)}
-                    </p>
-                    {review.updated_at &&
-                      review.updated_at !== review.created_at && (
-                        <p className="text-[12px] text-(--main-color) font-bold">
-                          {t("reviews.edited")}
-                        </p>
-                      )}
-                  </div>
                 </div>
               </div>
             ))}
@@ -229,5 +238,5 @@ export default function Reviews({
         )}
       </div>
     </div>
-  )
+  );
 }

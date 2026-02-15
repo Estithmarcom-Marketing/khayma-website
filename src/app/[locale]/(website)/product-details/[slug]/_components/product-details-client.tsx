@@ -40,6 +40,8 @@ import { useUserFavorites } from "@/lib/queries/useUserFavorite";
 import { useProductReminders } from "@/lib/queries/useUserReminder";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import CurrencySVG from "@/components/currencySVG";
+import SpecialHeader from "@/components/special-header";
+import truncateText from "@/helper/truncate-text";
 
 export default function ProductDetailsClient({
   product: initialProduct,
@@ -352,7 +354,7 @@ export default function ProductDetailsClient({
   const isReminderLoading =
     addReminderMutation.isPending ||
     removeReminderMutation.isPending ||
-    isLoadingReminders
+    isLoadingReminders;
 
   return (
     <div className="space-y-10">
@@ -415,7 +417,7 @@ export default function ProductDetailsClient({
                   {RenderElementLocale("name", locale, product)}
                 </h1>
                 <p className="py-4 text-sm text-[#666]">
-                  {RenderElementLocale("description", locale, product)}
+                  {truncateText(RenderElementLocale("description", locale, product), 250)}
                 </p>
               </div>
               <button
@@ -425,7 +427,7 @@ export default function ProductDetailsClient({
                   removeFavoriteMutation.isPending ||
                   addFavoriteMutation.isPending
                 }
-                className={`relative p-2 px-3 w-14 h-14 disabled:cursor-not-allowed disabled:opacity-50 flex justify-center gap-3 items-center rounded-md cursor-pointer border ${
+                className={`relative min-w-14 p-2 px-3 w-14 h-14 disabled:cursor-not-allowed disabled:opacity-50 flex justify-center gap-3 items-center rounded-md cursor-pointer border ${
                   product.is_favourite
                     ? "bg-red-50 border-red-500 text-red-600"
                     : "bg-white border-gray-300 text-gray-600 hover:border-red-300 hover:bg-gray-50"
@@ -675,6 +677,28 @@ export default function ProductDetailsClient({
           )}
         </div>
       )}
+
+      <div>
+        <SpecialHeader size="large" title={t("product.details")} />
+        <div className="space-y-3">
+          <div className="space-y-1">
+            <p className="font-bold">{t("product.desc")}:</p>
+            <span className="text-sm text-[#666]">
+              {RenderElementLocale("description", locale, product)}
+            </span>
+          </div>
+          {selectedVariation?.properties.map((el) => (
+            <div key={el.id} className="flex flex-col sm:flex-row items-start gap-1">
+              <p className="font-bold text-sm">
+                {RenderElementLocale("name", locale, el)}:
+              </p>
+              <span className="text-sm text-[#666]">
+                {RenderElementLocale("value", locale, el)}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
 
       <div>
         <Reviews

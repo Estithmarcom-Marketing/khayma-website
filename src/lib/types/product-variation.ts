@@ -1,5 +1,13 @@
 import { ColorType } from "./color"
 
+export interface ProductPropertiesType {
+  id: number
+  name_ar: string
+  name_en: string
+  value_ar: string
+  value_en: string
+}
+
 export interface ProductVariationType {
   id: number
   product_id: number
@@ -15,4 +23,5 @@ export interface ProductVariationType {
     name_en: string
     name_ar: string
   }
+  properties: ProductPropertiesType[]
 }

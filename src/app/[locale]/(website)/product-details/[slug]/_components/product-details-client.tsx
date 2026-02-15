@@ -690,11 +690,13 @@ export default function ProductDetailsClient({
               {RenderElementLocale("description", locale, product)}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-x-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
             {selectedVariation?.properties.map((el, index) => (
               <div
                 key={el.id}
                 className={`flex items-start gap-2 p-3 ${
+                  index % 2 === 0 ? "bg-gray-50" : "bg-white"
+                } md:${
                   Math.floor(index / 2) % 2 === 0 ? "bg-gray-50" : "bg-white"
                 }`}
               >

@@ -65,7 +65,6 @@ export function useCartOperations(
   const {
     data: cart,
     isLoading: isLoadingCart,
-    isFetching: isFetchingCart,
   } = useUserCart();
 
   const addCartMutation = useMutation({

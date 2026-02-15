@@ -101,11 +101,6 @@ export default function ProductDetailsClient({
     queryFn: () => getRelatedProducts(Axios, product.id),
   });
 
-  const {
-    data: productReminders,
-    isLoading: isLoadingReminders,
-  } = useProductReminders();
-
   useEffect(() => {
     if (reviewsData) {
       setAllReviews(reviewsData.reviews || []);
@@ -126,20 +121,6 @@ export default function ProductDetailsClient({
       console.error("Error loading more reviews:", error);
     }
   };
-
-  const isReminderSet = useMemo(() => {
-    if (
-      !productReminders ||
-      !selectedVariationId ||
-      productReminders.length === 0
-    ) {
-      return false;
-    }
-    const reminderVariationIds = new Set(
-      productReminders.map((reminder) => reminder.product_variation.id),
-    );
-    return reminderVariationIds.has(selectedVariationId);
-  }, [productReminders, selectedVariationId]);
 
   const addFavoriteMutation = useMutation({
     mutationFn: (id: number) => addFavouriteItem(Axios, id),
@@ -173,7 +154,7 @@ export default function ProductDetailsClient({
     mutationFn: (variationId: number) => addProductReminder(Axios, variationId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: queryKeys.productReminders(),
+        queryKey: ["variations", product.id],
       });
       toast.success(t("product.reminderAdded"));
     },
@@ -187,7 +168,7 @@ export default function ProductDetailsClient({
       removeProductReminder(Axios, variationId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: queryKeys.productReminders(),
+        queryKey: ["variations", product.id],
       });
       toast.success(t("product.reminderRemoved"));
     },
@@ -210,17 +191,16 @@ export default function ProductDetailsClient({
   }
 
   function handleNotifyMe() {
-    if (!productReminders) {
+    if (!selectedVariationId) return;
+    if (!user) {
       return router.push(
         `/login?redirect=/product-details/${RenderElementLocale("slug", locale, product)}`,
       );
     }
-    if (!selectedVariationId) return;
-
-    if (isReminderSet) {
-      removeReminderMutation.mutate(selectedVariationId);
-    } else {
+    if (!selectedVariation?.is_in_reminder) {
       addReminderMutation.mutate(selectedVariationId);
+    } else {
+      removeReminderMutation.mutate(selectedVariationId);
     }
   }
 
@@ -377,8 +357,7 @@ export default function ProductDetailsClient({
   const isCartLoading = isAddingToCart || isUpdatingCart || isDeletingFromCart;
   const isReminderLoading =
     addReminderMutation.isPending ||
-    removeReminderMutation.isPending ||
-    isLoadingReminders;
+    removeReminderMutation.isPending
 
   return (
     <div className="space-y-10">
@@ -585,7 +564,7 @@ export default function ProductDetailsClient({
                   onClick={handleNotifyMe}
                   disabled={isReminderLoading}
                   className={`p-2 w-full border h-12 text-xl font-bold flex justify-center gap-2 items-center rounded-md cursor-pointer duration-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                    isReminderSet
+                    selectedVariation?.is_in_reminder
                       ? "bg-green-600 border-green-700 text-white hover:bg-green-700"
                       : "bg-gray-600 border-gray-700 text-white hover:bg-gray-700"
                   }`}
@@ -594,19 +573,19 @@ export default function ProductDetailsClient({
                     <Spinner />
                   ) : (
                     <>
-                      {isReminderSet ? (
+                      {selectedVariation?.is_in_reminder ? (
                         <BellRing
                           size={20}
-                          className={isReminderSet ? "fill-white" : ""}
+                          className={selectedVariation?.is_in_reminder ? "fill-white" : ""}
                         />
                       ) : (
                         <Bell
                           size={20}
-                          className={isReminderSet ? "fill-white" : ""}
+                          className={selectedVariation?.is_in_reminder ? "fill-white" : ""}
                         />
                       )}
                       <p>
-                        {isReminderSet
+                        {selectedVariation?.is_in_reminder
                           ? t("product.reminderSet")
                           : t("product.notifyme")}
                       </p>

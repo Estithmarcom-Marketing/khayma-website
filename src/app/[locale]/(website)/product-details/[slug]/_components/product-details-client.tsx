@@ -42,6 +42,7 @@ import { queryKeys } from "@/lib/queries/queryKeys";
 import CurrencySVG from "@/components/currencySVG";
 import SpecialHeader from "@/components/special-header";
 import truncateText from "@/helper/truncate-text";
+import { ReviewType } from "@/lib/types/review";
 
 export default function ProductDetailsClient({
   product: initialProduct,
@@ -51,6 +52,9 @@ export default function ProductDetailsClient({
   const [selectedImage, setSelectedImage] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [selectedVariationId, setSelectedVariationId] = useState<number>(0);
+  const [allReviews, setAllReviews] = useState<ReviewType[]>([]);
+  const [reviewsPagination, setReviewsPagination] = useState<any>(null);
+  
   const locale = useLocale();
   const Axios = useAxios();
   const { t } = getTranslator(locale);
@@ -100,8 +104,28 @@ export default function ProductDetailsClient({
   const {
     data: productReminders,
     isLoading: isLoadingReminders,
-    isFetching: isFetchingReminders,
   } = useProductReminders();
+
+  useEffect(() => {
+    if (reviewsData) {
+      setAllReviews(reviewsData.reviews || []);
+      setReviewsPagination(reviewsData.links);
+    }
+  }, [reviewsData]);
+
+  const handleLoadMoreReviews = async (url: string) => {
+    try {
+      const response = await Axios.get(url);
+      const newReviews = response.data.data.reviews || [];
+      const newPagination = response.data.data.links;
+
+      setAllReviews((prev) => [...prev, ...newReviews]);
+      setReviewsPagination(newPagination);
+    } catch (error) {
+      toast.error(t("error"));
+      console.error("Error loading more reviews:", error);
+    }
+  };
 
   const isReminderSet = useMemo(() => {
     if (
@@ -690,24 +714,27 @@ export default function ProductDetailsClient({
               {RenderElementLocale("description", locale, product)}
             </span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
-            {selectedVariation?.properties.map((el, index) => (
-              <div
-                key={el.id}
-                className={`flex items-start gap-2 p-3 ${
-                  index % 2 === 0 ? "bg-gray-50" : "bg-white"
-                } md:${
-                  Math.floor(index / 2) % 2 === 0 ? "bg-gray-50" : "bg-white"
-                }`}
-              >
-                <p className="font-bold text-sm text-[#333] whitespace-nowrap">
-                  {RenderElementLocale("name", locale, el)}:
-                </p>
-                <span className="text-sm text-[#666]">
-                  {RenderElementLocale("value", locale, el)}
-                </span>
-              </div>
-            ))}
+          <div className="grid grid-cols-1 mt-10 md:grid-cols-2 gap-x-8">
+            {selectedVariation?.properties.map((el, index) => {
+              const isEvenMobile = index % 2 === 0;
+              const isEvenDesktop = Math.floor(index / 2) % 2 === 0;
+
+              return (
+                <div
+                  key={el.id}
+                  className={`flex items-start gap-2 p-3 ${
+                    isEvenMobile ? "bg-gray-50" : "bg-white"
+                  } ${isEvenDesktop ? "md:bg-gray-50" : "md:bg-white"}`}
+                >
+                  <p className="font-bold text-sm text-[#333] whitespace-nowrap">
+                    {RenderElementLocale("name", locale, el)}:
+                  </p>
+                  <span className="text-sm text-[#666]">
+                    {RenderElementLocale("value", locale, el)}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -717,8 +744,9 @@ export default function ProductDetailsClient({
           productId={product.id}
           productSlug={RenderElementLocale("slug", locale, product)}
           ratingStatistics={ratingStatistics}
-          reviewsData={reviewsData?.reviews}
-          pagination={reviewsData?.links}
+          reviewsData={allReviews}
+          pagination={reviewsPagination}
+          onLoadMoreReviews={handleLoadMoreReviews}
         />
       </div>
 

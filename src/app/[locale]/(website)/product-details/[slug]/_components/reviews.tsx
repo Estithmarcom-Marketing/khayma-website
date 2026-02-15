@@ -16,15 +16,16 @@ import MakeReviewDialog from "./make-review-dialog";
 import Link from "next/link";
 import RenderStars from "@/helper/render-stars";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
-import truncateText from "@/helper/truncate-text";
 import { PaginationType } from "@/lib/types/pagination";
+import LoadMoreButton from "@/components/load-more-button";
 
 type ReviewsProps = {
   productId: number;
   productSlug: string;
   ratingStatistics: RatingStatisticsType | undefined;
   reviewsData: ReviewType[] | undefined;
-  pagination: PaginationType | undefined
+  pagination: PaginationType | undefined;
+  onLoadMoreReviews: (url: string) => Promise<void>;
 };
 
 export default function Reviews({
@@ -32,7 +33,8 @@ export default function Reviews({
   productSlug,
   ratingStatistics,
   reviewsData,
-  pagination
+  pagination,
+  onLoadMoreReviews,
 }: ReviewsProps) {
   const locale = useLocale();
   const { t } = getTranslator(locale);
@@ -166,78 +168,87 @@ export default function Reviews({
             <p>{t("reviews.noReviews")}</p>
           </div>
         ) : (
-          <div className="space-y-6">
-            {reviewsData.map((review, idx) => (
-              <div
-                key={review.id}
-                className={`bg-white py-5 mb-0 ${idx === reviewsData.length - 1 ? "" : "border-b"}`}
-              >
-                <div>
-                  <div className="flex items-start gap-4">
-                    <div>
-                      {review.user.image ? (
-                        <Avatar className="w-12 h-12">
-                          <AvatarImage
-                            src={review.user.image}
-                            alt={review.user.name}
-                          />
-                        </Avatar>
-                      ) : (
-                        <div className="h-12 w-12 rounded-full bg-(--main-light-color) flex items-center justify-center text-(--main-color) font-semibold text-lg">
-                          {review.user.name
-                            .split(" ")[0][0]
-                            .toLocaleUpperCase() +
-                            review.user.name
-                              .split(" ")[1][0]
-                              .toLocaleUpperCase()}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex-1">
-                      <div className="flex flex-col-reverse sm:flex-row justify-between flex-1">
-                        <div className="flex items-center justify-between">
-                          <h4 className="font-semibold text-[#333]">
-                            {review.user.name}
-                          </h4>
-                        </div>
-
-                        <div className="sm:flex-col flex-wrap sm:items-end flex justify-between">
-                          <p className="text-[12px] text-[#666]">
-                            {formatDate(review.created_at, locale)}
-                          </p>
-                          {review.updated_at &&
-                            review.updated_at !== review.created_at && (
-                              <p className="text-[12px] text-(--main-color) font-bold">
-                                {t("reviews.edited")}
-                              </p>
-                            )}
-                        </div>
+          <>
+            <div className="space-y-6">
+              {reviewsData.map((review, idx) => (
+                <div
+                  key={review.id}
+                  className={`bg-white py-5 mb-0 ${idx === reviewsData.length - 1 ? "" : "border-b"}`}
+                >
+                  <div>
+                    <div className="flex items-start gap-4">
+                      <div>
+                        {review.user.image ? (
+                          <Avatar className="w-12 h-12">
+                            <AvatarImage
+                              src={review.user.image}
+                              alt={review.user.name}
+                            />
+                          </Avatar>
+                        ) : (
+                          <div className="h-12 w-12 rounded-full bg-(--main-light-color) flex items-center justify-center text-(--main-color) font-semibold text-lg">
+                            {review.user.name
+                              .split(" ")[0][0]
+                              .toLocaleUpperCase() +
+                              review.user.name
+                                .split(" ")[1][0]
+                                .toLocaleUpperCase()}
+                          </div>
+                        )}
                       </div>
 
-                      <div className="flex gap-1 mb-3">
-                        {Array.from({ length: 5 }, (_, i) => (
-                          <Star
-                            key={i}
-                            size={12}
-                            className={
-                              i < review.rating
-                                ? "fill-yellow-500 text-yellow-500"
-                                : "fill-gray-200 text-gray-200"
-                            }
-                          />
-                        ))}
-                      </div>
+                      <div className="flex-1">
+                        <div className="flex flex-col-reverse sm:flex-row justify-between flex-1">
+                          <div className="flex items-center justify-between">
+                            <h4 className="font-semibold text-[#333]">
+                              {review.user.name}
+                            </h4>
+                          </div>
 
-                      <p className="text-[#666] text-sm leading-relaxed">
-                        {review.comment}
-                      </p>
+                          <div className="sm:flex-col flex-wrap sm:items-end flex justify-between">
+                            <p className="text-[12px] text-[#666]">
+                              {formatDate(review.created_at, locale)}
+                            </p>
+                            {review.updated_at &&
+                              review.updated_at !== review.created_at && (
+                                <p className="text-[12px] text-(--main-color) font-bold">
+                                  {t("reviews.edited")}
+                                </p>
+                              )}
+                          </div>
+                        </div>
+
+                        <div className="flex gap-1 mb-3">
+                          {Array.from({ length: 5 }, (_, i) => (
+                            <Star
+                              key={i}
+                              size={12}
+                              className={
+                                i < review.rating
+                                  ? "fill-yellow-500 text-yellow-500"
+                                  : "fill-gray-200 text-gray-200"
+                              }
+                            />
+                          ))}
+                        </div>
+
+                        <p className="text-[#666] text-sm leading-relaxed">
+                          {review.comment}
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+
+            {pagination && (
+              <LoadMoreButton
+                nextPageUrl={pagination.next}
+                onLoadMore={onLoadMoreReviews}
+              />
+            )}
+          </>
         )}
       </div>
     </div>

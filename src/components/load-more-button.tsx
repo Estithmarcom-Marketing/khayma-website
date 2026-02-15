@@ -31,11 +31,11 @@ export default function LoadMoreButton({
   };
 
   return (
-    <div className="p-3 border-t">
+    <div className=" py-3 border-t">
       <Button
         onClick={handleLoadMore}
         disabled={isLoading}
-        className="w-full"
+        className="w-full h-12"
         size="sm"
       >
         {isLoading ? (

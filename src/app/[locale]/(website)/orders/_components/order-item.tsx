@@ -24,15 +24,15 @@ export default function OrderItem({ order }: OrderItemProps) {
   const isCanceled = order.status === "canceled";
 
   return (
-    <div className="bg-white flex flex-col overflow-hidden rounded-lg border border-gray-200">
+    <div className="bg-white flex flex-col overflow-x-auto rounded-lg border border-gray-200">
       <Link
         href={`/orders/${order.id}`}
-        className="block p-6 transition-colors duration-200 hover:bg-gray-50"
+        className="block p-4 transition-colors duration-200 hover:bg-gray-50"
       >
         {/* Order Header */}
         <div className="flex justify-between gap-4">
           <div className="flex-1">
-            <div className="flex flex-col md:flex-row gap-y-5 justify-between items-start mb-6">
+            <div className="flex flex-col md:flex-row gap-y-5 justify-between items-start pb-4">
               <div>
                 <h3 className="flex gap-1 text-gray-500 flex-col md:flex-row text-lg mb-1">
                   <p>{t("orders.order_number")}:</p>{" "}
@@ -53,7 +53,7 @@ export default function OrderItem({ order }: OrderItemProps) {
               </div>
             </div>
 
-            <div className="mb-6">
+            <div>
               <OrderTimeline singleOrder={false} currentStatus={order.status} isRTL={isRTL} />
             </div>
 

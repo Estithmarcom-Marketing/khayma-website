@@ -64,10 +64,9 @@ export default function OrderTimeline({
         <div className="absolute top-6 left-0 right-0 h-1 bg-gray-200 rounded-full hidden md:block" />
 
         <div
-          className="absolute top-6 left-0 h-1 rounded-full transition-all duration-700 ease-in-out hidden md:block"
+          className="absolute top-6 start-0 h-1 rounded-full transition-all duration-700 ease-in-out hidden md:block bg-(--main-color)"
           style={{
             width: `${(currentStatusIndex / (statusSequence.length - 1)) * 100}%`,
-            background: "var(--main-color)",
           }}
         />
 
@@ -75,10 +74,9 @@ export default function OrderTimeline({
         <div className="absolute start-5.5 top-6 bottom-6 w-1 bg-gray-200 rounded-full md:hidden" />
 
         <div
-          className="absolute top-6 w-1 rounded-full transition-all duration-700 ease-in-out md:hidden"
+          className="absolute top-6 start-5.5 w-1 rounded-full transition-all duration-700 ease-in-out md:hidden bg-(--main-color)"
           style={{
             height: `calc(${(currentStatusIndex / (statusSequence.length - 1)) * 100}% - 1.5rem)`,
-            background: "var(--main-color)",
           }}
         />
 
@@ -91,7 +89,6 @@ export default function OrderTimeline({
             return (
               <div
                 key={status}
-                className="flex md:flex-col items-center md:items-center gap-4 md:gap-2 relative flex-1"
               >
                 <div className="flex items-center md:items-center gap-4 md:gap-2 md:flex-col">
                   <div
@@ -120,15 +117,14 @@ export default function OrderTimeline({
 
                     {isCurrent && (
                       <span
-                        className="absolute inline-flex h-full w-full rounded-full opacity-20 animate-ping"
-                        style={{ backgroundColor: "var(--main-color)" }}
+                        className="absolute inline-flex h-full w-full rounded-full opacity-20 animate-ping bg-(--main-color)"
                       />
                     )}
                   </div>
 
                   <div className="flex-1 md:flex-none md:text-center">
                     <p
-                      className={`text-sm font-medium transition-all duration-500 whitespace-nowrap ${
+                      className={`text-sm md:max-w-6 md:flex md:justify-center font-medium transition-all duration-500 whitespace-nowrap ${
                         isCompleted ? "text-(--main-color)" : "text-gray-400"
                       }`}
                     >

@@ -181,6 +181,12 @@ body {
   }
 }
 
+@media (max-width: 400px) {
+  .carousel-mobile {
+    flex-basis: 100%;
+  }
+}
+
 @media (max-width: 340px) {
   .search-wrapper {
     min-width: auto !important;

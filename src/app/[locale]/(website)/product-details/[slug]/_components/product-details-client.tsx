@@ -679,17 +679,17 @@ export default function ProductDetailsClient({
       )}
 
       <div>
-        <SpecialHeader size="large" title={t("product.details")} />
+        <h2 className="text-2xl mb-5 font-bold">{t("product.details")}</h2>
         <div className="space-y-3">
           <div className="space-y-1">
-            <p className="font-bold">{t("product.desc")}:</p>
+            <p className="font-bold text-[#333]">{t("product.desc")}:</p>
             <span className="text-sm text-[#666]">
               {RenderElementLocale("description", locale, product)}
             </span>
           </div>
           {selectedVariation?.properties.map((el) => (
             <div key={el.id} className="flex flex-col sm:flex-row items-start gap-1">
-              <p className="font-bold text-sm">
+              <p className="font-bold text-sm text-[#333]">
                 {RenderElementLocale("name", locale, el)}:
               </p>
               <span className="text-sm text-[#666]">
@@ -705,7 +705,8 @@ export default function ProductDetailsClient({
           productId={product.id}
           productSlug={RenderElementLocale("slug", locale, product)}
           ratingStatistics={ratingStatistics}
-          reviewsData={reviewsData}
+          reviewsData={reviewsData?.reviews}
+          pagination={reviewsData?.links}
         />
       </div>
 

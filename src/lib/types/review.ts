@@ -1,3 +1,5 @@
+import { PaginationType } from "./pagination"
+
 export interface ReviewType {
   id: number
   rating: number
@@ -9,6 +11,11 @@ export interface ReviewType {
   }
   created_at: string
   updated_at: string
+}
+
+export interface ReviewRes {
+  reviews: ReviewType[]
+  links: PaginationType
 }
 
 export type RatingKey = "1" | "2" | "3" | "4" | "5"

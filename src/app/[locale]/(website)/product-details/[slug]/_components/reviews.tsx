@@ -17,12 +17,14 @@ import Link from "next/link";
 import RenderStars from "@/helper/render-stars";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
 import truncateText from "@/helper/truncate-text";
+import { PaginationType } from "@/lib/types/pagination";
 
 type ReviewsProps = {
   productId: number;
   productSlug: string;
   ratingStatistics: RatingStatisticsType | undefined;
   reviewsData: ReviewType[] | undefined;
+  pagination: PaginationType | undefined
 };
 
 export default function Reviews({
@@ -30,6 +32,7 @@ export default function Reviews({
   productSlug,
   ratingStatistics,
   reviewsData,
+  pagination
 }: ReviewsProps) {
   const locale = useLocale();
   const { t } = getTranslator(locale);

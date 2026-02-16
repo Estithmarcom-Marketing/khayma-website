@@ -164,6 +164,7 @@ export default function CheckoutClient() {
         address_id: selectedAddressId,
         delivery_method_id: selectedDeliveryMethodId,
         payment_method_id: selectedPaymentMethodId,
+        promo_code: promoCode
       });
     }
   }, [selectedAddressId, selectedDeliveryMethodId, selectedPaymentMethodId]);

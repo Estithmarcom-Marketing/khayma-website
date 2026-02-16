@@ -19,29 +19,36 @@ import useAxios from "@/hooks/use-axios";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
 import { FavoriteType } from "@/lib/types/favourite";
+import { useState } from "react";
 
 export default function WishlistClient() {
   const locale = useLocale();
   const { t } = getTranslator(locale);
-  const { data: favoritesData, isLoading: isFavoriteLoading } = useUserFavorites();
+  const { data: favoritesData, isLoading: isFavoriteLoading } =
+    useUserFavorites();
   const { isLoading: isUserLoading } = useCurrentUser();
   const queryClient = useQueryClient();
   const Axios = useAxios();
 
-  const favorites: FavoriteType[] = favoritesData?.favourites ?? []
+  const favorites: FavoriteType[] = favoritesData?.favourites ?? [];
+
+  const [removingItemId, setRemovingItemId] = useState<number | null>(null);
 
   const removeFavoriteMutation = useMutation({
     mutationFn: (id: number) => removeFavouriteItem(Axios, id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.favorites() });
       toast.success(t("product.removeFromFavSuccessfully"));
+      setRemovingItemId(null);
     },
     onError: () => {
       toast.error(t("error"));
+      setRemovingItemId(null);
     },
   });
 
   function handleFavorite(productId: number) {
+    setRemovingItemId(productId);
     removeFavoriteMutation.mutate(productId);
   }
 
@@ -102,7 +109,6 @@ export default function WishlistClient() {
           <div className="lg:col-span-2">
             <div className="flex flex-col gap-4">
               {favorites.map((item) => {
-
                 return (
                   <div
                     className="border rounded-lg p-4 bg-white shadow-sm"
@@ -132,7 +138,10 @@ export default function WishlistClient() {
                         </Link>
 
                         <div className="flex-1">
-                          <Link href={`/product-details/${RenderElementLocale("slug", locale, item.product)}`} className="text-sm font-semibold text-gray-800 hover:text-(--main-color) transition-colors">
+                          <Link
+                            href={`/product-details/${RenderElementLocale("slug", locale, item.product)}`}
+                            className="text-sm font-semibold text-gray-800 hover:text-(--main-color) transition-colors"
+                          >
                             {truncateText(
                               RenderElementLocale("name", locale, item.product),
                               80,
@@ -153,25 +162,19 @@ export default function WishlistClient() {
                       <div>
                         <button
                           onClick={() => handleFavorite(item.product.id)}
-                          disabled={
-                            removeFavoriteMutation.isPending
-                          }
-                          className={`relative p-2 px-3 w-14 h-14 disabled:cursor-not-allowed disabled:opacity-50 flex justify-center gap-3 items-center rounded-md cursor-pointer border transition-colors bg-red-50 border-red-500 text-red-600
-                          }`}
+                          disabled={removingItemId === item.product.id}
+                          className={`relative p-2 px-3 w-14 h-14 disabled:cursor-not-allowed disabled:opacity-50 flex justify-center gap-3 items-center rounded-md cursor-pointer border transition-colors bg-red-50 border-red-500 text-red-600`}
                         >
-                          {removeFavoriteMutation.isPending ? (
+                          {removingItemId === item.product.id ? (
                             <Spinner />
                           ) : (
-                            <>
-                              <div className="relative">
-                                <Heart
-                                  size={30}
-                                  className={"fill-red-500 text-red-500"
-                                  }
-                                  strokeWidth={2}
-                                />
-                              </div>
-                            </>
+                            <div className="relative">
+                              <Heart
+                                size={30}
+                                className="fill-red-500 text-red-500"
+                                strokeWidth={2}
+                              />
+                            </div>
                           )}
                         </button>
                       </div>

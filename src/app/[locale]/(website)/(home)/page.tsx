@@ -19,7 +19,13 @@ import {
   HydrationBoundary,
   QueryClient,
 } from "@tanstack/react-query";
-import { getFeaturedProducts, getMostOrderedProducts, getRecentProducts, getSuggestedProducts } from "@/lib/apis/products";
+import {
+  getFeaturedProducts,
+  getMostOrderedProducts,
+  getRecentProducts,
+  getSuggestedProducts,
+} from "@/lib/apis/products";
+import { getBanners } from "@/lib/apis/banners";
 
 interface HomePageProps {
   params: Promise<{ locale: Locale }>;
@@ -55,8 +61,15 @@ export default async function HomePage({ params }: HomePageProps) {
 
   const queryClient = new QueryClient();
 
-  const [categories] = await Promise.all([
-    getCategories(),
+  await Promise.all([
+    queryClient.prefetchQuery({
+      queryKey: ["banners"],
+      queryFn: () => getBanners(),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: ["categories"],
+      queryFn: () => getCategories(),
+    }),
     queryClient.prefetchQuery({
       queryKey: ["recent-products"],
       queryFn: () => getRecentProducts(),
@@ -87,7 +100,7 @@ export default async function HomePage({ params }: HomePageProps) {
         </section>
 
         <section>
-          <CategoriesMarquee categories={categories} />
+          <CategoriesMarquee />
         </section>
 
         <section>

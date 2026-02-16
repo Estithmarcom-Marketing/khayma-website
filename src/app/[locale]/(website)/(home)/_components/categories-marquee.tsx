@@ -8,20 +8,24 @@ import {
   MarqueeItem,
 } from "@/components/ui/shadcn-io/marquee";
 import { RenderElementLocale } from "@/helper/render-element-locale";
+import useAxios from "@/hooks/use-axios";
 import { useLocale } from "@/hooks/use-locale";
+import { getCategories } from "@/lib/apis/categoryClient";
 import { getTranslator } from "@/lib/i18n";
-import { CategoryType } from "@/lib/types/category";
+import { useQuery } from "@tanstack/react-query";
 import { Tent } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-export default function CategoriesMarquee({
-  categories,
-}: {
-  categories: CategoryType[];
-}) {
+export default function CategoriesMarquee() {
   const locale = useLocale();
   const { t } = getTranslator(locale);
+  const Axios = useAxios()
+
+  const { data: categories } = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => getCategories(Axios),
+  });
 
   return (
     <div>
@@ -40,7 +44,7 @@ export default function CategoriesMarquee({
           autoFill
           direction={locale === "ar" ? "right" : "left"}
         >
-          {categories.map((category, index) => (
+          {categories?.map((category, index) => (
             <MarqueeItem>
               <Link
                 href={`/shop?categories%5B%5D=${category.id}`}

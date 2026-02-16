@@ -141,7 +141,7 @@ export default function SingleOrderClient({ serverOrder }: { serverOrder: OrderI
                       <td className="py-4 px-2 text-center">
                         <div className="flex items-center justify-center gap-1">
                           <span className="font-medium">
-                            {(item.offer || item.price).toLocaleString()}
+                            {(item.price).toLocaleString()}
                           </span>
                           <CurrencySVG color="black" size={18} />
                         </div>

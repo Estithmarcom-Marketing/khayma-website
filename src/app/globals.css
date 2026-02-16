@@ -165,13 +165,19 @@ body {
 
 .special-grid {
   display: grid;
-  gap: 20px;
+  gap: 8px;
   grid-template-columns: repeat(auto-fill, minmax(250, 1fr));
 }
 
 @media (max-width: 1536) {
   .special-grid {
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
+
+@media (max-width: 454px) {
+  .special-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   }
 }
 

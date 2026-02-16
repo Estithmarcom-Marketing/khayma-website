@@ -118,7 +118,7 @@ export default function SingleProduct({
 
   return (
     <>
-      <div className="group relative overflow-hidden rounded-2xl bg-white border border-gray-100 hover:border-gray-200 transition-all duration-500 hover:shadow-2xl hover:shadow-gray-200/50 flex flex-col h-full">
+      <div className="group relative overflow-x-auto rounded-2xl bg-white border border-gray-100 hover:border-gray-200 transition-all duration-500 hover:shadow-2xl hover:shadow-gray-200/50 flex flex-col h-full">
         {/* Image Container with Overlay Effects */}
         <Link
           href={`/product-details/${RenderElementLocale("slug", locale, product)}`}

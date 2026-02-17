@@ -39,28 +39,6 @@ export default function SingleProduct({
   const { data: user } = useCurrentUser();
   const [isVariationDialogOpen, setIsVariationDialogOpen] = useState(false);
 
-  const uniqueColors: ColorType[] = useMemo(() => {
-    if (!product?.variations) return [];
-    const colorMap = new Map();
-    product.variations.forEach((variation) => {
-      if (variation.is_active && !colorMap.has(variation.color.id)) {
-        colorMap.set(variation.color.id, variation.color);
-      }
-    });
-    return Array.from(colorMap.values());
-  }, [product?.variations]);
-
-  const availableSizes = useMemo(() => {
-    if (!product?.variations) return [];
-    const sizeMap = new Map();
-    product.variations.forEach((variation) => {
-      if (variation.is_active && !sizeMap.has(variation.size.id)) {
-        sizeMap.set(variation.size.id, variation.size);
-      }
-    });
-    return Array.from(sizeMap.values());
-  }, [product?.variations]);
-
   const discountPercentage = useMemo(() => {
     if (!product?.offer || !product?.price) return 0;
     return Math.round((product.offer / product.price) * 100);
@@ -223,59 +201,6 @@ export default function SingleProduct({
             )}
           </div>
 
-          {/* Color Variations */}
-          {uniqueColors.length > 0 && (
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-gray-600">
-                  {t("filters.colors")}:
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {uniqueColors.slice(0, 5).map((color) => (
-                    <div
-                      key={color.id}
-                      className="relative w-5 h-5 rounded-full border-2 border-gray-200 shadow-sm"
-                      style={{
-                        backgroundColor: color.code,
-                      }}
-                      title={RenderElementLocale("name", locale, color)}
-                    />
-                  ))}
-                  {uniqueColors.length > 5 && (
-                    <div className="w-6 h-6 rounded-full bg-gray-100 border-2 border-gray-200 flex items-center justify-center">
-                      <span className="text-[8px] font-medium text-gray-600">
-                        +{uniqueColors.length - 5}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Size Variations */}
-          {availableSizes.length > 0 && (
-            <div className="space-y-2">
-              <span className="text-xs font-medium text-gray-600">
-                {t("filters.sizes")}:
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {availableSizes.slice(0, 6).map((size) => (
-                  <div
-                    key={size.id}
-                    className="px-2 py-1 text-[10px] font-medium bg-gray-50 text-gray-700 rounded border border-gray-200 hover:bg-gray-100 transition-colors duration-200"
-                  >
-                    {RenderElementLocale("name", locale, size)}
-                  </div>
-                ))}
-                {availableSizes.length > 6 && (
-                  <div className="px-2 py-1 text-[10px] font-medium bg-gray-100 text-gray-600 rounded border border-gray-200">
-                    +{availableSizes.length - 6}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
           <div className="grow"></div>
           <Button
             onClick={handleAddToCartClick}

@@ -517,7 +517,6 @@ export default function SelectVariationDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        showCloseButton={false}
         className="sm:max-w-lg max-h-[90vh] overflow-y-auto"
       >
         <DialogHeader className="sr-only">

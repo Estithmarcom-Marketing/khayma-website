@@ -53,12 +53,44 @@ export default function ShopClient() {
 
   const [priceRange, setPriceRange] = useState([0, 5000]);
   const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
-  const [selectedSubcategories, setSelectedSubcategories] = useState<number[]>([]);
+  const [selectedSubcategories, setSelectedSubcategories] = useState<number[]>(
+    [],
+  );
   const [selectedBrands, setSelectedBrands] = useState<number[]>([]);
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [salesOnly, setSalesOnly] = useState(false);
   const [selectedColors, setSelectedColors] = useState<number[]>([]);
+
+  const priceRangeRef = useRef(priceRange);
+  const selectedCategoriesRef = useRef(selectedCategories);
+  const selectedSubcategoriesRef = useRef(selectedSubcategories);
+  const selectedBrandsRef = useRef(selectedBrands);
+  const ratingRef = useRef(rating);
+  const salesOnlyRef = useRef(salesOnly);
+  const selectedColorsRef = useRef(selectedColors);
+
+  useEffect(() => {
+    priceRangeRef.current = priceRange;
+  }, [priceRange]);
+  useEffect(() => {
+    selectedCategoriesRef.current = selectedCategories;
+  }, [selectedCategories]);
+  useEffect(() => {
+    selectedSubcategoriesRef.current = selectedSubcategories;
+  }, [selectedSubcategories]);
+  useEffect(() => {
+    selectedBrandsRef.current = selectedBrands;
+  }, [selectedBrands]);
+  useEffect(() => {
+    ratingRef.current = rating;
+  }, [rating]);
+  useEffect(() => {
+    salesOnlyRef.current = salesOnly;
+  }, [salesOnly]);
+  useEffect(() => {
+    selectedColorsRef.current = selectedColors;
+  }, [selectedColors]);
 
   const prevSearchRef = useRef<string | null>(null);
 
@@ -108,13 +140,23 @@ export default function ShopClient() {
     }
   }, [isMobile, openDrawer]);
 
+  const isApplyingRef = useRef(false);
+
   useEffect(() => {
+    if (isApplyingRef.current) {
+      isApplyingRef.current = false;
+      return;
+    }
+
     if (typeof window === "undefined") return;
 
     const params = new URLSearchParams(window.location.search);
     const searchParam = params.get("search");
 
-    if (prevSearchRef.current !== null && prevSearchRef.current !== searchParam) {
+    if (
+      prevSearchRef.current !== null &&
+      prevSearchRef.current !== searchParam
+    ) {
       clearAllFilters();
       prevSearchRef.current = searchParam;
       return;
@@ -124,7 +166,6 @@ export default function ShopClient() {
 
     const minPrice = params.get("min_price");
     const maxPrice = params.get("max_price");
-    const categoriesParam = params.get("categories[]");
     const brandsParam = params.get("brands[]");
     const ratingParam = params.get("rating");
     const salesOnlyParam = params.get("has_offer");
@@ -138,11 +179,10 @@ export default function ShopClient() {
     }
 
     if (brandsParam) {
-      const brandValues = params.getAll("brands[]");
-      const brandIds = brandValues
+      const brandIds = params
+        .getAll("brands[]")
         .map((v) => parseInt(v, 10))
         .filter((v) => !isNaN(v));
-
       setSelectedBrands(brandIds);
     }
 
@@ -155,31 +195,13 @@ export default function ShopClient() {
     }
 
     if (colorsParam) {
-      const colorValues = params.getAll("colors[]");
-      const colorIds = colorValues
+      const colorIds = params
+        .getAll("colors[]")
         .map((v) => parseInt(v, 10))
         .filter((v) => !isNaN(v));
-
       setSelectedColors(colorIds);
     }
 
-    if (categoriesParam) {
-      const categoryValues = params.getAll("categories[]");
-
-      if (categoryValues.length > 0) {
-        const allIds: number[] = [];
-
-        categoryValues.forEach((val) => {
-          const num = parseInt(val, 10);
-          if (!isNaN(num)) {
-            allIds.push(num);
-          }
-        });
-
-        setSelectedCategories(allIds);
-        setSelectedSubcategories(allIds);
-      }
-    }
   }, [searchParams]);
 
   const { data: categories } = useQuery({
@@ -194,33 +216,37 @@ export default function ShopClient() {
     const params = new URLSearchParams(window.location.search);
     const categoriesParam = params.get("categories[]");
 
-    if (categoriesParam) {
-      const categoryValues = params.getAll("categories[]");
-      const allIds = categoryValues
-        .map((v) => parseInt(v, 10))
-        .filter((v) => !isNaN(v));
-
-      const categoryIds: number[] = [];
-      const subcategoryIds: number[] = [];
-
-      allIds.forEach((id) => {
-        const isCategory = categories.some((cat) => cat.id === id);
-        if (isCategory) {
-          categoryIds.push(id);
-        } else {
-          const parent = categories.find((cat) =>
-            cat.children.some((sub) => sub.id === id)
-          );
-          if (parent) {
-            subcategoryIds.push(id);
-          }
-        }
-      });
-
-      setSelectedCategories(categoryIds);
-      setSelectedSubcategories(subcategoryIds);
+    if (!categoriesParam) {
+      setSelectedCategories([]);
+      setSelectedSubcategories([]);
+      return;
     }
-  }, [categories]);
+
+    const allIds = params
+      .getAll("categories[]")
+      .map((v) => parseInt(v, 10))
+      .filter((v) => !isNaN(v));
+
+    const categoryIds: number[] = [];
+    const subcategoryIds: number[] = [];
+
+    allIds.forEach((id) => {
+      const isTopLevel = categories.some((cat) => cat.id === id);
+      if (isTopLevel) {
+        categoryIds.push(id);
+      } else {
+        const parent = categories.find((cat) =>
+          cat.children.some((sub) => sub.id === id),
+        );
+        if (parent) {
+          subcategoryIds.push(id);
+        }
+      }
+    });
+
+    setSelectedCategories(categoryIds);
+    setSelectedSubcategories(subcategoryIds);
+  }, [categories, searchParams]);
 
   const handleSortChange = (value: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -228,8 +254,7 @@ export default function ShopClient() {
     params.delete("sort_by");
     params.delete("order_by");
 
-    if (value === "latest") {
-    } else if (value === "oldest") {
+    if (value === "oldest") {
       params.set("order_by", "asc");
     } else if (value === "highest") {
       params.set("sort_by", "price");
@@ -267,51 +292,60 @@ export default function ShopClient() {
     setRating(0);
     setSalesOnly(false);
     setSelectedColors([]);
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("min_price");
+    params.delete("max_price");
+    params.delete("categories[]");
+    params.delete("brands[]");
+    params.delete("rating");
+    params.delete("has_offer");
+    params.delete("colors[]");
+    isApplyingRef.current = true;
+    router.push(`${pathname}?${params.toString()}`);
   };
 
   const applyFilters = () => {
-    if (typeof window === "undefined") return;
+    const currentPriceRange = priceRangeRef.current;
+    const currentCategories = selectedCategoriesRef.current;
+    const currentSubcategories = selectedSubcategoriesRef.current;
+    const currentBrands = selectedBrandsRef.current;
+    const currentRating = ratingRef.current;
+    const currentSalesOnly = salesOnlyRef.current;
+    const currentColors = selectedColorsRef.current;
 
     const params = new URLSearchParams(window.location.search);
-    const searchParam = params.get("search");
-    const newParams = new URLSearchParams();
 
-    if (searchParam) {
-      newParams.append("search", searchParam);
-    }
+    params.delete("min_price");
+    params.delete("max_price");
+    params.delete("categories[]");
+    params.delete("brands[]");
+    params.delete("rating");
+    params.delete("has_offer");
+    params.delete("colors[]");
 
-    if (priceRange[0] > 0) newParams.append("min_price", priceRange[0].toString());
-    if (priceRange[1] < 5000) newParams.append("max_price", priceRange[1].toString());
+    if (currentPriceRange[0] > 0)
+      params.append("min_price", currentPriceRange[0].toString());
+    if (currentPriceRange[1] < 5000)
+      params.append("max_price", currentPriceRange[1].toString());
 
-    const allCategories = [...selectedCategories, ...selectedSubcategories];
-    if (allCategories.length > 0) {
-      allCategories.forEach((id) => {
-        newParams.append("categories[]", id.toString());
-      });
-    }
+    const allCategoryIds = [...currentCategories, ...currentSubcategories];
+    allCategoryIds.forEach((id) => {
+      params.append("categories[]", id.toString());
+    });
 
-    if (selectedBrands.length > 0) {
-      selectedBrands.forEach((id) => {
-        newParams.append("brands[]", id.toString());
-      });
-    }
+    currentBrands.forEach((id) => {
+      params.append("brands[]", id.toString());
+    });
 
-    if (rating > 0) {
-      newParams.append("rating", rating.toString());
-    }
+    if (currentRating > 0) params.append("rating", currentRating.toString());
+    if (currentSalesOnly) params.append("has_offer", "1");
 
-    if (salesOnly) {
-      newParams.append("has_offer", "1");
-    }
+    currentColors.forEach((id) => {
+      params.append("colors[]", id.toString());
+    });
 
-    if (selectedColors.length > 0) {
-      selectedColors.forEach((id) => {
-        newParams.append("colors[]", id.toString());
-      });
-    }
-
-    const queryString = newParams.toString();
-    window.history.pushState({}, "", `?${queryString}`);
+    window.history.pushState({}, "", `?${params.toString()}`);
     window.scrollTo(0, 0);
   };
 
@@ -349,7 +383,9 @@ export default function ShopClient() {
       {search && (
         <p className="text-[12px]">
           {t("search.resultsFor")}
-          <span className="font-bold mb-5 inline-block text-(--main-color)">"{search}"</span>
+          <span className="font-bold mb-5 inline-block text-(--main-color)">
+            "{search}"
+          </span>
         </p>
       )}
       <div className="flex flex-wrap gap-2 items-center justify-end">

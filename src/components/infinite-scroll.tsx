@@ -8,6 +8,7 @@ interface InfiniteScrollProps {
   isLoading: boolean;
   onLoadMore: () => void;
   threshold?: number;
+  rootMargin?: string;
   skeleton?: React.ReactNode;
 }
 
@@ -16,6 +17,7 @@ export default function InfiniteScroll({
   isLoading,
   onLoadMore,
   threshold = 0.1,
+  rootMargin = "400px",
   skeleton,
 }: InfiniteScrollProps) {
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -32,6 +34,7 @@ export default function InfiniteScroll({
       },
       {
         threshold,
+        rootMargin,
       },
     );
 

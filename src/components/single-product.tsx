@@ -204,7 +204,7 @@ export default function SingleProduct({
             )}
           </div>
 
-          <div className="flex gap-1 items-center">
+          <div className="flex gap-1 items-start">
             <p className="text-[12px] font-bold">{t("product.brand")}:</p>
             <span className="text-[12px] text-[#666]">{RenderElementLocale("name", locale, product.brand)}</span>
           </div>

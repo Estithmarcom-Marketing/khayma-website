@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/carousel";
 import { useEffect, useState } from "react";
 import type { CarouselApi } from "@/components/ui/carousel";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 export default function RecentlyListed() {
   const locale = useLocale();
@@ -24,6 +25,8 @@ export default function RecentlyListed() {
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
   const [count, setCount] = useState(0);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
 
   const { data: products } = useQuery({
     queryKey: ["recent-products"],
@@ -33,19 +36,89 @@ export default function RecentlyListed() {
   useEffect(() => {
     if (!api) return;
 
-    setCount(api.scrollSnapList().length);
-    setCurrent(api.selectedScrollSnap());
-
-    api.on("select", () => {
+    const updateState = () => {
+      setCount(api.scrollSnapList().length);
       setCurrent(api.selectedScrollSnap());
-    });
+      setCanScrollPrev(api.canScrollPrev());
+      setCanScrollNext(api.canScrollNext());
+    };
+
+    updateState();
+
+    api.on("select", updateState);
+    api.on("reInit", updateState);
+
+    return () => {
+      api.off("select", updateState);
+      api.off("reInit", updateState);
+    };
   }, [api]);
+
+  const isRtl = locale === "ar";
+
+  const isPrevDisabled = isRtl ? !canScrollNext : !canScrollPrev;
+  const isNextDisabled = isRtl ? !canScrollPrev : !canScrollNext;
+
+  const scrollPrev = () => {
+    if (isPrevDisabled) return;
+    isRtl ? api?.scrollNext() : api?.scrollPrev();
+  };
+
+  const scrollNext = () => {
+    if (isNextDisabled) return;
+    isRtl ? api?.scrollPrev() : api?.scrollNext();
+  };
 
   return (
     <div className="pb-10">
-      <header className="flex gap-x-2 flex-wrap justify-between mb-6">
+      <header className="flex gap-x-2 items-start flex-wrap justify-between mb-6">
         <SpecialHeader title={t("recentlyListed.title")} size="large" />
-        <ShowAll link={`/shop`} />
+        <div className="flex justify-between w-full sm:w-fit sm:justify-normal items-center gap-3">
+          {products && (
+            <div
+              className={`flex ${isRtl ? "flex-row-reverse" : ""} items-center gap-5`}
+            >
+              <button
+                onClick={scrollPrev}
+                disabled={isPrevDisabled}
+                className={`flex items-center justify-center transition-opacity duration-300 ${
+                  isPrevDisabled
+                    ? "opacity-30 cursor-not-allowed"
+                    : "cursor-pointer"
+                }`}
+                aria-label="Previous products"
+              >
+                <ArrowLeft
+                  className={`w-6 h-6 transition-colors duration-300 ${
+                    isPrevDisabled
+                      ? "text-gray-400"
+                      : "text-gray-500 hover:text-black"
+                  }`}
+                />
+              </button>
+              <span className="text-border">|</span>
+              <button
+                onClick={scrollNext}
+                disabled={isNextDisabled}
+                className={`flex items-center justify-center transition-opacity duration-300 ${
+                  isNextDisabled
+                    ? "opacity-30 cursor-not-allowed"
+                    : "cursor-pointer"
+                }`}
+                aria-label="Next products"
+              >
+                <ArrowRight
+                  className={`w-6 h-6 transition-colors duration-300 ${
+                    isNextDisabled
+                      ? "text-gray-400"
+                      : "text-gray-500 hover:text-black"
+                  }`}
+                />
+              </button>
+            </div>
+          )}
+          <ShowAll link={`/shop`} />
+        </div>
       </header>
 
       {products ? (
@@ -54,7 +127,7 @@ export default function RecentlyListed() {
             setApi={setApi}
             opts={{
               align: "start",
-              loop: true,
+              loop: false,
               direction: locale === "ar" ? "rtl" : "ltr",
             }}
             className="w-full"

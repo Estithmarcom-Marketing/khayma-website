@@ -44,6 +44,9 @@ import NotificationMenu from "./notification-menu";
 import { useUserNotifications } from "@/lib/queries/useUserNotifications";
 import truncateText from "@/helper/truncate-text";
 import { FavoriteType } from "@/lib/types/favourite";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import no_user from "@/assets/user.png";
+import { Separator } from "@/components/ui/separator";
 
 const LanguageSelector = dynamic(
   () =>
@@ -60,13 +63,13 @@ export default function NavBar() {
   const queryClient = useQueryClient();
   const zustandCartItems = useCartStore((state) => state.items);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [sticky, setSticky] = useState<boolean>(false)
+  const [sticky, setSticky] = useState<boolean>(false);
   const { data: user } = useCurrentUser();
   const { data: cart } = useUserCart();
   const { data: favoritesData } = useUserFavorites();
   const { data: notifications } = useUserNotifications();
 
-  const favorites: FavoriteType[] = favoritesData?.favourites ?? []
+  const favorites: FavoriteType[] = favoritesData?.favourites ?? [];
 
   const cartItems = user && cart ? cart : zustandCartItems;
   const cartLength = cartItems.length;
@@ -76,7 +79,7 @@ export default function NavBar() {
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: queryKeys.currentUser });
       window.location.reload();
-      Cookies.remove("access_token")
+      Cookies.remove("access_token");
     },
     onError: () => {
       toast.error(t("error"));
@@ -122,13 +125,21 @@ export default function NavBar() {
 
   return (
     <>
-      <nav className={`bg-white relative py-1 z-30 border-b ${sticky ? "sticky top-0" : ""}`}>
+      <nav
+        className={`bg-white relative py-1 z-30 border-b ${sticky ? "sticky top-0" : ""}`}
+      >
         <div className="container mx-auto px-4">
           <div className="flex items-center py-2 flex-wrap gap-x-5 justify-between min-h-16">
             <div className="sm:hidden w-fit">
-              <WebsiteSideBar handleLogout={handleLogout} navigation={navigation} />
+              <WebsiteSideBar
+                handleLogout={handleLogout}
+                navigation={navigation}
+              />
             </div>
-            <Link href={`/`} className="logoDisplay relative w-30 h-12.5 items-center">
+            <Link
+              href={`/`}
+              className="logoDisplay relative w-30 h-12.5 items-center"
+            >
               <Image
                 src={logoImg.src}
                 alt="alkimah logo"
@@ -144,12 +155,42 @@ export default function NavBar() {
             <div className="flex min-h-12.5 items-center gap-3">
               {user ? (
                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button className="text-[#666] cursor-pointer hidden sm:flex text-[12px] gap-2 items-center hover:underline focus:outline-none">
-                      {t("welcome") + `, ${truncateText(user.name, 10)}`}
-                    </button>
+                  <DropdownMenuTrigger
+                    className="cursor-pointer hidden sm:block"
+                    asChild
+                  >
+                    {user.image ? (
+                      <Avatar className="w-8 h-8">
+                        <AvatarImage src={user.image as any} alt={user.name} />
+                        <AvatarFallback>
+                          <AvatarImage
+                            src={no_user.src as any}
+                            alt={
+                              locale === "ar" ? "بدون صورة" : "without image"
+                            }
+                          />
+                        </AvatarFallback>
+                      </Avatar>
+                    ) : (
+                      <div className="relative rounded-full overflow-hidden w-8 h-8">
+                        <Image
+                          src={no_user.src as any}
+                          alt={locale === "ar" ? "بدون صورة" : "without image"}
+                          fill
+                        />
+                      </div>
+                    )}
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align={locale === "ar" ? "end" : "start"} className="w-48 mt-2">
+                  <DropdownMenuContent
+                    align={locale === "ar" ? "end" : "start"}
+                    className="w-48 mt-2"
+                  >
+                    <p dir={locale === "ar" ? "rtl" : "ltr"}>
+                      <button className="text-[#666] px-2 font-bold text-[12px] gap-2 items-center">
+                        {t("welcome") + `, ${truncateText(user.name, 10)}`}
+                      </button>
+                    </p>
+                    <DropdownMenuSeparator />
                     <DropdownMenuItem
                       dir={locale === "ar" ? "rtl" : "ltr"}
                       asChild
@@ -180,7 +221,11 @@ export default function NavBar() {
                       onClick={handleLogout}
                       className="cursor-pointer text-[12px] flex items-center gap-2 text-red-600 focus:text-red-600"
                     >
-                      <LogOut className={`${locale === "en" ? "rotate-180": ""}`} color="#ee4e56" size={16} />
+                      <LogOut
+                        className={`${locale === "en" ? "rotate-180" : ""}`}
+                        color="#ee4e56"
+                        size={16}
+                      />
                       <span>{t("logout") || "Logout"}</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -205,9 +250,11 @@ export default function NavBar() {
                 href={`/wishlist`}
               >
                 <Heart size={18} />
-                {(favorites?.length ?? 0) > 0 && (
+                {(favoritesData?.meta.total ?? 0) > 0 && (
                   <span className="absolute -top-2 -start-2 text-[10px] min-w-4.5 h-4.5 flex justify-center items-center bg-(--main-color) rounded-full text-white">
-                    {favorites!.length}
+                    {favoritesData!.meta.total > 9
+                      ? "+9"
+                      : favoritesData!.meta.total}
                   </span>
                 )}
               </Link>

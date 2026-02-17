@@ -23,4 +23,7 @@ export interface FavoriteType {
 export interface FavoriteRes {
   favourites: FavoriteType[]
   links: PaginationType
+  meta: {
+    total: number
+  }
 }

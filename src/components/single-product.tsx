@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Heart, Star, Package } from "lucide-react";
+import { Heart, Star, Package, BriefcaseBusiness } from "lucide-react";
 import { useLocale } from "@/hooks/use-locale";
 import { getTranslator } from "@/lib/i18n";
 import { ProductType } from "@/lib/types/product";
@@ -168,7 +168,10 @@ export default function SingleProduct({
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[10px] font-medium px-2.5 py-1 bg-linear-to-r from-gray-100 to-gray-50 text-gray-700 rounded-full border border-gray-200">
               <Package size={10} />
-              {truncateText(RenderElementLocale("name", locale, product?.category), 10)}
+              {truncateText(
+                RenderElementLocale("name", locale, product?.category),
+                10,
+              )}
             </span>
 
             <div className="flex items-center gap-1">
@@ -199,6 +202,11 @@ export default function SingleProduct({
                 <CurrencySVG size={12} color="black" />
               </span>
             )}
+          </div>
+
+          <div className="flex gap-1 items-center">
+            <p className="text-[12px] font-bold">{t("product.brand")}:</p>
+            <span className="text-[12px] text-[#666]">{RenderElementLocale("name", locale, product.brand)}</span>
           </div>
 
           <div className="grow"></div>

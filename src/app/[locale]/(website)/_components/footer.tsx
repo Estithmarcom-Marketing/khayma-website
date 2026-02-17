@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import logoImg from "@/assets/alkhimah-logo-1.png"
-import PaymentMethods from "@/components/payment-methods"
-import { useLocale } from "@/hooks/use-locale"
-import { useIsMobile } from "@/hooks/use-mobile"
-import { getTranslator } from "@/lib/i18n"
+import logoImg from "@/assets/alkhimah-logo-1.png";
+import PaymentMethods from "@/components/payment-methods";
+import { useLocale } from "@/hooks/use-locale";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { getTranslator } from "@/lib/i18n";
 import {
   ChevronDown,
   Facebook,
@@ -13,32 +13,32 @@ import {
   Mail,
   Phone,
   Twitter,
-} from "lucide-react"
-import Image from "next/image"
-import Link from "next/link"
-import { useState } from "react"
+} from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
 
 export default function Footer() {
-  const locale = useLocale()
-  const { t } = getTranslator(locale)
-  const year = new Date().getFullYear()
-  const isMobile = useIsMobile()
+  const locale = useLocale();
+  const { t } = getTranslator(locale);
+  const year = new Date().getFullYear();
+  const isMobile = useIsMobile();
 
   const [openSections, setOpenSections] = useState<{
-    [key: string]: boolean
+    [key: string]: boolean;
   }>({
     about: false,
     shop: false,
     links: false,
     contact: false,
-  })
+  });
 
   const toggleSection = (section: string) => {
     setOpenSections((prev) => ({
       ...prev,
       [section]: !prev[section],
-    }))
-  }
+    }));
+  };
 
   return (
     <div className="bg-[#F6F6F6]">
@@ -47,7 +47,7 @@ export default function Footer() {
           {/* Logo & Description */}
           <li className="w-full md:max-w-90 space-y-5 lg:w-auto">
             <Image src={logoImg} alt={t("footer.logoAlt")} width={200} />
-            
+
             {isMobile ? (
               <div>
                 <button
@@ -64,7 +64,9 @@ export default function Footer() {
                 </button>
                 {openSections.about && (
                   <div className="space-y-5 mt-2">
-                    <p className="text-[#666] text-[14px]">{t("footer.desc")}</p>
+                    <p className="text-[#666] text-[14px]">
+                      {t("footer.desc")}
+                    </p>
 
                     <ul className="flex gap-2">
                       <li>
@@ -89,7 +91,9 @@ export default function Footer() {
                         <Link
                           className="p-1 border duration-300 hover:bg-black hover:text-white border-black rounded-full block"
                           href="/"
-                          aria-label={locale === "ar" ? "انستجرام" : "instagram"}
+                          aria-label={
+                            locale === "ar" ? "انستجرام" : "instagram"
+                          }
                         >
                           <Instagram size={14} />
                         </Link>
@@ -180,7 +184,10 @@ export default function Footer() {
                       </Link>
                     </li>
                     <li>
-                      <Link className="text-[#666] hover:underline" href="/orders">
+                      <Link
+                        className="text-[#666] hover:underline"
+                        href="/orders"
+                      >
                         {t("footer.orders")}
                       </Link>
                     </li>
@@ -200,7 +207,10 @@ export default function Footer() {
                     </Link>
                   </li>
                   <li>
-                    <Link className="text-[#666] hover:underline" href="/orders">
+                    <Link
+                      className="text-[#666] hover:underline"
+                      href="/orders"
+                    >
                       {t("footer.orders")}
                     </Link>
                   </li>
@@ -228,13 +238,35 @@ export default function Footer() {
                 {openSections.links && (
                   <ul className="space-y-2 mt-2">
                     <li>
-                      <Link className="text-[#666] hover:underline" href="/privacy-policy">
+                      <Link
+                        className="text-[#666] hover:underline"
+                        href="/privacy-policy"
+                      >
                         {t("footer.privacy")}
                       </Link>
                     </li>
                     <li>
-                      <Link className="text-[#666] hover:underline" href="/return-policy">
+                      <Link
+                        className="text-[#666] hover:underline"
+                        href="/return-policy"
+                      >
                         {t("footer.returnPolicy")}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        className="text-[#666] hover:underline"
+                        href="/return-policy"
+                      >
+                        {t("sidebar.terms")}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        className="text-[#666] hover:underline"
+                        href="/return-policy"
+                      >
+                        {t("sidebar.help")}
                       </Link>
                     </li>
                   </ul>
@@ -245,13 +277,35 @@ export default function Footer() {
                 <p className="font-bold mb-2">{t("footer.links")}</p>
                 <ul className="space-y-2">
                   <li>
-                    <Link className="text-[#666] hover:underline" href="/privacy-policy">
+                    <Link
+                      className="text-[#666] hover:underline"
+                      href="/privacy-policy"
+                    >
                       {t("footer.privacy")}
                     </Link>
                   </li>
                   <li>
-                    <Link className="text-[#666] hover:underline" href="/return-policy">
+                    <Link
+                      className="text-[#666] hover:underline"
+                      href="/return-policy"
+                    >
                       {t("footer.returnPolicy")}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      className="text-[#666] hover:underline"
+                      href="/return-policy"
+                    >
+                      {t("sidebar.terms")}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      className="text-[#666] hover:underline"
+                      href="/return-policy"
+                    >
+                      {t("sidebar.help")}
                     </Link>
                   </li>
                 </ul>
@@ -337,5 +391,5 @@ export default function Footer() {
         </div>
       </div>
     </div>
-  )
+  );
 }

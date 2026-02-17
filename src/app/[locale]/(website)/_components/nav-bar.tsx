@@ -104,21 +104,6 @@ export default function NavBar() {
       url: "/tent-customization",
       icon: Tent,
     },
-    {
-      title: t("sidebar.privacy"),
-      url: "/privacy-policy",
-      icon: EyeOff,
-    },
-    {
-      title: t("sidebar.terms"),
-      url: "/terms-of-use",
-      icon: TicketCheck,
-    },
-    {
-      title: t("sidebar.help"),
-      url: "/help",
-      icon: BadgeInfo,
-    },
   ];
 
   return (

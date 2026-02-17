@@ -45,8 +45,6 @@ import { useUserNotifications } from "@/lib/queries/useUserNotifications";
 import truncateText from "@/helper/truncate-text";
 import { FavoriteType } from "@/lib/types/favourite";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import no_user from "@/assets/user.png";
-import { Separator } from "@/components/ui/separator";
 
 const LanguageSelector = dynamic(
   () =>
@@ -162,22 +160,10 @@ export default function NavBar() {
                     {user.image ? (
                       <Avatar className="w-8 h-8">
                         <AvatarImage src={user.image as any} alt={user.name} />
-                        <AvatarFallback>
-                          <AvatarImage
-                            src={no_user.src as any}
-                            alt={
-                              locale === "ar" ? "بدون صورة" : "without image"
-                            }
-                          />
-                        </AvatarFallback>
                       </Avatar>
                     ) : (
-                      <div className="relative rounded-full overflow-hidden w-8 h-8">
-                        <Image
-                          src={no_user.src as any}
-                          alt={locale === "ar" ? "بدون صورة" : "without image"}
-                          fill
-                        />
+                      <div className="text-[#666] p-2 rounded-full bg-[#fafafa]">
+                        <User size={18} />
                       </div>
                     )}
                   </DropdownMenuTrigger>

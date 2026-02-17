@@ -201,10 +201,10 @@ export default function AccountClient() {
             <h2 className="text-[#818181] font-bold mb-10">
               {t("account.addresses.title")}
             </h2>
-            <div className="flex flex-wrap items-center text-[#666] gap-4">
+            <div className="items-center text-[#666] gap-4">
               {addresses?.map((el, index) => (
                 <button
-                  className="bg-white cursor-pointer border border-white text-start p-4 flex items-center gap-6 rounded-md hover:border-gray-300 transition-colors"
+                  className="bg-white w-full cursor-pointer border border-white text-start p-4 flex items-center gap-6 rounded-md hover:border-gray-300 transition-colors"
                   key={index}
                   onClick={() => handleEditAddress(el)}
                 >
@@ -218,7 +218,7 @@ export default function AccountClient() {
                 </button>
               ))}
               <button
-                className="cursor-pointer border border-dashed border-black text-start p-4 flex items-center gap-2 text-sm rounded-md hover:bg-gray-50 transition-colors"
+                className="cursor-pointer w-full h-21.25 border border-dashed border-black mt-4 text-start p-4 flex items-center gap-2 text-sm rounded-md hover:bg-gray-50 transition-colors"
                 onClick={handleAddNewAddress}
               >
                 <Plus />

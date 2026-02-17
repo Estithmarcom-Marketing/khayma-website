@@ -352,11 +352,11 @@ export default function CheckoutClient() {
                 <h2 className="text-[#818181] font-bold mb-10">
                   {t("checkout.address")}
                 </h2>
-                <div className="flex flex-wrap items-center text-[#666] gap-4">
+                <div className="items-center text-[#666] gap-4">
                   {addresses?.map((el, index) => (
                     <button
                       type="button"
-                      className={`bg-white cursor-pointer border text-start p-4 flex items-center gap-6 rounded-md hover:border-(--main-color) hover:bg-(--main-more-light-color)! transition-colors ${
+                      className={`bg-white cursor-pointer w-full border text-start p-4 flex items-center gap-6 rounded-md hover:border-(--main-color) hover:bg-(--main-more-light-color)! transition-colors ${
                         selectedAddressId === el.id
                           ? "border-(--main-color) bg-(--main-more-light-color)!"
                           : "border-white"
@@ -375,7 +375,7 @@ export default function CheckoutClient() {
                   ))}
                   <button
                     type="button"
-                    className="cursor-pointer border border-dashed border-black text-start p-4 flex items-center gap-2 text-sm rounded-md hover:bg-gray-50 transition-colors"
+                    className="cursor-pointer w-full h-21.25 mt-4 border border-dashed border-black text-start p-4 flex items-center gap-2 text-sm rounded-md hover:bg-gray-50 transition-colors"
                     onClick={handleAddNewAddress}
                   >
                     <Plus />

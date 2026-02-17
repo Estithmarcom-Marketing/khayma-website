@@ -232,7 +232,7 @@ export default function Filters({
                   <span>{t("filters.categories")}</span>
                   <ChevronDown className="h-4 w-4 text-gray-600 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
                 </CollapsibleTrigger>
-                <CollapsibleContent className="mt-3 space-y-2 max-h-100 overflow-y-auto">
+                <CollapsibleContent className={`mt-3 space-y-2 ${isDrawer ? "max-h-50" : "max-h-100"} overflow-y-auto`}>
                   {categories.map((category) => {
                     const hasSubcategories =
                       category.children && category.children.length > 0;
@@ -318,7 +318,7 @@ export default function Filters({
                   <span>{t("filters.brands")}</span>
                   <ChevronDown className="h-4 w-4 text-gray-600 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
                 </CollapsibleTrigger>
-                <CollapsibleContent className="mt-3 space-y-2 max-h-100 overflow-y-auto">
+                <CollapsibleContent className={`mt-3 space-y-2 ${isDrawer ? "max-h-50" : "max-h-100"} overflow-y-auto`}>
                   {brands.map((brand) => (
                     <div
                       key={brand.id}

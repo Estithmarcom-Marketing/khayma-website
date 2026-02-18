@@ -441,7 +441,7 @@ export default function CheckoutClient() {
           />
 
           {/* Order Summary */}
-          {addresses?.length > 0 && <div className="lg:col-span-1 ">
+          <div className="lg:col-span-1 ">
             <div className="sticky top-4">
               <div className="mb-2 border rounded-lg p-5 bg-white shadow-sm">
                 <div className="flex gap-2">
@@ -546,7 +546,7 @@ export default function CheckoutClient() {
                 </Button>
               </div>
             </div>
-          </div>}
+          </div>
         </div>
       </form>
     </div>

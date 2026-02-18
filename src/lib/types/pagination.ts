@@ -8,4 +8,5 @@ export interface PaginationType {
 export interface MetaType {
   current_page: number
   last_page: number
+  total: number
 }

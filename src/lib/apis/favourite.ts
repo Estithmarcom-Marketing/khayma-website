@@ -3,8 +3,9 @@ import { FavoriteRes } from "../types/favourite";
 
 export async function getFavouriteItems(
   axiosInstance: AxiosInstance,
+  page: number = 1
 ): Promise<FavoriteRes> {
-  const res = await axiosInstance.get("/favourites");
+  const res = await axiosInstance.get(`/favourites?page=${page}`);
   return res.data.data;
 }
 

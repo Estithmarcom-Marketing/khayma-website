@@ -6,14 +6,11 @@ import { useLocale } from "@/hooks/use-locale";
 import { getTranslator } from "@/lib/i18n";
 import logoImg from "@/assets/alkhimah-logo-1.png";
 import {
-  BadgeInfo,
-  EyeOff,
   Heart,
   Home,
   ShoppingCart,
   Store,
   Tent,
-  TicketCheck,
   User,
   LogOut,
   Package,
@@ -43,7 +40,6 @@ import Cookies from "js-cookie";
 import NotificationMenu from "./notification-menu";
 import { useUserNotifications } from "@/lib/queries/useUserNotifications";
 import truncateText from "@/helper/truncate-text";
-import { FavoriteType } from "@/lib/types/favourite";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const LanguageSelector = dynamic(
@@ -67,7 +63,7 @@ export default function NavBar() {
   const { data: favoritesData } = useUserFavorites();
   const { data: notifications } = useUserNotifications();
 
-  const favorites: FavoriteType[] = favoritesData?.favourites ?? [];
+  const favoritesTotal = favoritesData?.pages[0]?.meta?.total ?? 0;
 
   const cartItems = user && cart ? cart : zustandCartItems;
   const cartLength = cartItems.length;
@@ -221,11 +217,9 @@ export default function NavBar() {
                 href={`/wishlist`}
               >
                 <Heart size={18} />
-                {(favoritesData?.meta.total ?? 0) > 0 && (
+                {favoritesTotal > 0 && (
                   <span className="absolute -top-2 -start-2 text-[10px] min-w-4.5 h-4.5 flex justify-center items-center bg-(--main-color) rounded-full text-white">
-                    {favoritesData!.meta.total > 9
-                      ? "+9"
-                      : favoritesData!.meta.total}
+                    {favoritesTotal > 9 ? "+9" : favoritesTotal}
                   </span>
                 )}
               </Link>

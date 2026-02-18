@@ -1,4 +1,4 @@
-import { PaginationType } from "./pagination";
+import { MetaType, PaginationType } from "./pagination";
 import { imagesType } from "./product";
 
 export interface FavoriteType {
@@ -23,7 +23,5 @@ export interface FavoriteType {
 export interface FavoriteRes {
   favourites: FavoriteType[]
   links: PaginationType
-  meta: {
-    total: number
-  }
+  meta: MetaType
 }

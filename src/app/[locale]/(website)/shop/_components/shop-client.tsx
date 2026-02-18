@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/drawer";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import useAxios from "@/hooks/use-axios";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { getColors } from "@/lib/apis/colors";
 import { getCategories } from "@/lib/apis/categoryClient";
 import Skeleton from "react-loading-skeleton";
@@ -31,7 +31,7 @@ import SpecialBreadCrumb from "@/components/bread-crumb-component";
 import { getFilteredProductsClient } from "@/lib/apis/productsClient";
 import SingleProductSkeleton from "@/components/single-product-skeleton";
 import { getBrands } from "@/lib/apis/brand";
-import { ProductType } from "@/lib/types/product";
+import { ProductRes } from "@/lib/types/product";
 import { useIsMobile } from "@/hooks/use-mobile";
 import InfiniteScroll from "@/components/infinite-scroll";
 
@@ -43,7 +43,6 @@ export default function ShopClient() {
   const pathname = usePathname();
   const [openDrawer, setOpenDrawer] = useState<boolean>(false);
   const Axios = useAxios();
-  const queryClient = useQueryClient();
   const search = searchParams.get("search");
   const sortBy = searchParams.get("sort_by");
   const orderBy = searchParams.get("order_by");
@@ -59,11 +58,6 @@ export default function ShopClient() {
   const [hoveredRating, setHoveredRating] = useState(0);
   const [salesOnly, setSalesOnly] = useState(false);
   const [selectedColors, setSelectedColors] = useState<number[]>([]);
-
-  const [allProducts, setAllProducts] = useState<ProductType[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
-  const [isFetchingMore, setIsFetchingMore] = useState(false);
 
   const priceRangeRef = useRef(priceRange);
   const selectedCategoriesRef = useRef(selectedCategories);
@@ -152,12 +146,6 @@ export default function ShopClient() {
       setOpenDrawer(false);
     }
   }, [isMobile, openDrawer]);
-
-  useEffect(() => {
-    setAllProducts([]);
-    setCurrentPage(1);
-    setHasMore(true);
-  }, [baseFilterParams]);
 
   useEffect(() => {
     if (isApplyingRef.current) {
@@ -295,52 +283,30 @@ export default function ShopClient() {
     retry: false,
   });
 
-  const { data: firstPageRes, isLoading: isLoadingFirst } = useQuery({
-    queryKey: ["products", baseFilterParams, 1],
-    queryFn: async () => getFilteredProductsClient(Axios, buildPagedParams(1)),
+  const {
+    data,
+    isLoading: isLoadingFirst,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery<ProductRes>({
+    queryKey: ["products", baseFilterParams],
+    queryFn: async ({ pageParam = 1 }: any) => {
+      return getFilteredProductsClient(
+        Axios,
+        buildPagedParams(pageParam as number),
+      );
+    },
+    getNextPageParam: (lastPage) => {
+      const { current_page, last_page } = lastPage.meta;
+      return current_page < last_page ? current_page + 1 : undefined;
+    },
+    initialPageParam: 1,
   });
 
-  useEffect(() => {
-    if (!firstPageRes) return;
-    setAllProducts(firstPageRes.products ?? []);
-    setHasMore(firstPageRes.meta.current_page < firstPageRes.meta.last_page);
-    setCurrentPage(1);
-  }, [firstPageRes]);
-
-  const handleLoadMore = useCallback(async () => {
-    if (isFetchingMore || !hasMore) return;
-
-    const nextPage = currentPage + 1;
-    setIsFetchingMore(true);
-
-    try {
-      const res = await queryClient.fetchQuery({
-        queryKey: ["products", baseFilterParams, nextPage],
-        queryFn: () =>
-          getFilteredProductsClient(Axios, buildPagedParams(nextPage)),
-      });
-
-      if (res?.products?.length) {
-        setAllProducts((prev) => [...prev, ...res.products]);
-        setCurrentPage(nextPage);
-        setHasMore(res.meta.current_page < res.meta.last_page);
-      } else {
-        setHasMore(false);
-      }
-    } catch {
-      setHasMore(false);
-    } finally {
-      setIsFetchingMore(false);
-    }
-  }, [
-    isFetchingMore,
-    hasMore,
-    currentPage,
-    Axios,
-    buildPagedParams,
-    queryClient,
-    baseFilterParams,
-  ]);
+  const allProducts = useMemo(() => {
+    return data?.pages.flatMap((page) => page.products) ?? [];
+  }, [data]);
 
   const clearAllFilters = () => {
     setPriceRange([0, 5000]);
@@ -522,14 +488,14 @@ export default function ShopClient() {
                   <SingleProduct
                     key={product.id}
                     product={product}
-                    invalidate={["products", baseFilterParams, 1]}
+                    invalidate={["products", baseFilterParams]}
                   />
                 ))}
               </div>
               <InfiniteScroll
-                hasMore={hasMore}
-                isLoading={isFetchingMore}
-                onLoadMore={handleLoadMore}
+                hasMore={!!hasNextPage}
+                isLoading={isFetchingNextPage}
+                onLoadMore={fetchNextPage}
                 threshold={0}
                 rootMargin="400px"
                 skeleton={

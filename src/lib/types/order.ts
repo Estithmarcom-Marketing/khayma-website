@@ -1,6 +1,6 @@
 import { DeliveryMethodType, PaymentMethodsType } from "./checkout"
 import { ColorType } from "./color"
-import { PaginationType } from "./pagination"
+import { MetaType, PaginationType } from "./pagination"
 import { imagesType } from "./product"
 
 export interface OrderCartItems {
@@ -53,4 +53,5 @@ export interface OrderItemType {
 export interface OrderRes {
   orders: OrderItemType[]
   links: PaginationType
+  meta: MetaType
 }

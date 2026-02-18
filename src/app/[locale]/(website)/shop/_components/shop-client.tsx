@@ -51,7 +51,9 @@ export default function ShopClient() {
 
   const [priceRange, setPriceRange] = useState([0, 5000]);
   const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
-  const [selectedSubcategories, setSelectedSubcategories] = useState<number[]>([]);
+  const [selectedSubcategories, setSelectedSubcategories] = useState<number[]>(
+    [],
+  );
   const [selectedBrands, setSelectedBrands] = useState<number[]>([]);
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
@@ -71,13 +73,27 @@ export default function ShopClient() {
   const salesOnlyRef = useRef(salesOnly);
   const selectedColorsRef = useRef(selectedColors);
 
-  useEffect(() => { priceRangeRef.current = priceRange; }, [priceRange]);
-  useEffect(() => { selectedCategoriesRef.current = selectedCategories; }, [selectedCategories]);
-  useEffect(() => { selectedSubcategoriesRef.current = selectedSubcategories; }, [selectedSubcategories]);
-  useEffect(() => { selectedBrandsRef.current = selectedBrands; }, [selectedBrands]);
-  useEffect(() => { ratingRef.current = rating; }, [rating]);
-  useEffect(() => { salesOnlyRef.current = salesOnly; }, [salesOnly]);
-  useEffect(() => { selectedColorsRef.current = selectedColors; }, [selectedColors]);
+  useEffect(() => {
+    priceRangeRef.current = priceRange;
+  }, [priceRange]);
+  useEffect(() => {
+    selectedCategoriesRef.current = selectedCategories;
+  }, [selectedCategories]);
+  useEffect(() => {
+    selectedSubcategoriesRef.current = selectedSubcategories;
+  }, [selectedSubcategories]);
+  useEffect(() => {
+    selectedBrandsRef.current = selectedBrands;
+  }, [selectedBrands]);
+  useEffect(() => {
+    ratingRef.current = rating;
+  }, [rating]);
+  useEffect(() => {
+    salesOnlyRef.current = salesOnly;
+  }, [salesOnly]);
+  useEffect(() => {
+    selectedColorsRef.current = selectedColors;
+  }, [selectedColors]);
 
   const prevSearchRef = useRef<string | null>(null);
   const isApplyingRef = useRef(false);
@@ -287,7 +303,7 @@ export default function ShopClient() {
   useEffect(() => {
     if (!firstPageRes) return;
     setAllProducts(firstPageRes.products ?? []);
-    setHasMore(firstPageRes.links?.next != null);
+    setHasMore(firstPageRes.meta.current_page < firstPageRes.meta.last_page);
     setCurrentPage(1);
   }, [firstPageRes]);
 
@@ -300,13 +316,14 @@ export default function ShopClient() {
     try {
       const res = await queryClient.fetchQuery({
         queryKey: ["products", baseFilterParams, nextPage],
-        queryFn: () => getFilteredProductsClient(Axios, buildPagedParams(nextPage)),
+        queryFn: () =>
+          getFilteredProductsClient(Axios, buildPagedParams(nextPage)),
       });
 
       if (res?.products?.length) {
         setAllProducts((prev) => [...prev, ...res.products]);
         setCurrentPage(nextPage);
-        setHasMore(res.links?.next != null);
+        setHasMore(res.meta.current_page < res.meta.last_page);
       } else {
         setHasMore(false);
       }
@@ -315,7 +332,15 @@ export default function ShopClient() {
     } finally {
       setIsFetchingMore(false);
     }
-  }, [isFetchingMore, hasMore, currentPage, Axios, buildPagedParams, queryClient, baseFilterParams]);
+  }, [
+    isFetchingMore,
+    hasMore,
+    currentPage,
+    Axios,
+    buildPagedParams,
+    queryClient,
+    baseFilterParams,
+  ]);
 
   const clearAllFilters = () => {
     setPriceRange([0, 5000]);

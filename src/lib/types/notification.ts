@@ -1,4 +1,4 @@
-import { PaginationType } from "./pagination"
+import { MetaType, PaginationType } from "./pagination"
 
 export interface NotificationItemType {
   id: number
@@ -15,4 +15,5 @@ export interface NotificationItemType {
 export interface NotificationRes {
   notifications: NotificationItemType[]
   links: PaginationType
+  meta: MetaType
 }

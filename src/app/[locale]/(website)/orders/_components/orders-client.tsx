@@ -7,7 +7,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import useAxios from "@/hooks/use-axios";
 import SpecialHeader from "@/components/special-header";
 import { useState, useEffect, useMemo } from "react";
-import { OrderItemType, OrderStatusType } from "@/lib/types/order";
+import { OrderItemType, OrderRes, OrderStatusType } from "@/lib/types/order";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import OrderItem from "./order-item";
 import InfiniteScroll from "@/components/infinite-scroll";
@@ -21,14 +21,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ListFilter } from "lucide-react";
-
-interface OrdersResponse {
-  orders: OrderItemType[];
-  links?: {
-    next?: string;
-    prev?: string;
-  };
-}
 
 export default function MyOrdersClient() {
   const locale = useLocale();
@@ -52,38 +44,34 @@ export default function MyOrdersClient() {
     setSortBy(sortByFromUrl);
   }, [sortByFromUrl]);
 
-  const {
-    data,
-    isLoading,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useInfiniteQuery<OrdersResponse>({
-    queryKey: [queryKeys.currentUser, "orders", selected, sortBy],
-    queryFn: async ({ pageParam = 1 }: any) => {
-      const params = new URLSearchParams();
-      
-      if (selected !== "all") {
-        params.set("status", selected);
-      }
-      
-      if (sortBy === "oldest") {
-        params.set("sort_by", "created_at");
-        params.set("order_by", "asc");
-      }
-      
-      params.set("page", pageParam.toString());
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useInfiniteQuery<OrderRes>({
+      queryKey: [queryKeys.currentUser, "orders", selected, sortBy],
+      queryFn: async ({ pageParam = 1 }: any) => {
+        const params = new URLSearchParams();
 
-      const url = `/orders/filter?${params.toString()}`;
-      const response = await Axios.get(url);
-      
-      return response.data.data as OrdersResponse;
-    },
-    getNextPageParam: (lastPage, allPages) => {
-      return lastPage.links?.next ? allPages.length + 1 : undefined;
-    },
-    initialPageParam: 1,
-  });
+        if (selected !== "all") {
+          params.set("status", selected);
+        }
+
+        if (sortBy === "oldest") {
+          params.set("sort_by", "created_at");
+          params.set("order_by", "asc");
+        }
+
+        params.set("page", pageParam.toString());
+
+        const url = `/orders/filter?${params.toString()}`;
+        const response = await Axios.get(url);
+
+        return response.data.data as OrderRes;
+      },
+      getNextPageParam: (lastPage) => {
+        const { current_page, last_page } = lastPage.meta;
+        return current_page < last_page ? current_page + 1 : undefined;
+      },
+      initialPageParam: 1,
+    });
 
   const allOrders = useMemo(() => {
     return data?.pages.flatMap((page) => page.orders) ?? [];

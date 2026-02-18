@@ -154,7 +154,7 @@ export default function NavBar() {
                   >
                     <p dir={locale === "ar" ? "rtl" : "ltr"}>
                       <button className="text-[#666] px-2 font-bold text-[12px] gap-2 items-center">
-                        {t("welcome") + `, ${truncateText(user.name, 10)}`}
+                        {t("welcome") + ` ${truncateText(user.name, 10)}`}
                       </button>
                     </p>
                     <DropdownMenuSeparator />

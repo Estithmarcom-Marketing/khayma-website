@@ -185,7 +185,7 @@ export default function Reviews({
                               alt={review.user.name}
                             />
                           </Avatar>
-                        ) : (
+                        ) : review.user.name ? (
                           <div className="h-12 w-12 rounded-full bg-(--main-light-color) flex items-center justify-center text-(--main-color) font-semibold text-lg">
                             {review.user.name
                               .split(" ")[0][0]
@@ -193,6 +193,9 @@ export default function Reviews({
                               review.user.name
                                 .split(" ")[1][0]
                                 .toLocaleUpperCase()}
+                          </div>
+                        ) : (
+                          <div className="h-12 w-12 rounded-full bg-(--main-light-color) flex items-center justify-center text-(--main-color) font-semibold text-lg">
                           </div>
                         )}
                       </div>

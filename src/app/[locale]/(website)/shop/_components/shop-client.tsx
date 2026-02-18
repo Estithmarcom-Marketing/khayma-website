@@ -415,7 +415,7 @@ export default function ShopClient() {
       )}
       <div className="flex flex-wrap gap-2 items-center justify-end">
         <Drawer open={openDrawer} onOpenChange={setOpenDrawer}>
-          <DrawerTrigger className="text-[12px] text-[#666] sm:hidden group px-4 py-2 border cursor-pointer rounded-sm flex gap-2 items-center">
+          <DrawerTrigger className="text-[12px] text-[#666] md:hidden group px-4 py-2 border cursor-pointer rounded-sm flex gap-2 items-center">
             <ListFilter size={14} />
             <span>{t("filters.title")}</span>
           </DrawerTrigger>
@@ -465,7 +465,7 @@ export default function ShopClient() {
         </Select>
       </div>
       <div className="flex mt-5 gap-6">
-        <div className="hidden sm:block">
+        <div className="hidden md:block">
           {!categories || !colors || !brands ? (
             <Skeleton className="w-72! h-full!" />
           ) : (

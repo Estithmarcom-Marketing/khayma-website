@@ -145,7 +145,7 @@ export default function Filters({
   const getActiveFiltersCount = () => {
     let count = 0;
     if (priceRange[0] > 0 || priceRange[1] < 5000) count++;
-    if (selectedCategories.length > 0) count++;
+    if (selectedCategories.length > 0 || selectedSubcategories.length > 0) count++;
     if (selectedBrands.length > 0) count++;
     if (rating > 0) count++;
     if (salesOnly) count++;

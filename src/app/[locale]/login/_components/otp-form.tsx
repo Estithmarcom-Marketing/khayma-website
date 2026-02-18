@@ -86,8 +86,7 @@ export default function OtpForm({ phone, onBack }: OtpFormProps) {
       if (data?.data?.data?.token) {
         Cookies.set("access_token", data.data.data.token, {
           expires: 7,
-          // secure: process.env.NODE_ENV === "production",
-          secure: false,
+          secure: process.env.NODE_ENV === "production",
           sameSite: "strict",
         });
       }

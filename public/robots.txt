@@ -7,4 +7,4 @@ Disallow: /account
 Disallow: /orders
 Disallow: /wishlist
 
-Sitemap: http://khayma.estithmarcom-marketing.com/sitemap.xml
+Sitemap: https://alkhimah.com/sitemap.xml

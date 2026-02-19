@@ -325,9 +325,13 @@ export default function CheckoutClient() {
     setIsDialogOpen(true);
   };
 
+  const calculatedPriceBefore = calculationsMutation.data?.price_before_offer;
   const calculatedSubtotal = calculationsMutation.data?.subtotal ?? subtotal ?? 0;
   const calculatedShipping = calculationsMutation.data?.shipping ?? 0;
-  const calculatedDiscount = calculationsMutation.data?.discount ?? 0;
+  const calculatedTax = calculationsMutation.data?.tax ?? 0;
+  const calculatedDiscount = calculationsMutation.data?.discount_of_offer ?? 0;
+  const calculatedPromocodeDiscount = calculationsMutation.data?.discount_of_promo_code ?? 0;
+  const calculatedTotalDiscount = calculationsMutation.data?.discount_total ?? 0;
   const calculatedTotal = calculationsMutation.data?.total ?? 0;
 
   const inputCls =
@@ -552,6 +556,70 @@ export default function CheckoutClient() {
                 </h2>
 
                 <div className="space-y-3 mb-5">
+
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-neutral-400">{t("checkout.summary.priceBefore")}</span>
+                    <span className="font-semibold text-neutral-700 flex items-center gap-1">
+                      {calculationsMutation.isPending ? (
+                        <Spinner size={14} />
+                      ) : (
+                        <>
+                          <span>{calculatedPriceBefore}</span>
+                          <CurrencySVG size={13} color="main" />
+                        </>
+                      )}
+                    </span>
+                  </div>
+
+                  {/* Discount */}
+                  {calculatedDiscount > 0 && (
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-neutral-400">{t("cart.discount")}</span>
+                      <span className="font-semibold text-green-600 flex items-center gap-1">
+                        {calculationsMutation.isPending ? (
+                          <Spinner size={14} />
+                        ) : (
+                          <>
+                            <span>-{calculatedDiscount.toFixed()}</span>
+                            <CurrencySVG size={13} color="main" />
+                          </>
+                        )}
+                      </span>
+                    </div>
+                  )}
+
+                  {calculatedPromocodeDiscount > 0 && (
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-neutral-400">{t("checkout.summary.promocodeOffer")}</span>
+                      <span className="font-semibold text-green-600 flex items-center gap-1">
+                        {calculationsMutation.isPending ? (
+                          <Spinner size={14} />
+                        ) : (
+                          <>
+                            <span>-{calculatedDiscount.toFixed()}</span>
+                            <CurrencySVG size={13} color="main" />
+                          </>
+                        )}
+                      </span>
+                    </div>
+                  )}
+
+                  {calculatedTotalDiscount !== calculatedDiscount && (
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-neutral-400">{t("checkout.summary.discountTotal")}</span>
+                      <span className="font-semibold text-green-600 flex items-center gap-1">
+                        {calculationsMutation.isPending ? (
+                          <Spinner size={14} />
+                        ) : (
+                          <>
+                            <span>-{calculatedDiscount.toFixed()}</span>
+                            <CurrencySVG size={13} color="main" />
+                          </>
+                        )}
+                      </span>
+                    </div>
+                  )}
+
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-neutral-400">{t("cart.subtotal")}</span>
                     <span className="font-semibold text-neutral-700 flex items-center gap-1">
@@ -580,22 +648,19 @@ export default function CheckoutClient() {
                     </span>
                   </div>
 
-                  {/* Discount */}
-                  {calculatedDiscount > 0 && (
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-neutral-400">{t("cart.discount")}</span>
-                      <span className="font-semibold text-green-600 flex items-center gap-1">
-                        {calculationsMutation.isPending ? (
-                          <Spinner size={14} />
-                        ) : (
-                          <>
-                            <span>-{calculatedDiscount.toFixed()}</span>
-                            <CurrencySVG size={13} color="main" />
-                          </>
-                        )}
-                      </span>
-                    </div>
-                  )}
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-neutral-400">{t("checkout.summary.tax")}</span>
+                    <span className="font-semibold text-neutral-700 flex items-center gap-1">
+                      {calculationsMutation.isPending ? (
+                        <Spinner size={14} />
+                      ) : (
+                        <>
+                          <span>{calculatedTax}</span>
+                          <CurrencySVG size={13} color="main" />
+                        </>
+                      )}
+                    </span>
+                  </div>
 
                   {/* Total */}
                   <div className="border-t border-neutral-100 pt-4">

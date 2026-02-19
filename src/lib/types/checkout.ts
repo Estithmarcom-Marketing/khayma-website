@@ -11,8 +11,13 @@ export interface PaymentMethodsType {
 }
 
 export interface CalculationsType {
-  total: number;
+  price_before_offer: number;
+  discount_of_offer: number;
+  discount_of_promo_code: number;
+  discount_total: number;
+  tax: number
   discount: number;
   shipping: number;
   subtotal: number;
+  total: number;
 }

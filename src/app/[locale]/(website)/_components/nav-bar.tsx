@@ -57,7 +57,6 @@ export default function NavBar() {
   const queryClient = useQueryClient();
   const zustandCartItems = useCartStore((state) => state.items);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [sticky, setSticky] = useState<boolean>(false);
   const { data: user } = useCurrentUser();
   const { data: cart } = useUserCart();
   const { data: favoritesData } = useUserFavorites();
@@ -104,11 +103,9 @@ export default function NavBar() {
 
   return (
     <>
-      <nav
-        className={`bg-white relative py-1 z-30 border-b ${sticky ? "sticky top-0" : ""}`}
-      >
+      <nav className={`bg-white sticky top-0 border-b py-1 z-30`}>
         <div className="container mx-auto px-4">
-          <div className="flex items-center py-2 flex-wrap gap-x-5 justify-between min-h-16">
+          <div className="flex sticky top-0 bg-white items-center py-2 flex-wrap gap-x-5 justify-between min-h-16">
             <div className="sm:hidden w-fit">
               <WebsiteSideBar
                 handleLogout={handleLogout}
@@ -128,7 +125,7 @@ export default function NavBar() {
             </Link>
 
             <div className="flex-1 my-2 search-wrapper min-w-75 order-3 lg:order-0 basis-full lg:basis-auto">
-              <SearchInput setSticky={setSticky} />
+              <SearchInput />
             </div>
 
             <div className="flex min-h-12.5 items-center gap-3">
@@ -248,21 +245,23 @@ export default function NavBar() {
               </div>
             </div>
           </div>
-          <ul className="gap-6 hidden sm:flex flex-wrap py-3 items-center">
-            {navigation.map((item, index) => (
-              <li key={index}>
-                <Link
-                  className="text-[12px] flex items-center gap-2 text-[#666] hover:text-(--main-color) duration-300"
-                  href={item.url}
-                >
-                  <item.icon size={18} />
-                  <span>{item.title}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
       </nav>
+      <div className="border-b">
+        <ul className="gap-6 container hidden sm:flex flex-wrap py-5! items-center">
+          {navigation.map((item, index) => (
+            <li key={index}>
+              <Link
+                className="text-[12px] flex items-center gap-2 text-[#666] hover:text-(--main-color) duration-300"
+                href={item.url}
+              >
+                <item.icon size={18} />
+                <span>{item.title}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
       <div
         className={`fixed inset-0 bg-black/40 z-40 transition-opacity duration-500 ${
           isCartOpen ? "opacity-100 visible" : "opacity-0 invisible"

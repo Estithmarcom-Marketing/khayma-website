@@ -10,7 +10,7 @@ import {
   ReviewType,
   RatingKey,
 } from "@/lib/types/review";
-import { Star } from "lucide-react";
+import { Star, User } from "lucide-react";
 import { useState } from "react";
 import MakeReviewDialog from "./make-review-dialog";
 import Link from "next/link";
@@ -196,6 +196,7 @@ export default function Reviews({
                           </div>
                         ) : (
                           <div className="h-12 w-12 rounded-full bg-(--main-light-color) flex items-center justify-center text-(--main-color) font-semibold text-lg">
+                            <User />
                           </div>
                         )}
                       </div>
@@ -204,7 +205,7 @@ export default function Reviews({
                         <div className="flex flex-col-reverse sm:flex-row justify-between flex-1">
                           <div className="flex items-center justify-between">
                             <h4 className="font-semibold text-[#333]">
-                              {review.user.name}
+                              {review.user.name ?? t("noName")}
                             </h4>
                           </div>
 

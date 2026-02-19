@@ -8,6 +8,7 @@
   "error.desc": "It appears there's an unexpected technical sandstorm affecting our systems. We're working hard to fix the problem and get the tent back up and running.",
   "notfound.desc": "It seems you've lost your way in the desert. The page you're looking for either doesn't exist or has probably been moved.",
   "notfound.button": "Go Back Home",
+  "noName": "No name",
   "notfound.product.title": "Product not found",
   "notfound.product.desc": "Sorry, The product you looking for maybe deleted or not exist.",
   "notfound.product.button": "Browse products",

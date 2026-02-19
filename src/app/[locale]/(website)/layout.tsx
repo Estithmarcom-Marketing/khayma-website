@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-query";
 import { getProfileServer } from "@/lib/apis/auth";
 import { queryKeys } from "@/lib/queries/queryKeys";
+import ScrollToTopButton from "@/components/scroll-to-top.button";
 
 export default async function LocaleLayout({
   children,
@@ -31,6 +32,7 @@ export default async function LocaleLayout({
           <div className="pb-10 flex-1">{children}</div>
           <Footer />
         </div>
+        <ScrollToTopButton />
       </HydrationBoundary>
     </ClientLayoutHome>
   );

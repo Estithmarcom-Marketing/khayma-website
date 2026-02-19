@@ -33,7 +33,7 @@ export default function PakistanBanners() {
         />
       </Link>
       <div className="flex flex-col sm:flex-row gap-2">
-        <Link href={`/`} className="sm:w-[calc(50%-4px)] relative block">
+        <Link href={`/`} className="sm:w-[calc(50%-4px)] aspect-3/2 relative block">
           <Image
             src={banners?.middle_right[0].banners[0].url as any}
             alt={RenderElementLocale("title", locale, banners?.middle_right[0])}

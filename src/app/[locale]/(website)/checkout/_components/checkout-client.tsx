@@ -2,7 +2,7 @@
 
 import { getTranslator } from "@/lib/i18n";
 import { useLocale } from "@/hooks/use-locale";
-import { Home, Plus } from "lucide-react";
+import { Home, Plus, CheckCircle2, MapPin, Truck, CreditCard } from "lucide-react";
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { useUserCart } from "@/lib/queries/useUserCart";
 import SpecialBreadCrumb from "@/components/bread-crumb-component";
@@ -33,6 +33,128 @@ import { Button } from "@/components/ui/button";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import CurrencySVG from "@/components/currencySVG";
 import { useRouter } from "next/navigation";
+
+function Skeleton({ className = "" }: { className?: string }) {
+  return (
+    <div className={`rounded-xl bg-neutral-100 animate-pulse ${className}`} />
+  );
+}
+
+function Section({
+  icon,
+  title,
+  step,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  step: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="bg-white border border-neutral-100 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+      <div className="flex items-center gap-3 mb-6">
+        <div
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold shrink-0"
+          style={{ background: "var(--main-color)" }}
+        >
+          {step}
+        </div>
+        <div className="flex items-center gap-2 text-neutral-400">
+          {icon}
+          <span className="text-xs font-bold tracking-widest uppercase text-neutral-500">
+            {title}
+          </span>
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function SelectCard({
+  selected,
+  onClick,
+  children,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`w-full text-start p-4 rounded-xl border-2 flex items-center gap-3 transition-all duration-200 cursor-pointer ${
+        selected
+          ? "border-[var(--main-color)] bg-[var(--main-more-light-color)]"
+          : "border-neutral-100 bg-neutral-50 hover:border-neutral-300 hover:bg-white"
+      }`}
+    >
+      <div
+        className={`shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all duration-200 ${
+          selected ? "border-[var(--main-color)]" : "border-neutral-300"
+        }`}
+      >
+        {selected && (
+          <div
+            className="w-2 h-2 rounded-full"
+            style={{ background: "var(--main-color)" }}
+          />
+        )}
+      </div>
+      {children}
+    </button>
+  );
+}
+
+function CheckoutSkeleton() {
+  return (
+    <div className="animate-in fade-in duration-500">
+      <div className="mb-8 space-y-2">
+        <Skeleton className="h-8 w-52" />
+        <Skeleton className="h-4 w-28" />
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div className="lg:col-span-2 flex flex-col gap-5">
+          {[140, 200, 120, 120].map((h, i) => (
+            <div
+              key={i}
+              className="bg-white border border-neutral-100 rounded-2xl p-6 shadow-sm"
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <Skeleton className="w-8 h-8 rounded-lg" />
+                <Skeleton className="h-3 w-32" />
+              </div>
+              <Skeleton className={`w-full rounded-xl`} />
+            </div>
+          ))}
+        </div>
+        <div className="lg:col-span-1 flex flex-col gap-3">
+          <div className="bg-white border border-neutral-100 rounded-2xl p-5 shadow-sm">
+            <Skeleton className="h-11 w-full rounded-xl" />
+          </div>
+          <div className="bg-white border border-neutral-100 rounded-2xl p-5 shadow-sm space-y-4">
+            <Skeleton className="h-3 w-24" />
+            <div className="space-y-3">
+              {[1, 2].map((i) => (
+                <div key={i} className="flex justify-between">
+                  <Skeleton className="h-3 w-20" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+              ))}
+              <div className="border-t pt-3 flex justify-between">
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-4 w-28" />
+              </div>
+            </div>
+            <Skeleton className="h-12 w-full rounded-xl" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function CheckoutClient() {
   const locale = useLocale();
@@ -115,32 +237,19 @@ export default function CheckoutClient() {
   }, [addresses, selectedAddressId, setValue]);
 
   useEffect(() => {
-    if (
-      deliveryMethods &&
-      deliveryMethods.length > 0 &&
-      selectedDeliveryMethodId === 0
-    ) {
+    if (deliveryMethods && deliveryMethods.length > 0 && selectedDeliveryMethodId === 0) {
       setValue("delivery_method_id", deliveryMethods[0].id);
     }
   }, [deliveryMethods, selectedDeliveryMethodId, setValue]);
 
   useEffect(() => {
-    if (
-      paymentMethods &&
-      paymentMethods.length > 0 &&
-      selectedPaymentMethodId === 0
-    ) {
+    if (paymentMethods && paymentMethods.length > 0 && selectedPaymentMethodId === 0) {
       setValue("payment_method_id", paymentMethods[0].id);
     }
   }, [paymentMethods, selectedPaymentMethodId, setValue]);
 
   const triggerCalculations = useCallback(
-    (
-      addressId: number,
-      deliveryId: number,
-      paymentId: number,
-      promo: string,
-    ) => {
+    (addressId: number, deliveryId: number, paymentId: number, promo: string) => {
       if (addressId !== 0 && deliveryId !== 0 && paymentId !== 0) {
         calculationsMutation.mutate({
           address_id: addressId,
@@ -153,35 +262,17 @@ export default function CheckoutClient() {
     [],
   );
 
-  // Trigger immediately when address/delivery/payment changes
   useEffect(() => {
-    if (
-      selectedAddressId !== 0 &&
-      selectedDeliveryMethodId !== 0 &&
-      selectedPaymentMethodId !== 0
-    ) {
-      triggerCalculations(
-        selectedAddressId,
-        selectedDeliveryMethodId,
-        selectedPaymentMethodId,
-        promoCode ?? "",
-      );
+    if (selectedAddressId !== 0 && selectedDeliveryMethodId !== 0 && selectedPaymentMethodId !== 0) {
+      triggerCalculations(selectedAddressId, selectedDeliveryMethodId, selectedPaymentMethodId, promoCode ?? "");
     }
   }, [selectedAddressId, selectedDeliveryMethodId, selectedPaymentMethodId]);
 
-  // Debounced trigger for promo code input (1s delay)
   useEffect(() => {
     if (promoDebounceRef.current) clearTimeout(promoDebounceRef.current);
-
     promoDebounceRef.current = setTimeout(() => {
-      triggerCalculations(
-        selectedAddressId,
-        selectedDeliveryMethodId,
-        selectedPaymentMethodId,
-        promoCode ?? "",
-      );
+      triggerCalculations(selectedAddressId, selectedDeliveryMethodId, selectedPaymentMethodId, promoCode ?? "");
     }, 1000);
-
     return () => {
       if (promoDebounceRef.current) clearTimeout(promoDebounceRef.current);
     };
@@ -226,66 +317,7 @@ export default function CheckoutClient() {
     isLoadingAddresses ||
     !addresses
   ) {
-    return (
-      <div className="pt-5">
-        <div className="mb-6">
-          <div className="h-8 w-48 mb-5 bg-gray-200 rounded animate-pulse"></div>
-          <div className="h-8 w-48 bg-gray-200 rounded animate-pulse"></div>
-          <div className="h-4 w-24 bg-gray-200 rounded animate-pulse mt-2"></div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2">
-            <div className="flex flex-col gap-4">
-              {[1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="flex flex-col sm:flex-row gap-4 border rounded-lg p-4 bg-white shadow-sm"
-                >
-                  <div className="w-full sm:w-24 h-24 bg-gray-200 rounded-md animate-pulse shrink-0"></div>
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    <div className="h-5 bg-gray-200 rounded animate-pulse w-3/4"></div>
-                    <div className="h-4 bg-gray-200 rounded animate-pulse w-1/2"></div>
-                    <div className="h-4 bg-gray-200 rounded animate-pulse w-1/3"></div>
-                    <div className="h-4 bg-gray-200 rounded animate-pulse w-1/4"></div>
-                    <div className="flex items-center justify-between mt-2">
-                      <div className="h-9 w-32 bg-gray-200 rounded-md animate-pulse"></div>
-                      <div className="h-6 w-16 bg-gray-200 rounded animate-pulse"></div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="lg:col-span-1">
-            <div className="border rounded-lg p-5 bg-white shadow-sm sticky top-4">
-              <div className="h-6 w-32 bg-gray-200 rounded animate-pulse mb-4"></div>
-              <div className="space-y-3 mb-4">
-                <div className="flex items-center justify-between">
-                  <div className="h-4 w-20 bg-gray-200 rounded animate-pulse"></div>
-                  <div className="h-4 w-24 bg-gray-200 rounded animate-pulse"></div>
-                </div>
-                <div className="flex items-center justify-between">
-                  <div className="h-4 w-20 bg-gray-200 rounded animate-pulse"></div>
-                  <div className="h-4 w-32 bg-gray-200 rounded animate-pulse"></div>
-                </div>
-                <div className="border-t pt-3">
-                  <div className="flex items-center justify-between">
-                    <div className="h-5 w-16 bg-gray-200 rounded animate-pulse"></div>
-                    <div className="h-6 w-28 bg-gray-200 rounded animate-pulse"></div>
-                  </div>
-                </div>
-              </div>
-              <div className="flex flex-col gap-2">
-                <div className="h-11 w-full bg-gray-200 rounded-lg animate-pulse"></div>
-                <div className="h-11 w-full bg-gray-200 rounded-lg animate-pulse"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+    return <CheckoutSkeleton />;
   }
 
   const handleAddNewAddress = () => {
@@ -293,287 +325,307 @@ export default function CheckoutClient() {
     setIsDialogOpen(true);
   };
 
-  const calculatedSubtotal =
-    calculationsMutation.data?.subtotal ?? subtotal ?? 0;
+  const calculatedSubtotal = calculationsMutation.data?.subtotal ?? subtotal ?? 0;
   const calculatedShipping = calculationsMutation.data?.shipping ?? 0;
   const calculatedDiscount = calculationsMutation.data?.discount ?? 0;
   const calculatedTotal = calculationsMutation.data?.total ?? 0;
 
+  const inputCls =
+    "bg-neutral-50 border-neutral-200 rounded-xl h-11 focus-visible:ring-[var(--main-color)] transition-colors duration-200";
+
   return (
-    <div>
+    <div className="animate-in fade-in duration-300">
       <SpecialBreadCrumb locale={locale} />
-      <div className="mb-6">
+      <div className="mb-8">
         <SpecialHeader size="large" title={t("checkout.title")} />
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2">
-            <div className="flex flex-col gap-4">
-              {/* Account Info */}
-              <section className="bg-[#f9f9f8] py-8 px-4 rounded-md">
-                <h2 className="text-[#818181] font-bold mb-10">
-                  {t("account.info.title")}
-                </h2>
-                <div className="flex flex-col md:flex-row gap-x-2 gap-y-4">
-                  <div className="md:w-1/2">
-                    <label
-                      className="text-[#818181] mb-2 block text-sm"
-                      htmlFor="phone"
-                    >
-                      {t("account.info.phone")}
-                    </label>
-                    <div className="relative">
-                      <Input
-                        type="number"
-                        inputMode="numeric"
-                        disabled={true}
-                        className="w-full bg-white pe-20 text-[#666]"
-                        placeholder={t("login.phonePlaceholder")}
-                        value={user?.phone}
-                      />
-                      <div className="absolute end-4 top-1/2 -translate-y-1/2">
-                        <div className="flex gap-2 items-center">
-                          <Flag_AR size={20} />
-                        </div>
-                      </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+          <div className="lg:col-span-2 flex flex-col gap-5">
+
+            <Section step={1} icon={<Home size={13} />} title={t("account.info.title")}>
+              <div className="flex flex-col md:flex-row gap-4">
+                <div className="md:w-1/2">
+                  <label className="text-xs font-bold tracking-wider uppercase text-neutral-400 mb-2 block">
+                    {t("account.info.phone")}
+                  </label>
+                  <div className="relative">
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      disabled
+                      className={`w-full pe-12 text-neutral-500 ${inputCls}`}
+                      placeholder={t("login.phonePlaceholder")}
+                      value={user?.phone}
+                    />
+                    <div className="absolute end-3 top-1/2 -translate-y-1/2">
+                      <Flag_AR size={20} />
                     </div>
                   </div>
-                  <div className="md:w-1/2">
-                    <label
-                      className="text-[#818181] mb-2 block text-sm"
-                      htmlFor="name"
-                    >
-                      {t("account.info.name")}
-                    </label>
-                    <Input
-                      id="name"
-                      type="text"
-                      className="w-full bg-white"
-                      placeholder={t("account.info.name.placeholder")}
-                    />
-                  </div>
                 </div>
-                <div className="md:w-1/2 mt-4">
-                  <label
-                    className="text-[#818181] mb-2 block text-sm"
-                    htmlFor="email"
-                  >
-                    {t("account.info.email")}
+                <div className="md:w-1/2">
+                  <label className="text-xs font-bold tracking-wider uppercase text-neutral-400 mb-2 block">
+                    {t("account.info.name")}
                   </label>
                   <Input
-                    id="email"
+                    id="name"
                     type="text"
-                    className="w-full bg-white"
-                    placeholder={t("account.info.email.placeholder")}
+                    className={`w-full ${inputCls}`}
+                    placeholder={t("account.info.name.placeholder")}
                   />
                 </div>
-              </section>
+              </div>
+              <div className="md:w-1/2 mt-4">
+                <label className="text-xs font-bold tracking-wider uppercase text-neutral-400 mb-2 block">
+                  {t("account.info.email")}
+                </label>
+                <Input
+                  id="email"
+                  type="text"
+                  className={`w-full ${inputCls}`}
+                  placeholder={t("account.info.email.placeholder")}
+                />
+              </div>
+            </Section>
 
-              {/* Address */}
-              <section className="bg-[#F8F8F8] mt-10 py-10 px-6 rounded-md">
-                <h2 className="text-[#818181] font-bold mb-10">
-                  {t("checkout.address")}
-                </h2>
-                <div className="items-center text-[#666] gap-4">
-                  {addresses?.map((el, index) => (
-                    <button
-                      type="button"
-                      className={`bg-white cursor-pointer w-full border text-start p-4 flex items-center gap-6 rounded-md hover:border-(--main-color) hover:bg-(--main-more-light-color)! transition-colors ${
-                        selectedAddressId === el.id
-                          ? "border-(--main-color) bg-(--main-more-light-color)!"
-                          : "border-white"
-                      }`}
-                      key={index}
-                      onClick={() => setValue("address_id", el.id)}
-                    >
-                      <div className="p-3 border border-[#666] rounded-full">
-                        <Home size={25} />
-                      </div>
-                      <div>
-                        <p className="text-[12px]">{el.name}</p>
-                        <p className="text-[#B1B1B1] text-sm">{el.value}</p>
-                      </div>
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    className="cursor-pointer w-full h-21.25 mt-4 border border-dashed border-black text-start p-4 flex items-center gap-2 text-sm rounded-md hover:bg-gray-50 transition-colors"
-                    onClick={handleAddNewAddress}
+            <Section step={2} icon={<MapPin size={13} />} title={t("checkout.address")}>
+              <div className="flex flex-col gap-2">
+                {addresses?.map((el, index) => (
+                  <SelectCard
+                    key={index}
+                    selected={selectedAddressId === el.id}
+                    onClick={() => setValue("address_id", el.id)}
                   >
-                    <Plus />
-                    <p className="font-bold">{t("account.addresses.addNew")}</p>
-                  </button>
-                </div>
-                {errors.address_id && (
-                  <p className="text-red-500 text-xs mt-2">
-                    {t(errors.address_id.message as any)}
-                  </p>
-                )}
-              </section>
-
-              {/* Delivery Methods */}
-              <section className="bg-[#F8F8F8] mt-10 py-10 px-6 rounded-md">
-                <h2 className="text-[#818181] font-bold mb-10">
-                  {t("checkout.deliveryMethods")}
-                </h2>
-                <div className="flex flex-wrap items-center text-[#666] gap-4">
-                  {deliveryMethods?.map((el, index) => (
-                    <button
-                      type="button"
-                      className={`bg-white cursor-pointer hover:border-(--main-color) hover:bg-(--main-more-light-color)! border text-start p-4 w-full text-sm font-bold flex items-center gap-6 rounded-md transition-colors ${
-                        selectedDeliveryMethodId === el.id
-                          ? "border-(--main-color) bg-(--main-more-light-color)!"
-                          : "border-white"
-                      }`}
-                      key={index}
-                      onClick={() => setValue("delivery_method_id", el.id)}
-                    >
-                      <div>
-                        <p>{RenderElementLocale("name", locale, el)}</p>
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <div
+                        className={`p-2 rounded-lg shrink-0 transition-colors duration-200 ${
+                          selectedAddressId === el.id
+                            ? "bg-[var(--main-color)] text-white"
+                            : "bg-neutral-200 text-neutral-500"
+                        }`}
+                      >
+                        <Home size={14} />
                       </div>
-                    </button>
-                  ))}
-                </div>
-              </section>
-
-              {/* Payment Methods */}
-              <section className="bg-[#F8F8F8] mt-10 py-10 px-6 rounded-md">
-                <h2 className="text-[#818181] font-bold mb-10">
-                  {t("checkout.paymentMethods")}
-                </h2>
-                <div className="flex flex-wrap items-center text-[#666] gap-4">
-                  {paymentMethods?.map((el, index) => (
-                    <button
-                      type="button"
-                      className={`bg-white cursor-pointer border text-start p-4 w-full text-sm font-bold flex items-center gap-6 rounded-md hover:border-(--main-color) hover:bg-(--main-more-light-color)! transition-colors ${
-                        selectedPaymentMethodId === el.id
-                          ? "border-(--main-color) bg-(--main-more-light-color)!"
-                          : "border-white"
-                      }`}
-                      key={index}
-                      onClick={() => setValue("payment_method_id", el.id)}
-                    >
-                      <div>
-                        <p>{RenderElementLocale("name", locale, el)}</p>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-neutral-700 truncate">{el.name}</p>
+                        <p className="text-xs text-neutral-400 truncate">{el.value}</p>
                       </div>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            </div>
+                    </div>
+                    {selectedAddressId === el.id && (
+                      <CheckCircle2 size={16} className="shrink-0" style={{ color: "var(--main-color)" }} />
+                    )}
+                  </SelectCard>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={handleAddNewAddress}
+                  className="w-full mt-1 h-12 border-2 border-dashed border-neutral-200 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold text-neutral-400 hover:border-[var(--main-color)] hover:text-[var(--main-color)] hover:bg-[var(--main-more-light-color)] transition-all duration-200 cursor-pointer"
+                >
+                  <Plus size={16} />
+                  {t("account.addresses.addNew")}
+                </button>
+              </div>
+
+              {errors.address_id && (
+                <p className="text-red-500 text-xs mt-3 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
+                  {t(errors.address_id.message as any)}
+                </p>
+              )}
+            </Section>
+
+            <Section step={3} icon={<Truck size={13} />} title={t("checkout.deliveryMethods")}>
+              <div className="flex flex-col gap-2">
+                {deliveryMethods?.map((el, index) => (
+                  <SelectCard
+                    key={index}
+                    selected={selectedDeliveryMethodId === el.id}
+                    onClick={() => setValue("delivery_method_id", el.id)}
+                  >
+                    <div className="flex items-center gap-3 flex-1">
+                      <div
+                        className={`p-2 rounded-lg shrink-0 transition-colors duration-200 ${
+                          selectedDeliveryMethodId === el.id
+                            ? "bg-[var(--main-color)] text-white"
+                            : "bg-neutral-200 text-neutral-500"
+                        }`}
+                      >
+                        <Truck size={14} />
+                      </div>
+                      <span className="text-sm font-semibold text-neutral-700">
+                        {RenderElementLocale("name", locale, el)}
+                      </span>
+                    </div>
+                    {selectedDeliveryMethodId === el.id && (
+                      <CheckCircle2 size={16} className="shrink-0" style={{ color: "var(--main-color)" }} />
+                    )}
+                  </SelectCard>
+                ))}
+              </div>
+            </Section>
+
+            <Section step={4} icon={<CreditCard size={13} />} title={t("checkout.paymentMethods")}>
+              <div className="flex flex-col gap-2">
+                {paymentMethods?.map((el, index) => (
+                  <SelectCard
+                    key={index}
+                    selected={selectedPaymentMethodId === el.id}
+                    onClick={() => setValue("payment_method_id", el.id)}
+                  >
+                    <div className="flex items-center gap-3 flex-1">
+                      <div
+                        className={`p-2 rounded-lg shrink-0 transition-colors duration-200 ${
+                          selectedPaymentMethodId === el.id
+                            ? "bg-[var(--main-color)] text-white"
+                            : "bg-neutral-200 text-neutral-500"
+                        }`}
+                      >
+                        <CreditCard size={14} />
+                      </div>
+                      <span className="text-sm font-semibold text-neutral-700">
+                        {RenderElementLocale("name", locale, el)}
+                      </span>
+                    </div>
+                    {selectedPaymentMethodId === el.id && (
+                      <CheckCircle2 size={16} className="shrink-0" style={{ color: "var(--main-color)" }} />
+                    )}
+                  </SelectCard>
+                ))}
+              </div>
+            </Section>
           </div>
 
-          <AddressDialog
-            open={isDialogOpen}
-            onOpenChange={setIsDialogOpen}
-            mode={dialogMode}
-          />
-
-          {/* Order Summary */}
+          <AddressDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} mode={dialogMode} />
           <div className="lg:col-span-1">
-            <div className="sticky top-4">
-              {/* Promo Code */}
-              <div className="mb-2 border rounded-lg p-5 bg-white shadow-sm">
+            <div className="sticky top-4 flex flex-col gap-3">
+
+              {/* Promo code card */}
+              <div className="bg-white border border-neutral-100 rounded-2xl p-5 shadow-sm">
                 <div className="relative">
                   <Input
                     type="text"
                     {...register("promo_code")}
-                    className="w-full bg-white pe-10"
+                    className={`w-full pe-9 ${inputCls}`}
                     placeholder={t("checkout.promoCode.placeholder")}
                   />
                   {calculationsMutation.isPending && (
-                    <div className="absolute end-3 top-1/2 -translate-y-1/2">
-                      <Spinner size={18} />
+                    <div className="absolute end-3 top-1/2 -translate-y-1/2 text-neutral-400">
+                      <Spinner size={16} />
                     </div>
                   )}
+                  {!calculationsMutation.isPending &&
+                    calculationsMutation.isSuccess &&
+                    promoCode &&
+                    calculatedDiscount > 0 && (
+                      <div className="absolute end-3 top-1/2 -translate-y-1/2 text-green-500">
+                        <CheckCircle2 size={16} />
+                      </div>
+                    )}
                 </div>
+
                 {!calculationsMutation.isPending &&
                   calculationsMutation.isSuccess &&
                   promoCode &&
                   calculatedDiscount > 0 && (
-                    <p className="text-green-600 text-xs mt-2">
-                      ✓ {t("checkout.promoCode.valid")}
+                    <p className="text-green-600 text-xs mt-2 flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-green-500 shrink-0" />
+                      {t("checkout.promoCode.valid")}
                     </p>
                   )}
                 {!calculationsMutation.isPending &&
                   calculationsMutation.isError &&
                   promoCode && (
-                    <p className="text-red-500 text-xs mt-2">
+                    <p className="text-red-500 text-xs mt-2 flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
                       {t("checkout.promoCode.invalid")}
                     </p>
                   )}
               </div>
 
-              {/* Summary */}
-              <div className="border rounded-lg p-5 relative shadow-sm">
-                <div
-                  className={`absolute ${calculationsMutation.isPending ? "" : "hidden"} w-full h-full bg-black rounded-lg top-0 left-0 opacity-30`}
-                ></div>
-                <div
-                  className={`absolute opacity-100 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 ${calculationsMutation.isPending ? "" : "hidden"}`}
-                >
-                  <Spinner size={40} />
-                </div>
-
-                <h2 className="text-lg font-semibold text-gray-800 mb-4">
+              {/* Order summary card */}
+              <div className="bg-white border border-neutral-100 rounded-2xl p-5 shadow-sm">
+                <h2 className="text-xs font-bold tracking-widest uppercase text-neutral-500 mb-5">
                   {t("cart.summary")}
                 </h2>
 
-                <div className="space-y-3 mb-4">
+                <div className="space-y-3 mb-5">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">{t("cart.subtotal")}</span>
-                    <span className="font-semibold text-black flex gap-1 items-end">
-                      <span>{calculatedSubtotal}</span>
-                      <CurrencySVG size={16} color="black" />
+                    <span className="text-neutral-400">{t("cart.subtotal")}</span>
+                    <span className="font-semibold text-neutral-700 flex items-center gap-1">
+                      {calculationsMutation.isPending ? (
+                        <Spinner size={14} />
+                      ) : (
+                        <>
+                          <span>{calculatedSubtotal}</span>
+                          <CurrencySVG size={13} color="main" />
+                        </>
+                      )}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">{t("cart.shipping")}</span>
-                    <span className="font-semibold text-black flex gap-1 items-end">
-                      <span>{calculatedShipping}</span>
-                      <CurrencySVG size={16} color="black" />
+                    <span className="text-neutral-400">{t("cart.shipping")}</span>
+                    <span className="font-semibold text-neutral-700 flex items-center gap-1">
+                      {calculationsMutation.isPending ? (
+                        <Spinner size={14} />
+                      ) : (
+                        <>
+                          <span>{calculatedShipping}</span>
+                          <CurrencySVG size={13} color="main" />
+                        </>
+                      )}
                     </span>
                   </div>
 
+                  {/* Discount */}
                   {calculatedDiscount > 0 && (
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-600">
-                        {t("cart.discount")}
-                      </span>
-                      <span className="font-semibold text-green-600 flex gap-1 items-end">
-                        <span>-{calculatedDiscount.toFixed()}</span>
-                        <CurrencySVG size={16} color="green" />
+                      <span className="text-neutral-400">{t("cart.discount")}</span>
+                      <span className="font-semibold text-green-600 flex items-center gap-1">
+                        {calculationsMutation.isPending ? (
+                          <Spinner size={14} />
+                        ) : (
+                          <>
+                            <span>-{calculatedDiscount.toFixed()}</span>
+                            <CurrencySVG size={13} color="main" />
+                          </>
+                        )}
                       </span>
                     </div>
                   )}
 
-                  <div className="border-t pt-3">
+                  {/* Total */}
+                  <div className="border-t border-neutral-100 pt-4">
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-gray-800">
-                        {t("cart.total")}
-                      </span>
-                      <span className="text-lg font-bold text-black flex gap-1 items-end">
-                        <span>{calculatedTotal.toFixed()}</span>
-                        <CurrencySVG size={24} color="black" />
+                      <span className="font-bold text-neutral-800 text-sm">{t("cart.total")}</span>
+                      <span className="text-xl font-black text-neutral-900 flex items-center gap-1">
+                        {calculationsMutation.isPending ? (
+                          <Spinner size={20} />
+                        ) : (
+                          <>
+                            <span>{calculatedTotal.toFixed()}</span>
+                            <CurrencySVG size={18} color="main" />
+                          </>
+                        )}
                       </span>
                     </div>
                   </div>
                 </div>
 
+                {/* Submit button */}
                 <Button
                   type="submit"
-                  className="w-full h-12 disabled:cursor-not-allowed"
-                  disabled={makeOrderMutation.isPending}
+                  disabled={makeOrderMutation.isPending || calculationsMutation.isPending}
+                  className="w-full h-12 rounded-xl font-bold tracking-wide text-sm transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60"
+                  style={{ background: "var(--main-color)" }}
                 >
-                  {makeOrderMutation.isPending ? (
-                    <Spinner />
-                  ) : (
-                    t("checkout.payment")
-                  )}
+                  {makeOrderMutation.isPending ? <Spinner size={20} /> : t("checkout.payment")}
                 </Button>
               </div>
+
             </div>
           </div>
         </div>

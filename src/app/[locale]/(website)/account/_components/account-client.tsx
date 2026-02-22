@@ -9,7 +9,7 @@ import useAxios from "@/hooks/use-axios";
 import { useLocale } from "@/hooks/use-locale";
 import { getTranslator } from "@/lib/i18n";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Home, Plus } from "lucide-react";
+import { Home, Pen, Plus } from "lucide-react";
 import Skeleton from "react-loading-skeleton";
 import { useState, useEffect } from "react";
 import AddressDialog from "@/components/address-dialog";
@@ -19,14 +19,14 @@ import { useCurrentUser } from "@/lib/queries/useCurrentUser";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ProfileFormValues, profileSchema } from "@/lib/schemas/profile.schema";
-import { updateProfilePatch } from "@/lib/apis/authClient";
+import { updateProfilePatch, updatePhoneOtp } from "@/lib/apis/authClient";
 import { toast } from "sonner";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import Spinner from "@/components/spinner";
 import Link from "next/link";
+import UpdatePhoneDialog from "./update-phone-dialog";
 
 export default function AccountClient() {
-  const code = process.env.NEXT_PUBLIC_CODE;
   const locale = useLocale();
   const { t } = getTranslator(locale);
   const Axios = useAxios();
@@ -35,6 +35,7 @@ export default function AccountClient() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
   const [selectedAddress, setSelectedAddress] = useState<any>(null);
+  const [isPhoneDialogOpen, setIsPhoneDialogOpen] = useState(false);
 
   const { data: user, isLoading: isLoadingUser } = useCurrentUser();
 
@@ -80,6 +81,16 @@ export default function AccountClient() {
     },
   });
 
+  const phoneOtpMutation = useMutation({
+    mutationFn: () => updatePhoneOtp(Axios),
+    onSuccess: () => {
+      setIsPhoneDialogOpen(true);
+    },
+    onError: () => {
+      toast.error(t("error"));
+    },
+  });
+
   const onSubmit = (values: ProfileFormValues) => {
     mutation.mutate(values);
   };
@@ -96,6 +107,10 @@ export default function AccountClient() {
     setIsDialogOpen(true);
   };
 
+  const handleEditPhone = () => {
+    phoneOtpMutation.mutate();
+  };
+
   return (
     <>
       <SpecialBreadCrumb locale={locale} />
@@ -106,7 +121,10 @@ export default function AccountClient() {
       ) : !user ? (
         <div className="flex gap-2 items-center">
           <p className="text-[#666]">{t("loginplease")}</p>
-          <Link href={`/login?redirect=/account`} className="text-(--main-color) hover:underline">
+          <Link
+            href={`/login?redirect=/account`}
+            className="text-(--main-color) hover:underline"
+          >
             {t("login.title")}
           </Link>
         </div>
@@ -130,19 +148,35 @@ export default function AccountClient() {
                   >
                     {t("account.info.phone")}
                   </label>
-                  <div className="relative">
-                    <Input
-                      type="number"
-                      inputMode="numeric"
-                      disabled={true}
-                      className="w-full bg-white pe-20 text-[#666]"
-                      placeholder={t("login.phonePlaceholder")}
-                      value={user?.phone || ""}
-                    />
-                    <div className="absolute end-4 top-1/2 -translate-y-1/2">
-                      <div className="flex gap-2 items-center">
-                        <Flag_AR size={20} />
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Input
+                        type="number"
+                        inputMode="numeric"
+                        disabled={true}
+                        className="w-full bg-white pe-20 text-[#666]"
+                        placeholder={t("login.phonePlaceholder")}
+                        value={user?.phone || ""}
+                      />
+                      <div className="absolute end-4 top-1/2 -translate-y-1/2">
+                        <div className="flex gap-2 items-center">
+                          <Flag_AR size={20} />
+                        </div>
                       </div>
+                    </div>
+                    <div>
+                      <button
+                        type="button"
+                        onClick={handleEditPhone}
+                        disabled={phoneOtpMutation.isPending}
+                        className="px-4 h-full rounded-sm cursor-pointer duration-300 hover:bg-(--main-hover-color) bg-(--main-color) text-white disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        {phoneOtpMutation.isPending ? (
+                          <Spinner />
+                        ) : (
+                          <Pen size={18} />
+                        )}
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -234,6 +268,12 @@ export default function AccountClient() {
         onOpenChange={setIsDialogOpen}
         mode={dialogMode}
         address={selectedAddress}
+      />
+
+      <UpdatePhoneDialog
+        open={isPhoneDialogOpen}
+        onOpenChange={setIsPhoneDialogOpen}
+        currentPhone={user?.phone || ""}
       />
     </>
   );

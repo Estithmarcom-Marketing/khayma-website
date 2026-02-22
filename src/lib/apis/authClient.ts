@@ -33,3 +33,21 @@ export async function updateProfilePatch(axiosInstance: AxiosInstance, values: a
 export async function logout(axiosInstance: AxiosInstance) {
   return await axiosInstance.post("/auth/logout")
 }
+
+export async function updatePhoneOtp(axiosInstance: AxiosInstance) {
+  return await axiosInstance.post("/profile/phone/otp")
+}
+
+export async function verifyOtpAndNewPhone(
+  axiosInstance: AxiosInstance,
+  values: { otp_code: string; new_phone: string },
+): Promise<void> {
+  return await axiosInstance.post("/profile/phone/verify", values)
+}
+
+export async function updatePhone(
+  axiosInstance: AxiosInstance,
+  values: { otp_code: string; new_phone: string },
+): Promise<void> {
+  return await axiosInstance.patch("/profile/phone", values)
+}

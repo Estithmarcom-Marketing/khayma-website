@@ -276,6 +276,8 @@
   "checkout.summary.promocodeOffer": "Promocode discount",
   "checkout.summary.discountTotal": "Total discount",
   "checkout.summary.tax": "Tax",
+  "checkout.success": "Order placed successfully",
+  "checkout.success.description": "Your order has been placed successfully. You will receive a confirmation email shortly.",
   "notifications": "Notifications",
   "markAllRead": "Mark all as read",
   "noNotifications": "No notifications yet",

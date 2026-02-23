@@ -42,6 +42,7 @@ export default function UpdatePhoneDialog({
   const { t } = getTranslator(locale);
   const Axios = useAxios();
   const queryClient = useQueryClient();
+  const code = process.env.NEXT_PUBLIC_CODE
 
   const {
     register: registerStep1,
@@ -164,6 +165,7 @@ export default function UpdatePhoneDialog({
                 />
                 <div className="absolute end-4 top-1/2 -translate-y-1/2">
                   <div className="flex gap-2 items-center">
+                    <span className="font-bold text-sm text-[#666]">+{code}</span>
                     <Flag_AR size={20} />
                   </div>
                 </div>

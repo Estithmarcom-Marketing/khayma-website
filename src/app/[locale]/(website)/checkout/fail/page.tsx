@@ -14,7 +14,7 @@ export default async function CheckoutFailPage({
 
   return (
     <div className="container">
-      <CheckoutFailClient orderId={orderId} />
+      <CheckoutFailClient />
     </div>
   );
 }

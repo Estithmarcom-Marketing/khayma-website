@@ -278,6 +278,8 @@
   "checkout.summary.tax": "الضريبة",
   "checkout.success": "تم تقديم طلبك بنجاح",
   "checkout.success.description": "تم تقديم طلبك بنجاح. ستتلقى رسالة تأكيد عبر البريد الإلكتروني قريبًا.",
+  "checkout.fail": "فشل في تقديم الطلب",
+  "checkout.failed.description": "لم يتم تقديم طلبك. يرجى المحاولة لاحقًا.",
   "notifications": "الإشعارات",
   "markAllRead": "وضع علامة مقروء على الكل",
   "noNotifications": "لا توجد إشعارات حتى الآن",

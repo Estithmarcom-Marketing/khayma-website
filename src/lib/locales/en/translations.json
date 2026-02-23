@@ -278,6 +278,8 @@
   "checkout.summary.tax": "Tax",
   "checkout.success": "Order placed successfully",
   "checkout.success.description": "Your order has been placed successfully. You will receive a confirmation email shortly.",
+  "checkout.fail": "Failed to place order",
+  "checkout.failed.description": "Your order could not be placed. Please try again later.",
   "notifications": "Notifications",
   "markAllRead": "Mark all as read",
   "noNotifications": "No notifications yet",

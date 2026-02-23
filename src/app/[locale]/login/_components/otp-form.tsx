@@ -88,6 +88,7 @@ export default function OtpForm({ phone, onBack }: OtpFormProps) {
           expires: 7,
           secure: process.env.NODE_ENV === "production",
           sameSite: "strict",
+          path: "/",
         });
       }
 
@@ -99,7 +100,7 @@ export default function OtpForm({ phone, onBack }: OtpFormProps) {
           quantity: item.quantity,
         }));
 
-        await mergeCartMutation.mutate({ items: cartItemsToMerge });
+        await mergeCartMutation.mutateAsync({ items: cartItemsToMerge });
       }
 
       if (redirect) {

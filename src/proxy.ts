@@ -51,7 +51,7 @@ export async function proxy(request: NextRequest) {
       } catch (error: any) {
         const url = request.nextUrl.clone();
         url.pathname = `/${locale}/login`;
-        url.searchParams.set("redirect", "/account");
+        url.searchParams.set("redirect", `/${locale}/account`);
         const response = NextResponse.redirect(url);
         // response.cookies.delete({
         //   name: "access_token",
@@ -67,7 +67,7 @@ export async function proxy(request: NextRequest) {
       } catch (error: any) {
         const url = request.nextUrl.clone();
         url.pathname = `/${locale}/login`;
-        url.searchParams.set("redirect", "/orders");
+        url.searchParams.set("redirect", `/${locale}/orders`);
         const response = NextResponse.redirect(url);
         // response.cookies.delete({
         //   name: "access_token",
@@ -83,7 +83,7 @@ export async function proxy(request: NextRequest) {
       } catch (error: any) {
         const url = request.nextUrl.clone();
         url.pathname = `/${locale}/login`;
-        url.searchParams.set("redirect", "/wishlist");
+        url.searchParams.set("redirect", `/${locale}/wishlist`);
         const response = NextResponse.redirect(url);
         // response.cookies.delete({
         //   name: "access_token",
@@ -106,7 +106,7 @@ export async function proxy(request: NextRequest) {
       } catch (error: any) {
         const url = request.nextUrl.clone();
         url.pathname = `/${locale}/login`;
-        url.searchParams.set("redirect", "/checkout");
+        url.searchParams.set("redirect", `/${locale}/checkout`);
         const response = NextResponse.redirect(url);
         // response.cookies.delete({
         //   name: "access_token",

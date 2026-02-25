@@ -4,10 +4,18 @@ export interface DeliveryMethodType {
   name_en: string;
 }
 
+export interface PaymentGatewayType {
+  id: number;
+  name_ar: string;
+  name_en: string;
+  gateway: string;
+}
+
 export interface PaymentMethodsType {
   id: number;
   name_ar: string;
   name_en: string;
+  payment_gateway: PaymentGatewayType[]
 }
 
 export interface CalculationsType {

@@ -6,6 +6,7 @@ export const checkoutSchema = z.object({
   address_id: z.number().min(1, "checkout.address.required"),
   delivery_method_id: z.number(),
   payment_method_id: z.number(),
+  // gateway: z.string(),
   promo_code: z.string().optional(),
 });
 

@@ -90,12 +90,6 @@ export default function Cart({
     removeFromCart(id, variation_id, t("cart.itemRemoved"));
   };
 
-  useEffect(() => {
-    if (isCartOpen && cartItems.length === 0) {
-      setIsCartOpen(false);
-    }
-  }, [cartItems.length, isCartOpen, setIsCartOpen]);
-
   return (
     <aside
       className={`fixed top-0 end-0 h-full w-90 max-w-[90vw] bg-white shadow-xl z-50 flex flex-col transition-transform duration-500 ease-out ${

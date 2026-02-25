@@ -103,7 +103,7 @@ export function useCartOperations(
       console.log(cart?.length);
       console.log(pathWithoutLocale);
       if (cart?.length === 0 && pathWithoutLocale === "checkout") {
-        router.replace("/");
+        window.location.href = `/`;
       }
 
       setDeletingItemId(null);

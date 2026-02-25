@@ -11,6 +11,7 @@ import { useCartStore } from "@/store/cart";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
 import { useUserCart } from "@/lib/queries/useUserCart";
 import { queryKeys } from "@/lib/queries/queryKeys";
+import { usePathname, useRouter } from "next/navigation";
 
 type CartItemData = {
   id: number;
@@ -53,6 +54,8 @@ export function useCartOperations(
 ): UseCartOperationsReturn {
   const Axios = useAxios();
   const queryClient = useQueryClient();
+  const pathname = usePathname();
+  const router = useRouter();
   const [updatingItemId, setUpdatingItemId] = useState<number | null>(null);
   const [deletingItemId, setDeletingItemId] = useState<number | null>(null);
 
@@ -62,10 +65,7 @@ export function useCartOperations(
   const removeItem = useCartStore((state) => state.removeItem);
 
   const { data: user, isLoading: isLoadingUser } = useCurrentUser();
-  const {
-    data: cart,
-    isLoading: isLoadingCart,
-  } = useUserCart();
+  const { data: cart, isLoading: isLoadingCart } = useUserCart();
 
   const addCartMutation = useMutation({
     mutationFn: (values: {
@@ -94,10 +94,21 @@ export function useCartOperations(
 
   const deleteCartMutation = useMutation({
     mutationFn: (id: number) => deleteCartItem(Axios, id),
+
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
+      const segments = pathname.split("/").filter(Boolean);
+      const pathWithoutLocale = segments.slice(1).join("/");
+      const cart = queryClient.getQueryData<any[]>(queryKeys.cart());
+      console.log(cart?.length);
+      console.log(pathWithoutLocale);
+      if (cart?.length === 0 && pathWithoutLocale === "checkout") {
+        router.replace("/");
+      }
+
       setDeletingItemId(null);
     },
+
     onError: () => {
       toast.error(t("error"));
       setDeletingItemId(null);

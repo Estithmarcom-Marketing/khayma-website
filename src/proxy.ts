@@ -93,7 +93,7 @@ export async function proxy(request: NextRequest) {
       }
     }
 
-    if (pathWithoutLocale.startsWith("/checkout")) {
+    if (pathWithoutLocale === "/checkout") {
       try {
         await getProfileServer();
         const cart = await getCartServer();

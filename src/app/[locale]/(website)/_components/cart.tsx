@@ -11,7 +11,7 @@ import { CartItemType } from "@/lib/types/cart";
 import { Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useCartOperations } from "@/hooks/use-cart-operations";
 import CurrencySVG from "@/components/currencySVG";
 
@@ -89,6 +89,12 @@ export default function Cart({
   const handleRemove = (id: number, variation_id: number) => {
     removeFromCart(id, variation_id, t("cart.itemRemoved"));
   };
+
+  useEffect(() => {
+    if (isCartOpen && cartItems.length === 0) {
+      setIsCartOpen(false);
+    }
+  }, [cartItems.length, isCartOpen, setIsCartOpen]);
 
   return (
     <aside

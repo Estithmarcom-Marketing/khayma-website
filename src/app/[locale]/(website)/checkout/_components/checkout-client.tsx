@@ -34,6 +34,20 @@ import { queryKeys } from "@/lib/queries/queryKeys";
 import CurrencySVG from "@/components/currencySVG";
 import { useRouter } from "next/navigation";
 
+export interface PaymentGatewayType {
+  id: number;
+  name_ar: string;
+  name_en: string;
+  gateway: string;
+}
+
+export interface PaymentMethodsType {
+  id: number;
+  name_ar: string;
+  name_en: string;
+  payment_gateway: PaymentGatewayType[];
+}
+
 function Skeleton({ className = "" }: { className?: string }) {
   return (
     <div className={`rounded-xl bg-neutral-100 animate-pulse ${className}`} />
@@ -162,6 +176,7 @@ export default function CheckoutClient() {
   const Axios = useAxios();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
+  const [selectedGateway, setSelectedGateway] = useState<string>("");
   const queryClient = useQueryClient();
   const router = useRouter();
   const promoDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -184,7 +199,7 @@ export default function CheckoutClient() {
       retry: false,
     });
 
-  const { data: paymentMethods, isLoading: isLoadingpaymentMethods } = useQuery(
+  const { data: paymentMethods, isLoading: isLoadingpaymentMethods } = useQuery<PaymentMethodsType[]>(
     {
       queryKey: ["paymentMethods"],
       queryFn: () => getPaymentsMethods(Axios),
@@ -210,6 +225,7 @@ export default function CheckoutClient() {
       address_id: 0,
       delivery_method_id: 0,
       payment_method_id: 0,
+      gateway: "",
       promo_code: "",
     },
   });
@@ -219,12 +235,29 @@ export default function CheckoutClient() {
   const selectedPaymentMethodId = watch("payment_method_id");
   const promoCode = watch("promo_code");
 
+  const selectedPaymentMethod = useMemo(
+    () => paymentMethods?.find((m) => m.id === selectedPaymentMethodId),
+    [paymentMethods, selectedPaymentMethodId],
+  );
+
+  useEffect(() => {
+    if (selectedPaymentMethod && selectedPaymentMethod.payment_gateway.length > 0) {
+      const firstGateway = selectedPaymentMethod.payment_gateway[0].gateway;
+      setSelectedGateway(firstGateway);
+      setValue("gateway", firstGateway);
+    } else {
+      setSelectedGateway("");
+      setValue("gateway", "");
+    }
+  }, [selectedPaymentMethodId]);
+
   useEffect(() => {
     if (user) {
       reset({
         address_id: 0,
         delivery_method_id: 0,
         payment_method_id: 0,
+        gateway: "",
         promo_code: "",
       });
     }
@@ -279,12 +312,7 @@ export default function CheckoutClient() {
   }, [promoCode]);
 
   const makeOrderMutation = useMutation({
-    mutationFn: (values: {
-      address_id: number;
-      delivery_method_id: number;
-      payment_method_id: number;
-      promo_code?: string | undefined;
-    }) => makeOrder(Axios, values),
+    mutationFn: (values: CheckoutFormData) => makeOrder(Axios, values),
     onSuccess: (res: any) => {
       toast.success(t("checkout.successfully"));
       queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
@@ -474,37 +502,71 @@ export default function CheckoutClient() {
             <Section step={4} icon={<CreditCard size={13} />} title={t("checkout.paymentMethods")}>
               <div className="flex flex-col gap-2">
                 {paymentMethods?.map((el, index) => (
-                  <SelectCard
-                    key={index}
-                    selected={selectedPaymentMethodId === el.id}
-                    onClick={() => setValue("payment_method_id", el.id)}
-                  >
-                    <div className="flex items-center gap-3 flex-1">
-                      <div
-                        className={`p-2 rounded-lg shrink-0 transition-colors duration-200 ${
-                          selectedPaymentMethodId === el.id
-                            ? "bg-[var(--main-color)] text-white"
-                            : "bg-neutral-200 text-neutral-500"
-                        }`}
-                      >
-                        <CreditCard size={14} />
+                  <div key={index} className="flex flex-col gap-2">
+                    <SelectCard
+                      selected={selectedPaymentMethodId === el.id}
+                      onClick={() => setValue("payment_method_id", el.id)}
+                    >
+                      <div className="flex items-center gap-3 flex-1">
+                        <div
+                          className={`p-2 rounded-lg shrink-0 transition-colors duration-200 ${
+                            selectedPaymentMethodId === el.id
+                              ? "bg-[var(--main-color)] text-white"
+                              : "bg-neutral-200 text-neutral-500"
+                          }`}
+                        >
+                          <CreditCard size={14} />
+                        </div>
+                        <span className="text-sm font-semibold text-neutral-700">
+                          {RenderElementLocale("name", locale, el)}
+                        </span>
                       </div>
-                      <span className="text-sm font-semibold text-neutral-700">
-                        {RenderElementLocale("name", locale, el)}
-                      </span>
-                    </div>
-                    {selectedPaymentMethodId === el.id && (
-                      <CheckCircle2 size={16} className="shrink-0" style={{ color: "var(--main-color)" }} />
+                      {selectedPaymentMethodId === el.id && (
+                        <CheckCircle2 size={16} className="shrink-0" style={{ color: "var(--main-color)" }} />
+                      )}
+                    </SelectCard>
+
+                    {selectedPaymentMethodId === el.id && el.payment_gateway.length > 0 && (
+                      <div className="ms-4 flex flex-col gap-2">
+                        {el.payment_gateway.map((gw) => (
+                          <SelectCard
+                            key={gw.id}
+                            selected={selectedGateway === gw.gateway}
+                            onClick={() => {
+                              setSelectedGateway(gw.gateway);
+                              setValue("gateway", gw.gateway);
+                            }}
+                          >
+                            <div className="flex items-center gap-3 flex-1">
+                              <div
+                                className={`p-2 rounded-lg shrink-0 transition-colors duration-200 ${
+                                  selectedGateway === gw.gateway
+                                    ? "bg-[var(--main-color)] text-white"
+                                    : "bg-neutral-200 text-neutral-500"
+                                }`}
+                              >
+                                <CreditCard size={14} />
+                              </div>
+                              <span className="text-sm font-semibold text-neutral-700">
+                                {RenderElementLocale("name", locale, gw)}
+                              </span>
+                            </div>
+                            {selectedGateway === gw.gateway && (
+                              <CheckCircle2 size={16} className="shrink-0" style={{ color: "var(--main-color)" }} />
+                            )}
+                          </SelectCard>
+                        ))}
+                      </div>
                     )}
-                  </SelectCard>
+                  </div>
                 ))}
               </div>
             </Section>
           </div>
 
           <AddressDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} mode={dialogMode} />
-          <div className="lg:col-span-1">
-            <div className="sticky top-4 flex flex-col gap-3">
+          <div className="lg:col-span-1 sticky top-25">
+            <div className="flex flex-col gap-3">
 
               {/* Promo code card */}
               <div className="bg-white border border-neutral-100 rounded-2xl p-5 shadow-sm">
@@ -596,7 +658,7 @@ export default function CheckoutClient() {
                           <Spinner size={14} />
                         ) : (
                           <>
-                            <span>-{calculatedDiscount.toFixed()}</span>
+                            <span>-{calculatedPromocodeDiscount.toFixed()}</span>
                             <CurrencySVG size={13} color="main" />
                           </>
                         )}
@@ -612,7 +674,7 @@ export default function CheckoutClient() {
                           <Spinner size={14} />
                         ) : (
                           <>
-                            <span>-{calculatedDiscount.toFixed()}</span>
+                            <span>-{calculatedTotalDiscount.toFixed()}</span>
                             <CurrencySVG size={13} color="main" />
                           </>
                         )}

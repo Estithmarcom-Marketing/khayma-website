@@ -14,6 +14,17 @@ export default function CheckoutSuccessClient({ orderId }: { orderId: string | n
   const [countdown, setCountdown] = useState(5);
 
   useEffect(() => {
+    window.history.pushState(null, "", window.location.href);
+
+    const handlePopState = () => {
+      router.replace("/");
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  useEffect(() => {
     if (countdown === 0) {
       router.replace(`/orders/${orderId}`);
       return;

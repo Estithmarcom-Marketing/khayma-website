@@ -317,7 +317,7 @@ export default function CheckoutClient() {
       toast.success(t("checkout.successfully"));
       queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications() });
-      router.replace(`/orders/${res.data.data.order.id}`);
+      router.replace(res.data.data.redirect_url);
     },
     onError: (err: any) => {
       toast.error(err.response?.data?.message || t("error"));

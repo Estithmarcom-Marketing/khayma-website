@@ -2,6 +2,7 @@ export interface DeliveryMethodType {
   id: number;
   name_ar: string;
   name_en: string;
+  has_shipping_cost: 0 | 1;
 }
 
 export interface PaymentGatewayType {

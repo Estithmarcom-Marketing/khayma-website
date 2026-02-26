@@ -24,29 +24,51 @@ export default function PakistanBanners() {
 
   return (
     <>
-      <Link href={`/`} className="w-full mb-2 block aspect-[3.5/1] relative">
-        <Image
-          src={banners?.middle_top[0].banners[0].url as any}
-          alt={RenderElementLocale("title", locale, banners?.middle_top[0])}
-          fill
-          className="w-full h-auto mb-2"
-        />
-      </Link>
+      <div className="w-full mb-2 bg-gray-100 block aspect-[3.5/1] relative">
+        {banners?.middle_top && (
+          <Link href={`/`}>
+            <Image
+              src={banners?.middle_top[0].banners[0].url as any}
+              alt={RenderElementLocale("title", locale, banners?.middle_top[0])}
+              fill
+              className="w-full h-auto mb-2"
+            />
+          </Link>
+        )}
+      </div>
       <div className="flex flex-col sm:flex-row gap-2">
-        <Link href={`/`} className="sm:w-[calc(50%-4px)] aspect-3/2 relative block">
-          <Image
-            src={banners?.middle_right[0].banners[0].url as any}
-            alt={RenderElementLocale("title", locale, banners?.middle_right[0])}
-            fill
-          />
-        </Link>
-        <Link href={`/`} className="sm:w-[calc(50%-4px)] aspect-3/2 relative block">
-          <Image
-            src={banners?.middle_left[0].banners[0].url as any}
-            alt={RenderElementLocale("title", locale, banners?.middle_left[0])}
-            fill
-          />
-        </Link>
+        <div className="sm:w-[calc(50%-4px)] bg-gray-100 aspect-3/2 relative block">
+          {banners?.middle_right && (
+            <Link href={`/`}>
+              <Image
+                src={banners?.middle_right[0].banners[0].url as any}
+                alt={RenderElementLocale(
+                  "title",
+                  locale,
+                  banners?.middle_right[0],
+                )}
+                fill
+              />
+            </Link>
+          )}
+        </div>
+        <div className="sm:w-[calc(50%-4px)] bg-gray-100 aspect-3/2 relative block">
+          {banners?.middle_left && (
+            <Link
+              href={`/`}
+            >
+              <Image
+                src={banners?.middle_left[0].banners[0].url as any}
+                alt={RenderElementLocale(
+                  "title",
+                  locale,
+                  banners?.middle_left[0],
+                )}
+                fill
+              />
+            </Link>
+          )}
+        </div>
       </div>
     </>
   );

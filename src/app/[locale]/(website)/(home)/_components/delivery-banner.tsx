@@ -21,13 +21,17 @@ export default function DeliveryBanner() {
   });
 
   return (
-    <Link href={`/`} className="w-full block relative aspect-3/1">
-      <Image
-        src={banners?.bottom[0].banners[0].url as any}
-        alt={RenderElementLocale("title", locale, banners?.bottom[0])}
-        className="w-full h-auto"
-        fill
-      />
-    </Link>
+    <div className="w-full block bg-gray-100 relative aspect-3/1">
+      {banners?.bottom && (
+        <Link href={`/`}>
+          <Image
+            src={banners?.bottom[0].banners[0].url as any}
+            alt={RenderElementLocale("title", locale, banners?.bottom[0])}
+            className="w-full h-auto"
+            fill
+          />
+        </Link>
+      )}
+    </div>
   );
 }

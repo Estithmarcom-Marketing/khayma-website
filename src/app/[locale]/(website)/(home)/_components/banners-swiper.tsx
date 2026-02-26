@@ -41,9 +41,9 @@ export default function BannersSwiper() {
           slidesPerView="auto"
           pagination={{ clickable: true }}
           autoplay={{ delay: 5000, disableOnInteraction: false }}
-          className="w-full max-w-250"
+          className="w-full bg-gray-100 max-w-250"
         >
-          {banners?.top_right[0].banners.map((el) => (
+          {banners?.top_right && banners?.top_right[0].banners.map((el) => (
             <SwiperSlide key={el.id} className="h-full">
               <Link
                 href={banners.top_right[0].redirect_url}
@@ -59,10 +59,10 @@ export default function BannersSwiper() {
             </SwiperSlide>
           ))}
         </Swiper>
-        <div className="w-full aspect-square max-h-250 flex justify-center md:w-[50%]!">
-          <Link href="/shop" className="relative w-full max-w-250">
+        <div className="w-full aspect-square max-h-250 bg-gray-100 flex justify-center md:w-[50%]!">
+          {banners?.top_left && <Link href="/shop" className="relative w-full max-w-250">
             <Image src={banners?.top_left[0].banners[0].url as any} fill alt={t("swiper.img2")} />
-          </Link>
+          </Link>}
         </div>
       </div>
     </>

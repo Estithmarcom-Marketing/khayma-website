@@ -83,7 +83,7 @@ function NotificationRow({
         href={href}
         onClick={onClick}
         dir={locale === "ar" ? "rtl" : "ltr"}
-        className={`flex items-start gap-3 px-4 py-3 rounded-xl transition-all duration-150 hover:bg-neutral-50 group ${
+        className={`flex items-start gap-3 px-4 py-3 transition-all duration-150 hover:bg-neutral-50 group ${
           !notification.is_read ? "bg-[var(--main-more-light-color)]" : ""
         }`}
       >

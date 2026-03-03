@@ -1,6 +1,6 @@
 import { getSingleOrderServer } from "@/lib/apis/order";
 import SingleOrderClient from "./_components/single-order-client";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Metadata } from "next";
 import { getTranslator, Locale } from "@/lib/i18n";
 import { QueryClient } from "@tanstack/react-query";
@@ -49,7 +49,7 @@ export default async function SingleOrderPage({
   });
 
   if (!order) {
-    redirect(`/`);
+    notFound()
   }
   return (
     <div className="container">

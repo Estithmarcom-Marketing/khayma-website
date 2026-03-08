@@ -22,7 +22,7 @@ export default function DeliveryBanner() {
 
   return (
     <div className="w-full block bg-gray-100 relative aspect-3/1">
-      {banners?.bottom && (
+      {banners?.bottom[0]?.banners[0]?.url && (
         <Link href={`/`}>
           <Image
             src={banners?.bottom[0].banners[0].url as any}

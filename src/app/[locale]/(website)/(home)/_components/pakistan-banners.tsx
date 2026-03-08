@@ -25,7 +25,7 @@ export default function PakistanBanners() {
   return (
     <>
       <div className="w-full mb-2 bg-gray-100 block aspect-[3.5/1] relative">
-        {banners?.middle_top && (
+        {banners?.middle_top[0]?.banners[0]?.url && (
           <Link href={`/`}>
             <Image
               src={banners?.middle_top[0].banners[0].url as any}
@@ -38,7 +38,7 @@ export default function PakistanBanners() {
       </div>
       <div className="flex flex-col sm:flex-row gap-2">
         <div className="sm:w-[calc(50%-4px)] bg-gray-100 aspect-3/2 relative block">
-          {banners?.middle_right && (
+          {banners?.middle_right[0]?.banners[0]?.url && (
             <Link href={`/`}>
               <Image
                 src={banners?.middle_right[0].banners[0].url as any}
@@ -53,7 +53,7 @@ export default function PakistanBanners() {
           )}
         </div>
         <div className="sm:w-[calc(50%-4px)] bg-gray-100 aspect-3/2 relative block">
-          {banners?.middle_left && (
+          {banners?.middle_left[0]?.banners[0]?.url && (
             <Link
               href={`/`}
             >

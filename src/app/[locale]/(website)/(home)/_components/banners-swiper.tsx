@@ -26,7 +26,7 @@ import { RenderElementLocale } from "@/helper/render-element-locale";
 export default function BannersSwiper() {
   const locale = useLocale();
   const { t } = getTranslator(locale);
-  const Axios = useAxios()
+  const Axios = useAxios();
 
   const { data: banners } = useQuery({
     queryKey: ["banners"],
@@ -43,26 +43,40 @@ export default function BannersSwiper() {
           autoplay={{ delay: 5000, disableOnInteraction: false }}
           className="w-full bg-gray-100 max-w-250"
         >
-          {banners?.top_right && banners?.top_right[0].banners.map((el) => (
-            <SwiperSlide key={el.id} className="h-full">
-              <Link
-                href={banners.top_right[0].redirect_url}
-                className="relative block h-full w-full aspect-video"
-              >
-                <Image
-                  src={el.url}
-                  fill
-                  className="object-cover"
-                  alt={RenderElementLocale("title", locale, banners?.top_right[0])}
-                />
-              </Link>
-            </SwiperSlide>
-          ))}
+          {banners?.top_right &&
+            banners?.top_right[0].banners.map((el) => (
+              <SwiperSlide key={el.id} className="h-full">
+                <Link
+                  href={banners.top_right[0].redirect_url}
+                  className="relative block h-full w-full aspect-video"
+                >
+                  <Image
+                    src={el.url}
+                    fill
+                    className="object-cover"
+                    alt={RenderElementLocale(
+                      "title",
+                      locale,
+                      banners?.top_right[0],
+                    )}
+                  />
+                </Link>
+              </SwiperSlide>
+            ))}
         </Swiper>
         <div className="w-full aspect-square max-h-250 bg-gray-100 flex justify-center md:w-[50%]!">
-          {banners?.top_left[0]?.banners[0]?.url && <Link href="/shop" className="relative w-full max-w-250">
-            <Image src={banners?.top_left[0].banners[0].url as any} fill alt={t("swiper.img2")} />
-          </Link>}
+          {banners?.top_left[0]?.banners[0]?.url && (
+            <Link
+              href={banners.top_left[0].redirect_url}
+              className="relative w-full max-w-250"
+            >
+              <Image
+                src={banners?.top_left[0].banners[0].url as any}
+                fill
+                alt={t("swiper.img2")}
+              />
+            </Link>
+          )}
         </div>
       </div>
     </>

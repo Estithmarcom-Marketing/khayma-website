@@ -1,6 +1,7 @@
 import { AxiosInstance } from "axios";
 import { OrderItemType, OrderRes } from "../types/order";
 import { ReceiptType } from "../types/receipt";
+import { RePayFormData } from "../schemas/repay.schema";
 
 export async function getOrders(
   axiosInstance: AxiosInstance,
@@ -47,6 +48,14 @@ export async function makeReorder(
   id: string,
 ): Promise<void> {
   return await axiosInstance.post(`/orders/${id}/reorder`)
+}
+
+export async function makeRepay(
+  axiosInstance: AxiosInstance,
+  values: RePayFormData,
+  id: string
+): Promise<void> {
+  return await axiosInstance.post(`/orders/${id}/repay`, values)
 }
 
 export async function cancelOrder(

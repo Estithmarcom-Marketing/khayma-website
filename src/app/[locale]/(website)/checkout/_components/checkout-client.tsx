@@ -44,6 +44,7 @@ import CheckoutSkeleton from "./checkout-skeleton";
 import SelectCard from "./select-card";
 import Section from "./section";
 import { PaymentMethodsType } from "@/lib/types/checkout";
+import PaymentMethodSelector from "@/components/select-payment-component";
 
 export default function CheckoutClient() {
   const locale = useLocale();
@@ -51,7 +52,6 @@ export default function CheckoutClient() {
   const Axios = useAxios();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
-  const [selectedGateway, setSelectedGateway] = useState<string>("");
   const queryClient = useQueryClient();
   const router = useRouter();
   const promoDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -74,14 +74,13 @@ export default function CheckoutClient() {
       retry: false,
     });
 
-  const { data: paymentMethods, isLoading: isLoadingpaymentMethods } = useQuery<
-    PaymentMethodsType[]
-  >({
-    queryKey: ["paymentMethods"],
-    queryFn: () => getPaymentsMethods(Axios),
-    staleTime: 5 * 60 * 1000,
-    retry: false,
-  });
+  const { data: paymentMethods, isLoading: isLoadingpaymentMethods } =
+    useQuery<PaymentMethodsType[]>({
+      queryKey: ["paymentMethods"],
+      queryFn: () => getPaymentsMethods(Axios),
+      staleTime: 5 * 60 * 1000,
+      retry: false,
+    });
 
   const calculationsMutation = useMutation({
     mutationFn: (data: CheckoutFormData) => getCalculations(Axios, data),
@@ -112,6 +111,7 @@ export default function CheckoutClient() {
   const selectedAddressId = watch("address_id");
   const selectedDeliveryMethodId = watch("delivery_method_id");
   const selectedPaymentMethodId = watch("payment_method_id");
+  const selectedGateway = watch("gateway");
   const promoCode = watch("promo_code");
 
   const selectedDeliveryMethod = useMemo(
@@ -120,25 +120,7 @@ export default function CheckoutClient() {
   );
   const requiresAddress = selectedDeliveryMethod?.has_shipping_cost !== 0;
 
-  const selectedPaymentMethod = useMemo(
-    () => paymentMethods?.find((m) => m.id === selectedPaymentMethodId),
-    [paymentMethods, selectedPaymentMethodId],
-  );
-
-  useEffect(() => {
-    if (
-      selectedPaymentMethod &&
-      selectedPaymentMethod.payment_gateway.length > 0
-    ) {
-      const firstGateway = selectedPaymentMethod.payment_gateway[0].gateway;
-      setSelectedGateway(firstGateway);
-      setValue("gateway", firstGateway);
-    } else {
-      setSelectedGateway("");
-      setValue("gateway", "");
-    }
-  }, [selectedPaymentMethodId]);
-
+  // ─── Initialise form defaults once user is loaded ──────────────────────────
   useEffect(() => {
     if (user) {
       reset({
@@ -153,17 +135,18 @@ export default function CheckoutClient() {
     }
   }, [user, reset]);
 
+  // ─── Auto-select first address ─────────────────────────────────────────────
   useEffect(() => {
     if (addresses && addresses.length > 0 && selectedAddressId === 0) {
       setValue("address_id", addresses[0].id);
     }
   }, [addresses, selectedAddressId, setValue]);
+
   useEffect(() => {
-    if (selectedAddressId !== 0) {
-      clearErrors("address_id");
-    }
+    if (selectedAddressId !== 0) clearErrors("address_id");
   }, [selectedAddressId]);
 
+  // ─── Auto-select first delivery method ────────────────────────────────────
   useEffect(() => {
     if (
       deliveryMethods &&
@@ -174,6 +157,7 @@ export default function CheckoutClient() {
     }
   }, [deliveryMethods, selectedDeliveryMethodId, setValue]);
 
+  // ─── Auto-select first payment method ─────────────────────────────────────
   useEffect(() => {
     if (
       paymentMethods &&
@@ -184,6 +168,7 @@ export default function CheckoutClient() {
     }
   }, [paymentMethods, selectedPaymentMethodId, setValue]);
 
+  // ─── Calculations trigger ──────────────────────────────────────────────────
   const triggerCalculations = useCallback(
     (
       addressId: number,
@@ -211,7 +196,12 @@ export default function CheckoutClient() {
     [deliveryMethods],
   );
 
-  const prevSelectionsRef = useRef({ addressId: 0, deliveryId: 0, paymentId: 0 });
+  const prevSelectionsRef = useRef({
+    addressId: 0,
+    deliveryId: 0,
+    paymentId: 0,
+  });
+
   useEffect(() => {
     const prev = prevSelectionsRef.current;
     const changed =
@@ -293,11 +283,6 @@ export default function CheckoutClient() {
   ) {
     return <CheckoutSkeleton />;
   }
-
-  const handleAddNewAddress = () => {
-    setDialogMode("create");
-    setIsDialogOpen(true);
-  };
 
   const calculatedPriceBefore = calculationsMutation.data?.price_before_offer;
   const calculatedSubtotal =
@@ -476,7 +461,10 @@ export default function CheckoutClient() {
 
                   <button
                     type="button"
-                    onClick={handleAddNewAddress}
+                    onClick={() => {
+                      setDialogMode("create");
+                      setIsDialogOpen(true);
+                    }}
                     className="w-full mt-1 h-12 border-2 border-dashed border-neutral-200 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold text-neutral-400 hover:border-[var(--main-color)] hover:text-[var(--main-color)] hover:bg-[var(--main-more-light-color)] transition-all duration-200 cursor-pointer"
                   >
                     <Plus size={16} />
@@ -498,76 +486,15 @@ export default function CheckoutClient() {
               icon={<CreditCard size={13} />}
               title={t("checkout.paymentMethods")}
             >
-              <div className="flex flex-col gap-2">
-                {paymentMethods?.map((el, index) => (
-                  <div key={index} className="flex flex-col gap-2">
-                    <SelectCard
-                      selected={selectedPaymentMethodId === el.id}
-                      onClick={() => setValue("payment_method_id", el.id)}
-                    >
-                      <div className="flex items-center gap-3 flex-1">
-                        <div
-                          className={`p-2 rounded-lg shrink-0 transition-colors duration-200 ${
-                            selectedPaymentMethodId === el.id
-                              ? "bg-[var(--main-color)] text-white"
-                              : "bg-neutral-200 text-neutral-500"
-                          }`}
-                        >
-                          <CreditCard size={14} />
-                        </div>
-                        <span className="text-sm font-semibold text-neutral-700">
-                          {RenderElementLocale("name", locale, el)}
-                        </span>
-                      </div>
-                      {selectedPaymentMethodId === el.id && (
-                        <CheckCircle2
-                          size={16}
-                          className="shrink-0"
-                          style={{ color: "var(--main-color)" }}
-                        />
-                      )}
-                    </SelectCard>
-
-                    {selectedPaymentMethodId === el.id &&
-                      el.payment_gateway.length > 0 && (
-                        <div className="ms-4 flex flex-col gap-2">
-                          {el.payment_gateway.map((gw) => (
-                            <SelectCard
-                              key={gw.id}
-                              selected={selectedGateway === gw.gateway}
-                              onClick={() => {
-                                setSelectedGateway(gw.gateway);
-                                setValue("gateway", gw.gateway);
-                              }}
-                            >
-                              <div className="flex items-center gap-3 flex-1">
-                                <div
-                                  className={`p-2 rounded-lg shrink-0 transition-colors duration-200 ${
-                                    selectedGateway === gw.gateway
-                                      ? "bg-[var(--main-color)] text-white"
-                                      : "bg-neutral-200 text-neutral-500"
-                                  }`}
-                                >
-                                  <CreditCard size={14} />
-                                </div>
-                                <span className="text-sm font-semibold text-neutral-700">
-                                  {RenderElementLocale("name", locale, gw)}
-                                </span>
-                              </div>
-                              {selectedGateway === gw.gateway && (
-                                <CheckCircle2
-                                  size={16}
-                                  className="shrink-0"
-                                  style={{ color: "var(--main-color)" }}
-                                />
-                              )}
-                            </SelectCard>
-                          ))}
-                        </div>
-                      )}
-                  </div>
-                ))}
-              </div>
+              <PaymentMethodSelector
+                paymentMethods={paymentMethods ?? []}
+                selectedPaymentMethodId={selectedPaymentMethodId}
+                selectedGateway={selectedGateway}
+                onPaymentMethodChange={(id) =>
+                  setValue("payment_method_id", id)
+                }
+                onGatewayChange={(gateway) => setValue("gateway", gateway)}
+              />
             </Section>
           </div>
 
@@ -576,8 +503,10 @@ export default function CheckoutClient() {
             onOpenChange={setIsDialogOpen}
             mode={dialogMode}
           />
+
           <div className="lg:col-span-1 sticky top-25">
             <div className="flex flex-col gap-3">
+
               {/* Promo code card */}
               <div className="bg-white border border-neutral-100 rounded-2xl p-5 shadow-sm">
                 <div className="relative">
@@ -628,126 +557,77 @@ export default function CheckoutClient() {
                 </h2>
 
                 <div className="space-y-3 mb-5">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-neutral-400">
-                      {t("checkout.summary.priceBefore")}
-                    </span>
-                    <span className="font-semibold text-neutral-700 flex items-center gap-1">
-                      {calculationsMutation.isPending ? (
-                        <Spinner size={14} />
-                      ) : (
-                        <>
-                          <span>{calculatedPriceBefore}</span>
-                          <CurrencySVG size={13} color="main" />
-                        </>
-                      )}
-                    </span>
-                  </div>
+                  {/* Price before */}
+                  <SummaryRow
+                    label={t("checkout.summary.priceBefore")}
+                    isPending={calculationsMutation.isPending}
+                  >
+                    <span>{calculatedPriceBefore}</span>
+                    <CurrencySVG size={13} color="main" />
+                  </SummaryRow>
 
-                  {/* Discount */}
+                  {/* Offer discount */}
                   {calculatedDiscount > 0 && (
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-neutral-400">
-                        {t("cart.discount")}
-                      </span>
-                      <span className="font-semibold text-green-600 flex items-center gap-1">
-                        {calculationsMutation.isPending ? (
-                          <Spinner size={14} />
-                        ) : (
-                          <>
-                            <span>-{calculatedDiscount.toFixed()}</span>
-                            <CurrencySVG size={13} color="main" />
-                          </>
-                        )}
-                      </span>
-                    </div>
+                    <SummaryRow
+                      label={t("cart.discount")}
+                      isPending={calculationsMutation.isPending}
+                      green
+                    >
+                      <span>-{calculatedDiscount.toFixed()}</span>
+                      <CurrencySVG size={13} color="main" />
+                    </SummaryRow>
                   )}
 
+                  {/* Promo code discount */}
                   {calculatedPromocodeDiscount > 0 && (
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-neutral-400">
-                        {t("checkout.summary.promocodeOffer")}
-                      </span>
-                      <span className="font-semibold text-green-600 flex items-center gap-1">
-                        {calculationsMutation.isPending ? (
-                          <Spinner size={14} />
-                        ) : (
-                          <>
-                            <span>
-                              -{calculatedPromocodeDiscount.toFixed()}
-                            </span>
-                            <CurrencySVG size={13} color="main" />
-                          </>
-                        )}
-                      </span>
-                    </div>
+                    <SummaryRow
+                      label={t("checkout.summary.promocodeOffer")}
+                      isPending={calculationsMutation.isPending}
+                      green
+                    >
+                      <span>-{calculatedPromocodeDiscount.toFixed()}</span>
+                      <CurrencySVG size={13} color="main" />
+                    </SummaryRow>
                   )}
 
+                  {/* Total discount (only if different from offer discount) */}
                   {calculatedTotalDiscount !== calculatedDiscount && (
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-neutral-400">
-                        {t("checkout.summary.discountTotal")}
-                      </span>
-                      <span className="font-semibold text-green-600 flex items-center gap-1">
-                        {calculationsMutation.isPending ? (
-                          <Spinner size={14} />
-                        ) : (
-                          <>
-                            <span>-{calculatedTotalDiscount.toFixed()}</span>
-                            <CurrencySVG size={13} color="main" />
-                          </>
-                        )}
-                      </span>
-                    </div>
+                    <SummaryRow
+                      label={t("checkout.summary.discountTotal")}
+                      isPending={calculationsMutation.isPending}
+                      green
+                    >
+                      <span>-{calculatedTotalDiscount.toFixed()}</span>
+                      <CurrencySVG size={13} color="main" />
+                    </SummaryRow>
                   )}
 
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-neutral-400">
-                      {t("cart.subtotal")}
-                    </span>
-                    <span className="font-semibold text-neutral-700 flex items-center gap-1">
-                      {calculationsMutation.isPending ? (
-                        <Spinner size={14} />
-                      ) : (
-                        <>
-                          <span>{calculatedSubtotal}</span>
-                          <CurrencySVG size={13} color="main" />
-                        </>
-                      )}
-                    </span>
-                  </div>
+                  {/* Subtotal */}
+                  <SummaryRow
+                    label={t("cart.subtotal")}
+                    isPending={calculationsMutation.isPending}
+                  >
+                    <span>{calculatedSubtotal}</span>
+                    <CurrencySVG size={13} color="main" />
+                  </SummaryRow>
 
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-neutral-400">
-                      {t("cart.shipping")}
-                    </span>
-                    <span className="font-semibold text-neutral-700 flex items-center gap-1">
-                      {calculationsMutation.isPending ? (
-                        <Spinner size={14} />
-                      ) : (
-                        <>
-                          <span>{calculatedShipping}</span>
-                          <CurrencySVG size={13} color="main" />
-                        </>
-                      )}
-                    </span>
-                  </div>
+                  {/* Shipping */}
+                  <SummaryRow
+                    label={t("cart.shipping")}
+                    isPending={calculationsMutation.isPending}
+                  >
+                    <span>{calculatedShipping}</span>
+                    <CurrencySVG size={13} color="main" />
+                  </SummaryRow>
 
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-neutral-400">
-                      {t("checkout.summary.tax")}
-                    </span>
-                    <span className="font-semibold text-neutral-700 flex items-center gap-1">
-                      {calculationsMutation.isPending ? (
-                        <Spinner size={14} />
-                      ) : (
-                        <>
-                          <span>{calculatedTax}</span>
-                          <CurrencySVG size={13} color="main" />
-                        </>
-                      )}
-                    </span>
-                  </div>
+                  {/* Tax */}
+                  <SummaryRow
+                    label={t("checkout.summary.tax")}
+                    isPending={calculationsMutation.isPending}
+                  >
+                    <span>{calculatedTax}</span>
+                    <CurrencySVG size={13} color="main" />
+                  </SummaryRow>
 
                   {/* Total */}
                   <div className="border-t border-neutral-100 pt-4">
@@ -790,6 +670,32 @@ export default function CheckoutClient() {
           </div>
         </div>
       </form>
+    </div>
+  );
+}
+
+// ─── Small helper: one summary row ──────────────────────────────────────────
+function SummaryRow({
+  label,
+  isPending,
+  green = false,
+  children,
+}: {
+  label: string;
+  isPending: boolean;
+  green?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between text-sm">
+      <span className="text-neutral-400">{label}</span>
+      <span
+        className={`font-semibold flex items-center gap-1 ${
+          green ? "text-green-600" : "text-neutral-700"
+        }`}
+      >
+        {isPending ? <Spinner size={14} /> : children}
+      </span>
     </div>
   );
 }

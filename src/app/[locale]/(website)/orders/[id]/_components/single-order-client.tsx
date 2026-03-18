@@ -30,18 +30,22 @@ import { getSingleOrder } from "@/lib/apis/orderClient";
 import { useParams } from "next/navigation";
 import useAxios from "@/hooks/use-axios";
 
-export default function SingleOrderClient({ serverOrder }: { serverOrder: OrderItemType }) {
+export default function SingleOrderClient({
+  serverOrder,
+}: {
+  serverOrder: OrderItemType;
+}) {
   const locale = useLocale();
   const isRTL = locale === "ar";
-  const { id } = useParams()
-  const Axios = useAxios()
+  const { id } = useParams();
+  const Axios = useAxios();
   const { t } = getTranslator(locale);
   const [showAllItems, setShowAllItems] = useState(false);
 
   const { data: order } = useQuery({
     queryKey: ["order", id],
     queryFn: () => getSingleOrder(Axios, id),
-    initialData: serverOrder
+    initialData: serverOrder,
   });
   const displayedItems = showAllItems ? order.items : order.items.slice(0, 4);
   const hasMoreItems = order.items.length > 4;
@@ -49,9 +53,14 @@ export default function SingleOrderClient({ serverOrder }: { serverOrder: OrderI
   return (
     <div className="container mx-auto px-4 py-8">
       <SpecialBreadCrumb locale={locale} />
-      <div className="flex justify-between gap-2 flex-col md:flex-row mb-2">
+      <div className="flex justify-between gap-2 flex-col lg:flex-row mb-2">
         <SpecialHeader size="large" title={t("order.title")} />
-        <OrderActions created={order.created_at} id={order.id} isCanceled={order.status === "canceled"} />
+        <OrderActions
+          status={order.status}
+          created={order.created_at}
+          id={order.id}
+          isCanceled={order.status === "canceled"}
+        />
       </div>
 
       <div className="border rounded-lg p-6 mb-6 bg-white shadow-sm">
@@ -122,7 +131,11 @@ export default function SingleOrderClient({ serverOrder }: { serverOrder: OrderI
                             <div className="gap-2 flex items-center text-center">
                               <span
                                 className="font-medium inline-block w-4 h-4 rounded-full"
-                                aria-label={RenderElementLocale("name", locale, item.color)}
+                                aria-label={RenderElementLocale(
+                                  "name",
+                                  locale,
+                                  item.color,
+                                )}
                                 style={{ backgroundColor: item.color.code }}
                               ></span>
                               <span className="text-gray-400">|</span>
@@ -141,7 +154,7 @@ export default function SingleOrderClient({ serverOrder }: { serverOrder: OrderI
                       <td className="py-4 px-2 text-center">
                         <div className="flex items-center justify-center gap-1">
                           <span className="font-medium">
-                            {(item.price).toLocaleString()}
+                            {item.price.toLocaleString()}
                           </span>
                           <CurrencySVG color="black" size={18} />
                         </div>
@@ -241,6 +254,89 @@ export default function SingleOrderClient({ serverOrder }: { serverOrder: OrderI
               </div>
             </div>
           </div>
+          <div className="border rounded-lg p-6 bg-white shadow-sm">
+            <h2 className="text-xl font-bold mb-4">
+              {t("orders.payment.history_title")}
+            </h2>
+
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-(--main-more-light-color)">
+                  <tr className="border-b">
+                    <th className="text-start py-3 px-2 text-sm font-semibold text-gray-600 uppercase">
+                      {t("orders.payment.history_gateway")}
+                    </th>
+                    <th className="text-center py-3 px-2 text-sm font-semibold text-gray-600 uppercase">
+                      {t("orders.payment.history_amount")}
+                    </th>
+                    <th className="text-end py-3 px-2 text-sm font-semibold text-gray-600 uppercase">
+                      {t("orders.payment.history_status")}
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {order.payment.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={3}
+                        className="py-8 text-center text-sm text-gray-400"
+                      >
+                        {isRTL ? "لا توجد مدفوعات" : "No payment records found"}
+                      </td>
+                    </tr>
+                  ) : (
+                    order.payment.map((payment, index) => (
+                      <tr key={index} className="border-b last:border-b-0">
+                        <td className="py-4 px-2">
+                          <div className="flex items-center gap-2">
+                            <CreditCard className="w-4 h-4 text-gray-400 shrink-0" />
+                            <span className="text-sm font-medium">
+                              {payment.gateway
+                                ? payment.gateway
+                                : isRTL
+                                  ? "الدفع عند الاستلام"
+                                  : "Cash on Delivery"}
+                            </span>
+                          </div>
+                        </td>
+
+                        <td className="py-4 px-2 text-center">
+                          <div className="flex items-center justify-center gap-1">
+                            <span className="font-medium">
+                              {Number(payment.amount).toLocaleString()}
+                            </span>
+                            <CurrencySVG color="black" size={18} />
+                          </div>
+                        </td>
+
+                        <td className="py-4 px-2 text-end">
+                          {payment.status === "completed" ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">
+                              <span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block" />
+                              {t("orders.payment.completed")}
+                            </span>
+                          ) : payment.status === "failed" ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-600">
+                              <span className="w-1.5 h-1.5 rounded-full bg-red-400 inline-block" />
+                              {t("orders.payment.failed")}
+                            </span>
+                          ) : (
+                            payment.status === "pending" && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-600">
+                                <span className="w-1.5 h-1.5 rounded-full bg-yellow-400 inline-block" />
+                                {t("orders.payment.pending")}
+                              </span>
+                            )
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
         <div className="lg:col-span-1 space-y-6">
@@ -330,7 +426,11 @@ export default function SingleOrderClient({ serverOrder }: { serverOrder: OrderI
                     {t("checkout.promoCode")}
                   </p>
                   <p className="text-sm font-mono break-all">
-                    {order.promo_code ? order.promo_code : isRTL ? "لا يوجد" : "Not found"}
+                    {order.promo_code
+                      ? order.promo_code
+                      : isRTL
+                        ? "لا يوجد"
+                        : "Not found"}
                   </p>
                 </div>
               </div>

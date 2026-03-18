@@ -360,5 +360,18 @@
   "tent-detailing.uploadHint": "PNG, JPG up to 10MB",
   "tent-detailing.submit": "Submit Request",
   "tent-detailing.submitting": "Submitting...",
-  "tent-detailing.successful": "Your request sent successfully"
+  "tent-detailing.successful": "Your request sent successfully",
+  "orders.payment.history_title": "Payment History",
+  "orders.payment.history_gateway": "Gateway",
+  "orders.payment.history_amount": "Amount",
+  "orders.payment.history_status": "Status",
+  "orders.payment.completed": "Paid",
+  "orders.payment.failed": "Failed",
+  "orders.payment.pending": "Pending",
+  "orders.repay": "Repay",
+  "orders.repay_dialog.title": "Repay Order",
+  "orders.repay_dialog.description": "Please select a payment method to complete your payment.",
+  "orders.repay_dialog.no": "Cancel",
+  "orders.repay_dialog.yes": "Pay Now",
+  "orders.repay.successful": "Payment completed successfully"
 }

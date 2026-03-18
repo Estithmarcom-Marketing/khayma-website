@@ -360,5 +360,18 @@
   "tent-detailing.uploadHint": "PNG، JPG حتى 10 ميجابايت",
   "tent-detailing.submit": "إرسال الطلب",
   "tent-detailing.submitting": "جاري الإرسال...",
-  "tent-detailing.successful": "تم ارسال الطلب بنجاح"
+  "tent-detailing.successful": "تم ارسال الطلب بنجاح",
+  "orders.payment.history_title": "سجل المدفوعات",
+  "orders.payment.history_gateway": "بوابة الدفع",
+  "orders.payment.history_amount": "المبلغ",
+  "orders.payment.history_status": "الحالة",
+  "orders.payment.completed": "مدفوع",
+  "orders.payment.failed": "فشل",
+  "orders.payment.pending": "معلق",
+  "orders.repay": "اعادة دفع",
+  "orders.repay_dialog.title": "إعادة الدفع",
+  "orders.repay_dialog.description": "يرجى اختيار طريقة الدفع لإتمام عملية الدفع.",
+  "orders.repay_dialog.no": "إلغاء",
+  "orders.repay_dialog.yes": "ادفع الآن",
+  "orders.repay.successful": "تمت عملية الدفع بنجاح"
 }

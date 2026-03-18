@@ -31,6 +31,12 @@ export type OrderStatusType =
   | "delivered"
   | "canceled"
 
+export interface OrderPaymentType {
+  amount: string
+  gateway: string | null
+  status: "completed" | "pending" | "failed"
+}
+
 export interface OrderItemType {
   id: string
   subtotal: string
@@ -48,6 +54,7 @@ export interface OrderItemType {
   delivered_at: string | null
   created_at: string
   updated_at: string
+  payment: OrderPaymentType[]
 }
 
 export interface OrderRes {

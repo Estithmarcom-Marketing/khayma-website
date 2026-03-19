@@ -22,7 +22,7 @@ export default function TabbyBanner() {
 
   return (
     <div className="w-full block bg-gray-100 aspect-6/1 relative">
-      {banners?.gif[0]?.banners[0]?.url && (
+      {banners?.gif && banners?.gif[0]?.banners[0]?.url && (
         <Link href={banners.gif[0].redirect_url}>
           <Image
             fill

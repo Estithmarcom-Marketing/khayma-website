@@ -65,7 +65,7 @@ export default function BannersSwiper() {
             ))}
         </Swiper>
         <div className="w-full aspect-square max-h-250 bg-gray-100 flex justify-center md:w-[50%]!">
-          {banners?.top_left[0]?.banners[0]?.url && (
+          {banners?.top_left && banners?.top_left[0]?.banners[0]?.url && (
             <Link
               href={banners.top_left[0].redirect_url}
               className="relative w-full max-w-250"

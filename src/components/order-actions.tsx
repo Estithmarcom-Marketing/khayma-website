@@ -80,6 +80,7 @@ export default function OrderActions({
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.cart() });
       setReorderDialogOpen(false);
+      router.push('/checkout')
     },
     onError: () => {
       toast.error(t("error"));

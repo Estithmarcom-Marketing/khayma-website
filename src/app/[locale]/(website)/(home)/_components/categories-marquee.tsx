@@ -48,19 +48,19 @@ export default function CategoriesMarquee() {
             <MarqueeItem>
               <Link
                 href={`/shop?categories%5B%5D=${category.id}`}
-                className="flex flex-col gap-2 mx-4 items-center"
+                className="flex flex-col gap-2 mx-1 md:mx-3 items-center"
                 key={index}
               >
                 {category.image ? (
-                  <div className="rounded-full overflow-hidden relative bg-(--main-color) gap-2 w-24.5 h-24.5 shadow-sm">
+                  <div className="rounded-full overflow-hidden relative bg-(--main-color) w-20 h-20 md:w-25 md:h-25 shadow-sm">
                     <Image src={category.image} alt={RenderElementLocale("name", locale, category)} fill />
                   </div>
                 ) : (
                   <div className="rounded-full bg-(--main-color) gap-2 px-6 py-6 shadow-sm">
-                    <Tent size={50} className="text-white" />
+                    <Tent className="text-white w-8 h-8 md:w-13 md:h-13" />
                   </div>
                 )}
-                <span className="font-medium text-sm text-[#666]">
+                <span className="font-medium text-xs md:text-sm text-[#666]">
                   {RenderElementLocale("name", locale, category)}
                 </span>
               </Link>

@@ -195,9 +195,9 @@ export default function NotificationMenu({
         align={locale === "ar" ? "start" : "end"}
         className="w-84 mt-3 p-0 rounded-2xl border border-neutral-100 shadow-xl shadow-black/5 overflow-hidden"
       >
-        <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-neutral-100">
-          <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold text-neutral-800">
+        <div className="px-4 pt-4 pb-3 border-b border-neutral-100">
+          <div className="gap-2">
+            <h3 dir={locale === "ar" ? "rtl" : "ltr"} className="text-sm font-bold text-neutral-800">
               {t("notifications") || "Notifications"}
             </h3>
             {unreadCount > 0 && (

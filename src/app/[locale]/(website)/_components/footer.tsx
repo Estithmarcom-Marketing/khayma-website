@@ -256,7 +256,7 @@ export default function Footer() {
                     <li>
                       <Link
                         className="text-[#666] hover:underline"
-                        href="/return-policy"
+                        href="/terms-of-use"
                       >
                         {t("sidebar.terms")}
                       </Link>
@@ -264,7 +264,7 @@ export default function Footer() {
                     <li>
                       <Link
                         className="text-[#666] hover:underline"
-                        href="/return-policy"
+                        href="/help"
                       >
                         {t("sidebar.help")}
                       </Link>
@@ -295,7 +295,7 @@ export default function Footer() {
                   <li>
                     <Link
                       className="text-[#666] hover:underline"
-                      href="/return-policy"
+                      href="/terms-of-use"
                     >
                       {t("sidebar.terms")}
                     </Link>
@@ -303,7 +303,7 @@ export default function Footer() {
                   <li>
                     <Link
                       className="text-[#666] hover:underline"
-                      href="/return-policy"
+                      href="/help"
                     >
                       {t("sidebar.help")}
                     </Link>

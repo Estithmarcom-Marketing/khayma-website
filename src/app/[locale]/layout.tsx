@@ -20,10 +20,7 @@ export async function generateMetadata({
   const name = locale === "ar" ? siteName.ar : siteName.en;
 
   return {
-    title: {
-      default: name,
-      template: `%s | ${name}`,
-    },
+    title: "الخيمة",
     applicationName: name,
     openGraph: {
       siteName: name,

@@ -196,16 +196,16 @@ export default function NotificationMenu({
         className="w-84 mt-3 p-0 rounded-2xl border border-neutral-100 shadow-xl shadow-black/5 overflow-hidden"
       >
         <div className="px-4 pt-4 pb-3 border-b border-neutral-100">
-          <div className="gap-2">
-            <h3 dir={locale === "ar" ? "rtl" : "ltr"} className="text-sm font-bold text-neutral-800">
+          <div dir={locale === "ar" ? "rtl" : "ltr"} className="gap-2 flex justify-between items-center">
+            <h3 className="text-sm font-bold text-neutral-800">
               {t("notifications") || "Notifications"}
             </h3>
             {unreadCount > 0 && (
               <span
-                className="text-[10px] font-bold px-1.5 py-0.5 rounded-full text-white leading-none"
+                className="text-[10px] font-bold min-w-4 min-h-4 px-1.5 rounded-full flex justify-center items-center text-white leading-none"
                 style={{ background: "var(--main-color)" }}
               >
-                {displayCount}
+                {unreadCount}
               </span>
             )}
           </div>

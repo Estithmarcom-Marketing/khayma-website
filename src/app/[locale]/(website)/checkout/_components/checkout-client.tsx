@@ -74,13 +74,14 @@ export default function CheckoutClient() {
       retry: false,
     });
 
-  const { data: paymentMethods, isLoading: isLoadingpaymentMethods } =
-    useQuery<PaymentMethodsType[]>({
-      queryKey: ["paymentMethods"],
-      queryFn: () => getPaymentsMethods(Axios),
-      staleTime: 5 * 60 * 1000,
-      retry: false,
-    });
+  const { data: paymentMethods, isLoading: isLoadingpaymentMethods } = useQuery<
+    PaymentMethodsType[]
+  >({
+    queryKey: ["paymentMethods"],
+    queryFn: () => getPaymentsMethods(Axios),
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  });
 
   const calculationsMutation = useMutation({
     mutationFn: (data: CheckoutFormData) => getCalculations(Axios, data),
@@ -120,7 +121,6 @@ export default function CheckoutClient() {
   );
   const requiresAddress = selectedDeliveryMethod?.has_shipping_cost !== 0;
 
-  // ─── Initialise form defaults once user is loaded ──────────────────────────
   useEffect(() => {
     if (user) {
       reset({
@@ -135,7 +135,6 @@ export default function CheckoutClient() {
     }
   }, [user, reset]);
 
-  // ─── Auto-select first address ─────────────────────────────────────────────
   useEffect(() => {
     if (addresses && addresses.length > 0 && selectedAddressId === 0) {
       setValue("address_id", addresses[0].id);
@@ -146,7 +145,6 @@ export default function CheckoutClient() {
     if (selectedAddressId !== 0) clearErrors("address_id");
   }, [selectedAddressId]);
 
-  // ─── Auto-select first delivery method ────────────────────────────────────
   useEffect(() => {
     if (
       deliveryMethods &&
@@ -157,7 +155,6 @@ export default function CheckoutClient() {
     }
   }, [deliveryMethods, selectedDeliveryMethodId, setValue]);
 
-  // ─── Auto-select first payment method ─────────────────────────────────────
   useEffect(() => {
     if (
       paymentMethods &&
@@ -168,7 +165,6 @@ export default function CheckoutClient() {
     }
   }, [paymentMethods, selectedPaymentMethodId, setValue]);
 
-  // ─── Calculations trigger ──────────────────────────────────────────────────
   const triggerCalculations = useCallback(
     (
       addressId: number,
@@ -284,7 +280,8 @@ export default function CheckoutClient() {
     return <CheckoutSkeleton />;
   }
 
-  const calculatedPriceBefore = calculationsMutation.data?.price_before_offer;
+  const calculatedPriceBefore =
+    calculationsMutation.data?.price_before_offer ?? subtotal;
   const calculatedSubtotal =
     calculationsMutation.data?.subtotal ?? subtotal ?? 0;
   const calculatedShipping = calculationsMutation.data?.shipping ?? 0;
@@ -294,7 +291,7 @@ export default function CheckoutClient() {
     calculationsMutation.data?.discount_of_promo_code ?? 0;
   const calculatedTotalDiscount =
     calculationsMutation.data?.discount_total ?? 0;
-  const calculatedTotal = calculationsMutation.data?.total ?? 0;
+  const calculatedTotal = calculationsMutation.data?.total ?? subtotal;
 
   const inputCls =
     "bg-neutral-50 border-neutral-200 rounded-xl h-11 focus-visible:ring-[var(--main-color)] transition-colors duration-200";
@@ -506,13 +503,21 @@ export default function CheckoutClient() {
 
           <div className="lg:col-span-1 sticky top-25">
             <div className="flex flex-col gap-3">
-
               {/* Promo code card */}
               <div className="bg-white border border-neutral-100 rounded-2xl p-5 shadow-sm">
                 <div className="relative">
                   <Input
                     type="text"
-                    {...register("promo_code")}
+                    {...register("promo_code", {
+                      onChange: () => {
+                        if (
+                          calculationsMutation.isSuccess ||
+                          calculationsMutation.isError
+                        ) {
+                          calculationsMutation.reset();
+                        }
+                      },
+                    })}
                     className={`w-full pe-9 ${inputCls}`}
                     placeholder={t("checkout.promoCode.placeholder")}
                   />
@@ -640,7 +645,7 @@ export default function CheckoutClient() {
                           <Spinner size={20} />
                         ) : (
                           <>
-                            <span>{calculatedTotal.toFixed()}</span>
+                            <span>{calculatedTotal?.toFixed()}</span>
                             <CurrencySVG size={18} color="main" />
                           </>
                         )}

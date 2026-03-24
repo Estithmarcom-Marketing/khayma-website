@@ -143,6 +143,7 @@ export default function AccountClient() {
                     <button
                       type="button"
                       onClick={handleEditPhone}
+                      aria-label={locale === "ar" ? "تعديل رقم الهاتف" : "edit phone number"}
                       disabled={phoneOtpMutation.isPending}
                       className="px-4 h-11 min-w-[52px] rounded-sm flex justify-center items-center cursor-pointer transition-all duration-200 bg-(--main-color) hover:bg-(--main-hover-color) text-white disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
                     >

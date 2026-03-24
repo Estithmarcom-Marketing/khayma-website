@@ -140,9 +140,9 @@ export default function NavBar() {
                         <AvatarImage src={user.image as any} alt={user.name} />
                       </Avatar>
                     ) : (
-                      <div className="text-[#666] p-2 rounded-full bg-[#fafafa]">
+                      <button aria-label={locale === "ar" ? "الملف الشخصي" : "Personal profile"} className="text-[#666] p-2 rounded-full bg-[#fafafa]">
                         <User size={18} />
-                      </div>
+                      </button>
                     )}
                   </DropdownMenuTrigger>
                   <DropdownMenuContent

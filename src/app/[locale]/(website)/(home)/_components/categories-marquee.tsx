@@ -53,7 +53,7 @@ export default function CategoriesMarquee() {
               >
                 {category.image ? (
                   <div className="rounded-full overflow-hidden relative bg-(--main-color) w-20 h-20 md:w-25 md:h-25 shadow-sm">
-                    <Image src={category.image} alt={RenderElementLocale("name", locale, category)} fill />
+                    <Image src={category.image} alt={RenderElementLocale("name", locale, category) + index} fill />
                   </div>
                 ) : (
                   <div className="rounded-full bg-(--main-color) gap-2 px-6 py-6 shadow-sm">

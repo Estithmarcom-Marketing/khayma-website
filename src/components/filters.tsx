@@ -246,6 +246,7 @@ export default function Filters({
                           <div className="flex items-center gap-2 p-1 rounded hover:bg-gray-50 transition-colors">
                             <Checkbox
                               id={`category-${category.id}`}
+                              aria-label={RenderElementLocale("name", locale, category)}
                               checked={selectedCategories.includes(category.id)}
                               onCheckedChange={() =>
                                 handleCategoryToggle(category.id)
@@ -266,6 +267,7 @@ export default function Filters({
                               >
                                 <Checkbox
                                   id={`subcategory-${sub.id}`}
+                                  aria-label={RenderElementLocale("name", locale, sub)}
                                   checked={selectedSubcategories.includes(
                                     sub.id,
                                   )}
@@ -292,6 +294,7 @@ export default function Filters({
                         <Checkbox
                           id={`category-${category.id}`}
                           checked={selectedCategories.includes(category.id)}
+                          aria-label={RenderElementLocale("name", locale, category)}
                           onCheckedChange={() =>
                             handleCategoryToggle(category.id)
                           }
@@ -326,6 +329,7 @@ export default function Filters({
                     >
                       <Checkbox
                         id={`brand-${brand.id}`}
+                        aria-label={RenderElementLocale("name", locale, brand)}
                         checked={selectedBrands.includes(brand.id)}
                         onCheckedChange={() => handleBrandToggle(brand.id)}
                       />

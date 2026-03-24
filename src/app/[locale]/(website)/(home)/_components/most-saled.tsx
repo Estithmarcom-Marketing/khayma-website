@@ -16,10 +16,7 @@ import {
 } from "@/components/ui/carousel";
 import { useEffect, useState } from "react";
 import type { CarouselApi } from "@/components/ui/carousel";
-import {
-  ArrowLeft,
-  ArrowRight,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 export default function MostSaled() {
   const locale = useLocale();
@@ -78,7 +75,9 @@ export default function MostSaled() {
         <SpecialHeader title={t("bestSelling.title")} size="large" />
         <div className="flex justify-between w-full sm:w-fit sm:justify-normal items-center gap-3">
           {products && (
-            <div className={`flex ${isRtl ? "flex-row-reverse" : ""} items-center gap-5`}>
+            <div
+              className={`flex ${isRtl ? "flex-row-reverse" : ""} items-center gap-5`}
+            >
               <button
                 onClick={scrollPrev}
                 disabled={isPrevDisabled}
@@ -89,9 +88,13 @@ export default function MostSaled() {
                 }`}
                 aria-label="Previous products"
               >
-                <ArrowLeft className={`w-6 h-6 transition-colors duration-300 ${
-                  isPrevDisabled ? "text-gray-400" : "text-gray-500 hover:text-black"
-                }`} />
+                <ArrowLeft
+                  className={`w-6 h-6 transition-colors duration-300 ${
+                    isPrevDisabled
+                      ? "text-gray-400"
+                      : "text-gray-500 hover:text-black"
+                  }`}
+                />
               </button>
               <span className="text-border">|</span>
               <button
@@ -104,9 +107,13 @@ export default function MostSaled() {
                 }`}
                 aria-label="Next products"
               >
-                <ArrowRight className={`w-6 h-6 transition-colors duration-300 ${
-                  isNextDisabled ? "text-gray-400" : "text-gray-500 hover:text-black"
-                }`} />
+                <ArrowRight
+                  className={`w-6 h-6 transition-colors duration-300 ${
+                    isNextDisabled
+                      ? "text-gray-400"
+                      : "text-gray-500 hover:text-black"
+                  }`}
+                />
               </button>
             </div>
           )}
@@ -144,14 +151,19 @@ export default function MostSaled() {
             {Array.from({ length: count }).map((_, index) => (
               <button
                 key={index}
-                className={`h-2 rounded-full cursor-pointer transition-all duration-300 ${
-                  index === current
-                    ? "w-8 bg-(--main-color)"
-                    : "w-2 bg-gray-300 hover:bg-gray-400"
-                }`}
                 onClick={() => api?.scrollTo(index)}
                 aria-label={`Go to slide ${index + 1}`}
-              />
+                aria-current={index === current}
+                className="w-4 h-4 flex items-center justify-center cursor-pointer"
+              >
+                <span
+                  className={`rounded-full transition-all duration-300 ${
+                    index === current
+                      ? "w-6 h-2 bg-[var(--main-color)]"
+                      : "w-2 h-2 bg-gray-300 hover:bg-gray-400"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </div>

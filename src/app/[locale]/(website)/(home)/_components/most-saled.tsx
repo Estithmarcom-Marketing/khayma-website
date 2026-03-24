@@ -128,6 +128,7 @@ export default function MostSaled() {
             opts={{
               align: "start",
               loop: false,
+              dragFree: true,
               direction: isRtl ? "rtl" : "ltr",
             }}
             className="w-full"

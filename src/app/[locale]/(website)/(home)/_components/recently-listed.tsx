@@ -128,6 +128,7 @@ export default function RecentlyListed() {
             opts={{
               align: "start",
               loop: false,
+              dragFree: true,
               direction: locale === "ar" ? "rtl" : "ltr",
             }}
             className="w-full"

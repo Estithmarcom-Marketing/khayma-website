@@ -131,6 +131,7 @@ export default function SimilarProducts({
             opts={{
               align: "start",
               loop: false,
+              dragFree: true,
               direction: locale === "ar" ? "rtl" : "ltr",
             }}
             className="w-full"
@@ -153,14 +154,19 @@ export default function SimilarProducts({
             {Array.from({ length: count }).map((_, index) => (
               <button
                 key={index}
-                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                  index === current
-                    ? "w-8 bg-(--main-color)"
-                    : "w-2 bg-gray-300 hover:bg-gray-400"
-                }`}
                 onClick={() => api?.scrollTo(index)}
                 aria-label={`Go to slide ${index + 1}`}
-              />
+                aria-current={index === current}
+                className="w-4 h-4 flex items-center justify-center cursor-pointer"
+              >
+                <span
+                  className={`rounded-full transition-all duration-300 ${
+                    index === current
+                      ? "w-6 h-2 bg-[var(--main-color)]"
+                      : "w-2 h-2 bg-gray-300 hover:bg-gray-400"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         )}

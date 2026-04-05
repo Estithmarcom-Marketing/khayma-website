@@ -1,6 +1,5 @@
 "use client";
 
-import tabbyImg from "@/assets/tabby.png";
 import { RenderElementLocale } from "@/helper/render-element-locale";
 import useAxios from "@/hooks/use-axios";
 import { useLocale } from "@/hooks/use-locale";

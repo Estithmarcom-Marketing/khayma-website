@@ -57,6 +57,7 @@ export default function ShopClient() {
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [salesOnly, setSalesOnly] = useState(false);
+  const [bestselling, setBestselling] = useState(false);
   const [selectedColors, setSelectedColors] = useState<number[]>([]);
 
   const priceRangeRef = useRef(priceRange);
@@ -65,6 +66,7 @@ export default function ShopClient() {
   const selectedBrandsRef = useRef(selectedBrands);
   const ratingRef = useRef(rating);
   const salesOnlyRef = useRef(salesOnly);
+  const bestsellingRef = useRef(bestselling);
   const selectedColorsRef = useRef(selectedColors);
 
   useEffect(() => {
@@ -85,6 +87,9 @@ export default function ShopClient() {
   useEffect(() => {
     salesOnlyRef.current = salesOnly;
   }, [salesOnly]);
+  useEffect(() => {
+    bestsellingRef.current = bestselling;
+  }, [bestselling]);
   useEffect(() => {
     selectedColorsRef.current = selectedColors;
   }, [selectedColors]);
@@ -110,6 +115,7 @@ export default function ShopClient() {
     "search",
     "order_by",
     "sort_by",
+    "best_sellers",
   ] as const;
 
   const baseFilterParams = useMemo(() => {
@@ -174,6 +180,7 @@ export default function ShopClient() {
     const brandsParam = params.get("brands[]");
     const ratingParam = params.get("rating");
     const salesOnlyParam = params.get("has_offer");
+    const bestsellingParam = params.get("best_sellers");
     const colorsParam = params.get("colors[]");
 
     if (minPrice || maxPrice) {
@@ -197,6 +204,10 @@ export default function ShopClient() {
 
     if (salesOnlyParam === "true" || salesOnlyParam === "1") {
       setSalesOnly(true);
+    }
+
+    if (bestsellingParam === "true" || bestsellingParam === "1") {
+      setBestselling(true);
     }
 
     if (colorsParam) {
@@ -336,6 +347,7 @@ export default function ShopClient() {
     const currentSubcategories = selectedSubcategoriesRef.current;
     const currentBrands = selectedBrandsRef.current;
     const currentRating = ratingRef.current;
+    const currentBestselling = bestsellingRef.current;
     const currentSalesOnly = salesOnlyRef.current;
     const currentColors = selectedColorsRef.current;
 
@@ -347,6 +359,7 @@ export default function ShopClient() {
     params.delete("brands[]");
     params.delete("rating");
     params.delete("has_offer");
+    params.delete("best_sellers");
     params.delete("colors[]");
     params.delete("page");
 
@@ -366,6 +379,7 @@ export default function ShopClient() {
 
     if (currentRating > 0) params.append("rating", currentRating.toString());
     if (currentSalesOnly) params.append("has_offer", "1");
+    if (currentBestselling) params.append("best_sellers", "1");
 
     currentColors.forEach((id) => {
       params.append("colors[]", id.toString());
@@ -393,6 +407,8 @@ export default function ShopClient() {
     setHoveredRating,
     salesOnly,
     setSalesOnly,
+    bestselling,
+    setBestselling,
     selectedColors,
     setSelectedColors,
     clearAllFilters,

@@ -117,7 +117,7 @@ export default function MostSaled() {
               </button>
             </div>
           )}
-          <ShowAll link={`/`} />
+          <ShowAll link={`/shop?best_sellers=1`} />
         </div>
       </header>
 

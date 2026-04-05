@@ -40,7 +40,9 @@ interface FiltersProps {
   hoveredRating: number;
   setHoveredRating: (value: number) => void;
   salesOnly: boolean;
+  bestselling: boolean;
   setSalesOnly: (value: boolean) => void;
+  setBestselling: (value: boolean) => void;
   selectedColors: number[];
   setSelectedColors: (value: number[] | ((prev: number[]) => number[])) => void;
   clearAllFilters: () => void;
@@ -67,6 +69,8 @@ export default function Filters({
   setHoveredRating,
   salesOnly,
   setSalesOnly,
+  bestselling,
+  setBestselling,
   selectedColors,
   setSelectedColors,
   clearAllFilters,
@@ -145,10 +149,12 @@ export default function Filters({
   const getActiveFiltersCount = () => {
     let count = 0;
     if (priceRange[0] > 0 || priceRange[1] < 5000) count++;
-    if (selectedCategories.length > 0 || selectedSubcategories.length > 0) count++;
+    if (selectedCategories.length > 0 || selectedSubcategories.length > 0)
+      count++;
     if (selectedBrands.length > 0) count++;
     if (rating > 0) count++;
     if (salesOnly) count++;
+    if (bestselling) count++;
     if (selectedColors.length > 0) count++;
     return count;
   };
@@ -232,7 +238,9 @@ export default function Filters({
                   <span>{t("filters.categories")}</span>
                   <ChevronDown className="h-4 w-4 text-gray-600 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
                 </CollapsibleTrigger>
-                <CollapsibleContent className={`mt-3 space-y-2 ${isDrawer ? "max-h-50" : "max-h-100"} overflow-y-auto`}>
+                <CollapsibleContent
+                  className={`mt-3 space-y-2 ${isDrawer ? "max-h-50" : "max-h-100"} overflow-y-auto`}
+                >
                   {categories.map((category) => {
                     const hasSubcategories =
                       category.children && category.children.length > 0;
@@ -246,7 +254,11 @@ export default function Filters({
                           <div className="flex items-center gap-2 p-1 rounded hover:bg-gray-50 transition-colors">
                             <Checkbox
                               id={`category-${category.id}`}
-                              aria-label={RenderElementLocale("name", locale, category)}
+                              aria-label={RenderElementLocale(
+                                "name",
+                                locale,
+                                category,
+                              )}
                               checked={selectedCategories.includes(category.id)}
                               onCheckedChange={() =>
                                 handleCategoryToggle(category.id)
@@ -267,7 +279,11 @@ export default function Filters({
                               >
                                 <Checkbox
                                   id={`subcategory-${sub.id}`}
-                                  aria-label={RenderElementLocale("name", locale, sub)}
+                                  aria-label={RenderElementLocale(
+                                    "name",
+                                    locale,
+                                    sub,
+                                  )}
                                   checked={selectedSubcategories.includes(
                                     sub.id,
                                   )}
@@ -294,7 +310,11 @@ export default function Filters({
                         <Checkbox
                           id={`category-${category.id}`}
                           checked={selectedCategories.includes(category.id)}
-                          aria-label={RenderElementLocale("name", locale, category)}
+                          aria-label={RenderElementLocale(
+                            "name",
+                            locale,
+                            category,
+                          )}
                           onCheckedChange={() =>
                             handleCategoryToggle(category.id)
                           }
@@ -321,7 +341,9 @@ export default function Filters({
                   <span>{t("filters.brands")}</span>
                   <ChevronDown className="h-4 w-4 text-gray-600 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
                 </CollapsibleTrigger>
-                <CollapsibleContent className={`mt-3 space-y-2 ${isDrawer ? "max-h-50" : "max-h-100"} overflow-y-auto`}>
+                <CollapsibleContent
+                  className={`mt-3 space-y-2 ${isDrawer ? "max-h-50" : "max-h-100"} overflow-y-auto`}
+                >
                   {brands.map((brand) => (
                     <div
                       key={brand.id}
@@ -443,6 +465,23 @@ export default function Filters({
                 className="text-sm font-medium text-gray-700 cursor-pointer flex-1"
               >
                 {t("filters.salesOnly")}
+              </label>
+            </div>
+          </div>
+
+          <div className="border-t pt-6">
+            {/* Bestsellers */}
+            <div className="flex items-center gap-2 p-2 rounded hover:bg-gray-50 transition-colors">
+              <Checkbox
+                id="bestselling"
+                checked={bestselling}
+                onCheckedChange={(checked) => setBestselling(checked as boolean)}
+              />
+              <label
+                htmlFor="bestselling"
+                className="text-sm font-medium text-gray-700 cursor-pointer flex-1"
+              >
+                {t("filters.bestsellers")}
               </label>
             </div>
           </div>

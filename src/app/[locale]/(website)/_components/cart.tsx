@@ -92,7 +92,7 @@ export default function Cart({
 
   return (
     <aside
-      className={`fixed top-0 end-0 h-full w-90 max-w-[90vw] bg-white shadow-xl z-50 flex flex-col transition-transform duration-500 ease-out ${
+      className={`fixed top-0 end-0 h-full w-90 max-w-[90vw] bg-white shadow-xl z-60 flex flex-col transition-transform duration-500 ease-out ${
         isCartOpen
           ? "translate-x-0"
           : locale === "ar"

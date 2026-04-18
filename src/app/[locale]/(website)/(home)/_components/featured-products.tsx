@@ -117,7 +117,7 @@ export default function FeaturedProducts() {
               </button>
             </div>
           )}
-          <ShowAll link={`/`} />
+          <ShowAll link={`/shop`} />
         </div>
       </header>
 

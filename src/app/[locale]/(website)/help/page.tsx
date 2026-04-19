@@ -1,6 +1,6 @@
 import HelpClient from "./_components/help-client";
 
-export default function HelpPage() {
+export default async function HelpPage() {
   return (
     <>
       <HelpClient />

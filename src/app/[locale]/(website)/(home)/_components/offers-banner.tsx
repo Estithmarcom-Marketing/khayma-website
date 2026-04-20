@@ -33,7 +33,6 @@ export default function OffersBanners() {
             )}
             className="w-full h-auto"
           />
-          )
         </Link>
       )}
     </div>

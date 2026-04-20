@@ -54,7 +54,7 @@ export default function ProductDetailsClient({
   const [selectedVariationId, setSelectedVariationId] = useState<number>(0);
   const [allReviews, setAllReviews] = useState<ReviewType[]>([]);
   const [reviewsPagination, setReviewsPagination] = useState<any>(null);
-  
+
   const locale = useLocale();
   const Axios = useAxios();
   const { t } = getTranslator(locale);
@@ -356,8 +356,13 @@ export default function ProductDetailsClient({
 
   const isCartLoading = isAddingToCart || isUpdatingCart || isDeletingFromCart;
   const isReminderLoading =
-    addReminderMutation.isPending ||
-    removeReminderMutation.isPending
+    addReminderMutation.isPending || removeReminderMutation.isPending;
+
+  const productRichDescription = RenderElementLocale("description", locale, product)
+
+  const cleanContent = productRichDescription
+    .replace(/&nbsp;/g, " ")
+    .replace(/\u00A0/g, " ");
 
   return (
     <div className="space-y-10">
@@ -419,12 +424,12 @@ export default function ProductDetailsClient({
                 <h1 className="text-3xl duration-300 sm:text-4xl font-bold">
                   {RenderElementLocale("name", locale, product)}
                 </h1>
-                <p className="py-4 text-sm text-[#666]">
+                {/* <p className="py-4 text-sm text-[#666]">
                   {truncateText(
                     RenderElementLocale("description", locale, product),
                     250,
                   )}
-                </p>
+                </p> */}
               </div>
               <button
                 onClick={() => handleFavorite(product.id)}
@@ -576,12 +581,20 @@ export default function ProductDetailsClient({
                       {selectedVariation?.is_in_reminder ? (
                         <BellRing
                           size={20}
-                          className={selectedVariation?.is_in_reminder ? "fill-white" : ""}
+                          className={
+                            selectedVariation?.is_in_reminder
+                              ? "fill-white"
+                              : ""
+                          }
                         />
                       ) : (
                         <Bell
                           size={20}
-                          className={selectedVariation?.is_in_reminder ? "fill-white" : ""}
+                          className={
+                            selectedVariation?.is_in_reminder
+                              ? "fill-white"
+                              : ""
+                          }
                         />
                       )}
                       <p>
@@ -689,9 +702,11 @@ export default function ProductDetailsClient({
         <div className="space-y-3">
           <div className="space-y-1">
             <p className="font-bold text-[#333]">{t("product.desc")}:</p>
-            <span className="text-sm text-[#666]">
-              {RenderElementLocale("description", locale, product)}
-            </span>
+            <div
+              className="prose max-w-none"
+              style={{ wordBreak: "break-word", overflowWrap: "break-word" }}
+              dangerouslySetInnerHTML={{ __html: cleanContent }}
+            />
           </div>
           <div className="grid grid-cols-1 mt-10 md:grid-cols-2 gap-x-8">
             {selectedVariation?.properties.map((el, index) => {

@@ -26,7 +26,7 @@ export default async function LocaleLayout({
   });
 
   const pages = await queryClient.fetchQuery({
-    queryKey: queryKeys.currentUser,
+    queryKey: ["static-pages"],
     queryFn: () => getStaticPages(),
   });
 

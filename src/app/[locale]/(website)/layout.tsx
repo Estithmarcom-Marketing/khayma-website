@@ -11,6 +11,7 @@ import {
 import { getProfileServer } from "@/lib/apis/auth";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import ScrollToTopButton from "@/components/scroll-to-top.button";
+import { getStaticPages } from "@/lib/apis/static";
 
 export default async function LocaleLayout({
   children,
@@ -24,13 +25,18 @@ export default async function LocaleLayout({
     queryFn: () => getProfileServer(),
   });
 
+  const pages = await queryClient.fetchQuery({
+    queryKey: queryKeys.currentUser,
+    queryFn: () => getStaticPages(),
+  });
+
   return (
     <ClientLayoutHome>
       <HydrationBoundary state={dehydrate(queryClient)}>
         <div className="min-h-screen flex flex-col">
           <NavBar />
           <div className="pb-10 flex-1">{children}</div>
-          <Footer />
+          <Footer staticPages={pages} />
         </div>
         <ScrollToTopButton />
       </HydrationBoundary>

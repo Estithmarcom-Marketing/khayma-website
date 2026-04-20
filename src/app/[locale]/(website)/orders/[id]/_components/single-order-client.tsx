@@ -56,6 +56,7 @@ export default function SingleOrderClient({
       <div className="flex justify-between gap-2 flex-col lg:flex-row mb-2">
         <SpecialHeader size="large" title={t("order.title")} />
         <OrderActions
+          order={order}
           status={order.status}
           created={order.created_at}
           id={order.id}

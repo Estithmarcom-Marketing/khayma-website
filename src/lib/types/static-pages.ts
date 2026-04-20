@@ -1,4 +1,5 @@
 export interface StaticPagesType{
+  id: number
   title_ar: string
   title_en: string
   content_en: string

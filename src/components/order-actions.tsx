@@ -19,13 +19,16 @@ import Spinner from "./spinner";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { useRouter } from "next/navigation";
 import RepayDialog from "./repay-dialog-component";
+import { OrderItemType } from "@/lib/types/order";
 
 export default function OrderActions({
+  order,
   id,
   isCanceled,
   created,
   status,
 }: {
+  order: OrderItemType
   created: string;
   id: string;
   isCanceled: boolean;
@@ -46,17 +49,8 @@ export default function OrderActions({
   const queryClient = useQueryClient();
   const router = useRouter();
 
-  const isOlderThan72Hours = () => {
-    const orderDate = new Date(created);
-    const now = new Date();
-    const hoursDifference =
-      (now.getTime() - orderDate.getTime()) / (1000 * 60 * 60);
-    return hoursDifference > 72;
-  };
-
-  const canCancelOrder =
-    !isCanceled && !isOlderThan72Hours() && status === "pending";
-  const canRepay = status === "pending";
+  const canCancelOrder = order.can_cancel;
+  const canRepay = order.can_repay;
 
   const downloadReceiptMutation = useMutation({
     mutationFn: (id: string) => getReceipt(Axios, id),

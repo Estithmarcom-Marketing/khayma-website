@@ -44,6 +44,8 @@ export interface OrderItemType {
   tax: string
   shipping: string
   total: string
+  can_cancel: boolean
+  can_repay: boolean
   items: OrderCartItems[]
   discount: string
   address_details: string

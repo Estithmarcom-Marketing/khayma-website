@@ -1,7 +1,12 @@
-import { fetcher } from "../fetch-server"
-import { StaticPagesType } from "../types/static-pages"
+import { fetcher } from "../fetch-server";
+import { StaticPagesType } from "../types/static-pages";
 
-export async function getPrivacyPolicy(): Promise<StaticPagesType> {
-  const res = await fetcher<any>(`/static-pages/privacy-policy`)
-  return res.data.page
+export async function getStaticPages(): Promise<StaticPagesType[]> {
+  const res = await fetcher<any>(`/static-pages`);
+  return res.data.pages;
+}
+
+export async function getStaticPage(slug: string): Promise<StaticPagesType> {
+  const res = await fetcher<any>(`/static-pages/${slug}`);
+  return res.data.page;
 }

@@ -2,9 +2,11 @@
 
 import logoImg from "@/assets/alkhimah-logo-1.png";
 import PaymentMethods from "@/components/payment-methods";
+import { RenderElementLocale } from "@/helper/render-element-locale";
 import { useLocale } from "@/hooks/use-locale";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getTranslator } from "@/lib/i18n";
+import { StaticPagesType } from "@/lib/types/static-pages";
 import {
   ChevronDown,
   Facebook,
@@ -18,7 +20,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
-export default function Footer() {
+export default function Footer({
+  staticPages,
+}: {
+  staticPages: StaticPagesType[];
+}) {
   const locale = useLocale();
   const { t } = getTranslator(locale);
   const year = new Date().getFullYear();
@@ -237,38 +243,16 @@ export default function Footer() {
                 </button>
                 {openSections.links && (
                   <ul className="space-y-2 mt-2">
-                    <li>
-                      <Link
-                        className="text-[#666] hover:underline"
-                        href="/privacy-policy"
-                      >
-                        {t("footer.privacy")}
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        className="text-[#666] hover:underline"
-                        href="/return-policy"
-                      >
-                        {t("footer.returnPolicy")}
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        className="text-[#666] hover:underline"
-                        href="/terms-of-use"
-                      >
-                        {t("sidebar.terms")}
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        className="text-[#666] hover:underline"
-                        href="/help"
-                      >
-                        {t("sidebar.help")}
-                      </Link>
-                    </li>
+                    {staticPages.map((page) => (
+                      <li key={page.id}>
+                        <Link
+                          className="text-[#666] hover:underline"
+                          href={`/pages/${RenderElementLocale("slug", locale, page)}`}
+                        >
+                          {RenderElementLocale("title", locale, page)}
+                        </Link>
+                      </li>
+                    ))}
                   </ul>
                 )}
               </div>
@@ -276,38 +260,16 @@ export default function Footer() {
               <div>
                 <p className="font-bold mb-2">{t("footer.links")}</p>
                 <ul className="space-y-2">
-                  <li>
-                    <Link
-                      className="text-[#666] hover:underline"
-                      href="/privacy-policy"
-                    >
-                      {t("footer.privacy")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      className="text-[#666] hover:underline"
-                      href="/return-policy"
-                    >
-                      {t("footer.returnPolicy")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      className="text-[#666] hover:underline"
-                      href="/terms-of-use"
-                    >
-                      {t("sidebar.terms")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      className="text-[#666] hover:underline"
-                      href="/help"
-                    >
-                      {t("sidebar.help")}
-                    </Link>
-                  </li>
+                  {staticPages.map((page) => (
+                      <li key={page.id}>
+                        <Link
+                          className="text-[#666] hover:underline"
+                          href={`/pages/${RenderElementLocale("slug", locale, page)}`}
+                        >
+                          {RenderElementLocale("title", locale, page)}
+                        </Link>
+                      </li>
+                    ))}
                 </ul>
               </div>
             )}

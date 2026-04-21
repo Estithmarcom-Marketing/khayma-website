@@ -253,6 +253,14 @@ export default function Footer({
                         </Link>
                       </li>
                     ))}
+                    <li>
+                      <Link
+                        className="text-[#666] hover:underline"
+                        href={`/contact-us`}
+                      >
+                        {t("contact-us.title")}
+                      </Link>
+                    </li>
                   </ul>
                 )}
               </div>
@@ -261,15 +269,23 @@ export default function Footer({
                 <p className="font-bold mb-2">{t("footer.links")}</p>
                 <ul className="space-y-2">
                   {staticPages.map((page) => (
-                      <li key={page.id}>
-                        <Link
-                          className="text-[#666] hover:underline"
-                          href={`/pages/${RenderElementLocale("slug", locale, page)}`}
-                        >
-                          {RenderElementLocale("title", locale, page)}
-                        </Link>
-                      </li>
-                    ))}
+                    <li key={page.id}>
+                      <Link
+                        className="text-[#666] hover:underline"
+                        href={`/pages/${RenderElementLocale("slug", locale, page)}`}
+                      >
+                        {RenderElementLocale("title", locale, page)}
+                      </Link>
+                    </li>
+                  ))}
+                  <li>
+                    <Link
+                      className="text-[#666] hover:underline"
+                      href={`/contact-us`}
+                    >
+                      {t("contact-us.title")}
+                    </Link>
+                  </li>
                 </ul>
               </div>
             )}

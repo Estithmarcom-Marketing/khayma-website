@@ -7,7 +7,6 @@ const DEFAULT_LOCALE = "ar";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const token = request.cookies.get("access_token")?.value;
 
   if (
     pathname.startsWith("/_next") ||
@@ -119,6 +118,12 @@ export async function proxy(request: NextRequest) {
     if (pathWithoutLocale === "/product-details") {
       const url = request.nextUrl.clone();
       url.pathname = `/${locale}/shop`;
+      return NextResponse.redirect(url);
+    }
+
+    if (pathWithoutLocale === "/pages") {
+      const url = request.nextUrl.clone();
+      url.pathname = `/${locale}`;
       return NextResponse.redirect(url);
     }
 

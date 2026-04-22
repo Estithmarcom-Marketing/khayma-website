@@ -187,12 +187,16 @@ export default function Reviews({
                           </Avatar>
                         ) : review.user.name ? (
                           <div className="h-12 w-12 rounded-full bg-(--main-light-color) flex items-center justify-center text-(--main-color) font-semibold text-lg">
-                            {review.user.name
-                              .split(" ")[0][0]
-                              .toLocaleUpperCase() +
-                              review.user.name
-                                .split(" ")[1][0]
-                                .toLocaleUpperCase()}
+                            {(() => {
+                              const names = review.user.name.trim().split(" ");
+
+                              const firstInitial = names[0]?.[0] || "";
+                              const secondInitial = names[1]?.[0] || "";
+
+                              return (
+                                firstInitial + secondInitial
+                              ).toUpperCase();
+                            })()}
                           </div>
                         ) : (
                           <div className="h-12 w-12 rounded-full bg-(--main-light-color) flex items-center justify-center text-(--main-color) font-semibold text-lg">

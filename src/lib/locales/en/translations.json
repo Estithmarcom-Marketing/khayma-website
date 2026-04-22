@@ -250,7 +250,7 @@
   "reviews.dialog.description": "Share your experience with this product",
   "reviews.dialog.rating": "Rating",
   "reviews.dialog.comment": "Comment",
-  "reviews.dialog.min": "Comment must be at least 10 characters",
+  "reviews.dialog.min": "Comment is required",
   "reviews.dialog.ratingValidation": "Please Select a rating",
   "reviews.dialog.commentPlaceholder": "Write your review here...",
   "reviews.dialog.success": "Your review has been successfully submited",

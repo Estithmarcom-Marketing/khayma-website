@@ -250,7 +250,7 @@
   "reviews.dialog.description": "شارك تجربتك مع هذا المنتج",
   "reviews.dialog.rating": "التقييم",
   "reviews.dialog.comment": "التعليق",
-  "reviews.dialog.min": "يجب ان يكون التقييم على الاقل 10 احرف",
+  "reviews.dialog.min": "التعليق مطلوب",
   "reviews.dialog.ratingValidation": "الرجاء تحديد تقييم",
   "reviews.dialog.commentPlaceholder": "اكتب تقييمك هنا...",
   "reviews.dialog.success": "تم ارسال التقييم بنجاح",

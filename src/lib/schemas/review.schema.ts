@@ -8,7 +8,7 @@ export const reviewSchema = z.object({
     .max(5, "reviews.dialog.ratingValidation"),
   comment: z
     .string()
-    .min(10, "reviews.dialog.min")
+    .min(1, "reviews.dialog.min")
 })
 
 export type ReviewFormValues = z.infer<typeof reviewSchema>

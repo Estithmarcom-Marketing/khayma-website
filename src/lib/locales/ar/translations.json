@@ -400,5 +400,8 @@
   "contact-us.messageMinLength": "يجب أن تتكون الرسالة من 10 أحرف على الأقل",
   "contact-us.submit": "إرسال الرسالة",
   "contact-us.submitting": "جارٍ الإرسال...",
-  "contact-us.successful": "تم إرسال رسالتك بنجاح. سنتواصل معك قريبًا!"
+  "contact-us.successful": "تم إرسال رسالتك بنجاح. سنتواصل معك قريبًا!",
+  "contact-us.whatsapp": "واتساب",
+  "contact-us.telegram": "تيليجرام",
+  "contact-us.snapchat": "سناب شات"
 }

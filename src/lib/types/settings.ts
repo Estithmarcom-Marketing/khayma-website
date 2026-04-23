@@ -7,4 +7,7 @@ export type SettingsType = {
   phone: string
   email: string
   address: string
+  whatsapp: string
+  telegram: string
+  snapchat: string
 }

@@ -1,6 +1,8 @@
 import ContactUsClient from "./_components/contact-us-client";
 import { Metadata } from "next";
 import { getTranslator, Locale } from "@/lib/i18n";
+import { getSettings } from "@/lib/apis/settings";
+import { QueryClient } from "@tanstack/react-query";
 
 type ContactUsPageProps = {
   params: Promise<{ locale: Locale }>;
@@ -30,10 +32,16 @@ export async function generateMetadata({
   };
 }
 
-export default function ContactUsPage() {
+export default async function ContactUsPage() {
+  const queryClient = new QueryClient();
+  const settings = await queryClient.fetchQuery({
+    queryKey: ["settings"],
+    queryFn: () => getSettings(),
+  });
+
   return (
     <div className="container">
-      <ContactUsClient />
+      <ContactUsClient settings={settings} />
     </div>
   );
 }

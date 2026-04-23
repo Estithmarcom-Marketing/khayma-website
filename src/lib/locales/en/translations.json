@@ -400,5 +400,8 @@
   "contact-us.messageMinLength": "Message must be at least 10 characters",
   "contact-us.submit": "Send Message",
   "contact-us.submitting": "Sending...",
-  "contact-us.successful": "Your message has been sent successfully. We'll contact you soon!"
+  "contact-us.successful": "Your message has been sent successfully. We'll contact you soon!",
+  "contact-us.whatsapp": "WhatsApp",
+  "contact-us.telegram": "Telegram",
+  "contact-us.snapchat": "Snapchat"
 }

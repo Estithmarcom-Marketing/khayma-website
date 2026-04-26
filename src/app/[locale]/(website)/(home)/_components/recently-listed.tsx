@@ -69,6 +69,8 @@ export default function RecentlyListed() {
     isRtl ? api?.scrollPrev() : api?.scrollNext();
   };
 
+  console.log(products);
+
   return (
     <div className="pb-10">
       <header className="flex gap-x-2 items-start flex-wrap justify-between mb-6">

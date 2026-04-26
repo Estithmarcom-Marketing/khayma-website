@@ -183,7 +183,7 @@ export default function ContactUsClient({
           </Button>
         </div>
       </form>
-      <div className="mt-10">
+      {/* <div className="mt-10">
         <div className="flex flex-wrap gap-3">
           {settings.whatsapp && (
             <Link
@@ -237,7 +237,7 @@ export default function ContactUsClient({
             </Link>
           )}
         </div>
-      </div>
+      </div> */}
     </div>
   );
 }

@@ -467,7 +467,7 @@ export default function ShopClient() {
               </div>
             </div>
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent dir={locale === "ar" ? "rtl" : "ltr"}>
             {sortOptions.map((option) => (
               <SelectItem
                 key={option.value}

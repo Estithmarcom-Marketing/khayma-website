@@ -277,6 +277,7 @@
   "checkout.summary.promocodeOffer": "Promocode discount",
   "checkout.summary.discountTotal": "Total discount",
   "checkout.summary.tax": "Tax",
+  "checkout.apply": "Apply",
   "checkout.success": "Order placed successfully",
   "checkout.success.description": "Your order has been placed successfully. You will receive a confirmation email shortly.",
   "checkout.fail": "Failed to place order",

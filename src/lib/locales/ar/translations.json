@@ -277,6 +277,7 @@
   "checkout.summary.promocodeOffer": "كود الخصم",
   "checkout.summary.discountTotal": "الخصم الكلي",
   "checkout.summary.tax": "الضريبة",
+  "checkout.apply": "تطبيق",
   "checkout.success": "تم تقديم طلبك بنجاح",
   "checkout.success.description": "تم تقديم طلبك بنجاح. ستتلقى رسالة تأكيد عبر البريد الإلكتروني قريبًا.",
   "checkout.fail": "فشل في تقديم الطلب",

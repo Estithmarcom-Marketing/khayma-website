@@ -54,7 +54,6 @@ export default function CheckoutClient() {
   const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
   const queryClient = useQueryClient();
   const router = useRouter();
-  const promoDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { data: cartItems, isLoading: isLoadingCart } = useUserCart();
   const { data: user, isLoading: isUserLoading } = useCurrentUser();
@@ -220,20 +219,22 @@ export default function CheckoutClient() {
     }
   }, [selectedAddressId, selectedDeliveryMethodId, selectedPaymentMethodId]);
 
-  useEffect(() => {
-    if (promoDebounceRef.current) clearTimeout(promoDebounceRef.current);
-    promoDebounceRef.current = setTimeout(() => {
-      triggerCalculations(
-        selectedAddressId,
-        selectedDeliveryMethodId,
-        selectedPaymentMethodId,
-        promoCode ?? "",
-      );
-    }, 1000);
-    return () => {
-      if (promoDebounceRef.current) clearTimeout(promoDebounceRef.current);
-    };
-  }, [promoCode]);
+  // ── Apply promo code manually via button ──────────────────────────────────
+  const handleApplyPromo = useCallback(() => {
+    calculationsMutation.reset();
+    triggerCalculations(
+      selectedAddressId,
+      selectedDeliveryMethodId,
+      selectedPaymentMethodId,
+      promoCode ?? "",
+    );
+  }, [
+    selectedAddressId,
+    selectedDeliveryMethodId,
+    selectedPaymentMethodId,
+    promoCode,
+    triggerCalculations,
+  ]);
 
   const makeOrderMutation = useMutation({
     mutationFn: (values: CheckoutFormData) => makeOrder(Axios, values),
@@ -295,6 +296,17 @@ export default function CheckoutClient() {
 
   const inputCls =
     "bg-neutral-50 border-neutral-200 rounded-xl h-11 focus-visible:ring-[var(--main-color)] transition-colors duration-200";
+
+  const promoApplied =
+    !calculationsMutation.isPending &&
+    calculationsMutation.isSuccess &&
+    !!promoCode &&
+    calculatedPromocodeDiscount > 0;
+
+  const promoInvalid =
+    !calculationsMutation.isPending &&
+    calculationsMutation.isError &&
+    !!promoCode;
 
   return (
     <div className="animate-in fade-in duration-300">
@@ -505,54 +517,59 @@ export default function CheckoutClient() {
             <div className="flex flex-col gap-3">
               {/* Promo code card */}
               <div className="bg-white border border-neutral-100 rounded-2xl p-5 shadow-sm">
-                <div className="relative">
-                  <Input
-                    type="text"
-                    {...register("promo_code", {
-                      onChange: () => {
-                        if (
-                          calculationsMutation.isSuccess ||
-                          calculationsMutation.isError
-                        ) {
-                          calculationsMutation.reset();
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <Input
+                      type="text"
+                      {...register("promo_code", {
+                        onChange: () => {
+                          if (
+                            calculationsMutation.isSuccess ||
+                            calculationsMutation.isError
+                          ) {
+                            calculationsMutation.reset();
+                          }
+                        },
+                      })}
+                      className={`w-full ${inputCls}`}
+                      placeholder={t("checkout.promoCode.placeholder")}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          if (promoCode) handleApplyPromo();
                         }
-                      },
-                    })}
-                    className={`w-full pe-9 ${inputCls}`}
-                    placeholder={t("checkout.promoCode.placeholder")}
-                  />
-                  {calculationsMutation.isPending && (
-                    <div className="absolute end-3 top-1/2 -translate-y-1/2 text-neutral-400">
+                      }}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleApplyPromo}
+                    disabled={!promoCode || calculationsMutation.isPending}
+                    className="h-11 px-4 rounded-xl text-sm font-bold shrink-0 transition-all duration-200
+                      disabled:opacity-50 disabled:cursor-not-allowed
+                      text-white"
+                    style={{ background: "var(--main-color)" }}
+                  >
+                    {calculationsMutation.isPending ? (
                       <Spinner size={16} />
-                    </div>
-                  )}
-                  {!calculationsMutation.isPending &&
-                    calculationsMutation.isSuccess &&
-                    promoCode &&
-                    calculatedDiscount > 0 && (
-                      <div className="absolute end-3 top-1/2 -translate-y-1/2 text-green-500">
-                        <CheckCircle2 size={16} />
-                      </div>
+                    ) : (
+                      t("checkout.apply")
                     )}
+                  </button>
                 </div>
 
-                {!calculationsMutation.isPending &&
-                  calculationsMutation.isSuccess &&
-                  promoCode &&
-                  calculatedDiscount > 0 && (
-                    <p className="text-green-600 text-xs mt-2 flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-green-500 shrink-0" />
-                      {t("checkout.promoCode.valid")}
-                    </p>
-                  )}
-                {!calculationsMutation.isPending &&
-                  calculationsMutation.isError &&
-                  promoCode && (
-                    <p className="text-red-500 text-xs mt-2 flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
-                      {t("checkout.promoCode.invalid")}
-                    </p>
-                  )}
+                {promoApplied && (
+                  <p className="text-green-600 text-xs mt-2 flex items-center gap-1.5">
+                    <CheckCircle2 size={13} className="shrink-0" />
+                    {t("checkout.promoCode.valid")}
+                  </p>
+                )}
+                {promoInvalid && (
+                  <p className="text-red-500 text-xs mt-2 flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
+                    {t("checkout.promoCode.invalid")}
+                  </p>
+                )}
               </div>
 
               {/* Order summary card */}

@@ -40,7 +40,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
   const sendOtpMutation = useMutation({
     mutationFn: (phone: string) => sendOtp(Axios, phone),
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || t("error"))
+      toast.error(err.response?.data?.error || t("error"))
     },
     onSuccess: (data, phone) => {
       toast.success(t("login.otpSentToast"))

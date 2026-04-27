@@ -126,20 +126,14 @@ export default function SearchInput() {
                       <Image
                         src={product.images?.[0]?.url || image_placeholder}
                         alt={product.images?.[0]?.name || "no image"}
-                        width={140}
-                        height={140}
+                        width={100}
+                        height={100}
                         className="object-cover aspect-square rounded hidden md:block"
                       />
                       <div className="flex-1">
                         <h3 className="font-medium text-gray-900">
                           {RenderElementLocale("name", locale, product)}
                         </h3>
-                        <p className="mt-2 text-[12px] text-[#666]">
-                          {truncateText(
-                            RenderElementLocale("description", locale, product),
-                            50,
-                          )}
-                        </p>
                         <div className="flex gap-2 mt-2">
                           <h6 className="text-[12px]">
                             {t("product.colors")}:

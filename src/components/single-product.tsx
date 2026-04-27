@@ -196,7 +196,7 @@ export default function SingleProduct({
               <span>{finalPrice}</span>
               <CurrencySVG size={24} color="main" />
             </p>
-            {product?.offer && product.offer > 0 && (
+            {product.offer > 0 && (
               <span className="text-xs flex gap-1 items-center text-black line-through">
                 <span>{product?.price}</span>{" "}
                 <CurrencySVG size={12} color="black" />

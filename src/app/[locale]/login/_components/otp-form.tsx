@@ -80,7 +80,7 @@ export default function OtpForm({ phone, onBack }: OtpFormProps) {
     mutationFn: (values: { phone: string; otp_code: string }) =>
       login(Axios, values),
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || t("error"));
+      toast.error(err.response?.data?.error || t("error"));
     },
     onSuccess: async (data) => {
       if (data?.data?.data?.token) {

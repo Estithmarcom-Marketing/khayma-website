@@ -15,7 +15,7 @@ export default function CheckoutFailClient() {
 
   useEffect(() => {
     if (countdown === 0) {
-      router.replace(`/`);
+      router.replace(`/orders`);
       return;
     }
 

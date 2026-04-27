@@ -7,7 +7,7 @@ import { getTranslator } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function CheckoutSuccessClient({ orderId }: { orderId: string | null }) {
+export default function CheckoutSuccessClient() {
   const locale = useLocale();
   const { t } = getTranslator(locale);
   const router = useRouter();
@@ -15,7 +15,7 @@ export default function CheckoutSuccessClient({ orderId }: { orderId: string | n
 
   useEffect(() => {
     if (countdown === 0) {
-      router.replace(`/orders/${orderId}`);
+      router.replace(`/orders`);
       return;
     }
 

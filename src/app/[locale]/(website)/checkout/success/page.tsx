@@ -14,7 +14,7 @@ export default async function CheckoutSuccessPage({
 
   return (
     <div className="container">
-      <CheckoutSuccessClient orderId={orderId} />
+      <CheckoutSuccessClient />
     </div>
   );
 }

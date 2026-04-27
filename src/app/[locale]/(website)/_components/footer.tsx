@@ -98,7 +98,9 @@ export default function Footer({
         <ul className="flex flex-wrap border-b text-sm md:text-base py-10 gap-x-5 gap-y-5 flex-col lg:flex-row justify-between">
           {/* Logo & About */}
           <li className="w-full md:max-w-90 space-y-5 lg:w-auto">
-            <Image src={logoImg} alt={t("footer.logoAlt")} width={200} />
+            <Link href={`/`}>
+              <Image src={logoImg} alt={t("footer.logoAlt")} width={200} />
+            </Link>
             <FooterSection
               title={locale === "ar" ? "من نحن" : "Who We Are"}
               sectionKey="about"

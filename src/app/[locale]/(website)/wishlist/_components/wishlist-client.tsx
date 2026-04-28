@@ -21,6 +21,7 @@ import { useUserFavorites } from "@/lib/queries/useUserFavorite";
 import { FavoriteType } from "@/lib/types/favourite";
 import { useState, useMemo } from "react";
 import InfiniteScroll from "@/components/infinite-scroll";
+import { Button } from "@/components/ui/button";
 
 function WishlistItemSkeleton() {
   return (
@@ -162,10 +163,12 @@ export default function WishlistClient() {
                       </div>
                     </div>
                     <div>
-                      <button
+                      <Button
+                        variant="outline"
+                        aria-label={locale === "ar" ? "المفضلة" : "favorite"}
                         onClick={() => handleFavorite(item.product.id)}
                         disabled={removingItemId === item.product.id}
-                        className="relative p-2 px-3 w-14 h-14 disabled:cursor-not-allowed disabled:opacity-50 flex justify-center gap-3 items-center rounded-md cursor-pointer border transition-colors bg-red-50 border-red-500 text-red-600"
+                        className={"text-red-600 p-3"}
                       >
                         {removingItemId === item.product.id ? (
                           <Spinner />
@@ -178,7 +181,7 @@ export default function WishlistClient() {
                             />
                           </div>
                         )}
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 </div>

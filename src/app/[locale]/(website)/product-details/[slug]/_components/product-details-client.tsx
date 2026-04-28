@@ -21,7 +21,15 @@ import {
   getSingleProductClient,
 } from "@/lib/apis/productsClient";
 import ProductDetailsSkeleton from "./product-details-skeleton";
-import { Heart, ShoppingCart, Minus, Plus, Bell, BellRing } from "lucide-react";
+import {
+  Heart,
+  ShoppingCart,
+  Minus,
+  Plus,
+  Bell,
+  BellRing,
+  Share2,
+} from "lucide-react";
 import SimilarProducts from "./similar-products";
 import Reviews from "./reviews";
 import { getRatingStatistics, getReviews } from "@/lib/apis/reviewsClient";
@@ -43,6 +51,7 @@ import CurrencySVG from "@/components/currencySVG";
 import SpecialHeader from "@/components/special-header";
 import truncateText from "@/helper/truncate-text";
 import { ReviewType } from "@/lib/types/review";
+import { Button } from "@/components/ui/button";
 
 export default function ProductDetailsClient({
   product: initialProduct,
@@ -354,11 +363,36 @@ export default function ProductDetailsClient({
     thumbnail: img.url,
   }));
 
+  async function handleShare() {
+    const productName = RenderElementLocale("name", locale, product);
+    const shareData = {
+      title: productName,
+      url: window.location.href,
+    };
+
+    try {
+      if (navigator.share && navigator.canShare(shareData)) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        toast.success(t("product.linkCopied"));
+      }
+    } catch (error) {
+      if ((error as Error).name !== "AbortError") {
+        toast.error(t("error"));
+      }
+    }
+  }
+
   const isCartLoading = isAddingToCart || isUpdatingCart || isDeletingFromCart;
   const isReminderLoading =
     addReminderMutation.isPending || removeReminderMutation.isPending;
 
-  const productRichDescription = RenderElementLocale("description", locale, product)
+  const productRichDescription = RenderElementLocale(
+    "description",
+    locale,
+    product,
+  );
 
   const cleanContent = productRichDescription
     .replace(/&nbsp;/g, " ")
@@ -419,7 +453,7 @@ export default function ProductDetailsClient({
                 </span>
               </div>
             )}
-            <div className="flex gap-5 flex-col-reverse sm:flex-row md:flex-col-reverse lg:flex-row justify-between">
+            <div className="flex gap-5 flex-col-reverse sm:flex-row  lg:flex-row justify-between">
               <div>
                 <h1 className="text-3xl duration-300 sm:text-4xl font-bold">
                   {RenderElementLocale("name", locale, product)}
@@ -431,38 +465,47 @@ export default function ProductDetailsClient({
                   )}
                 </p> */}
               </div>
-              <button
-                onClick={() => handleFavorite(product.id)}
-                aria-label={locale === "ar" ? "المفضلة" : "favorite"}
-                disabled={
-                  removeFavoriteMutation.isPending ||
-                  addFavoriteMutation.isPending
-                }
-                className={`relative min-w-14 p-2 px-3 w-14 h-14 disabled:cursor-not-allowed disabled:opacity-50 flex justify-center gap-3 items-center rounded-md cursor-pointer border ${
-                  product.is_favourite
-                    ? "bg-red-50 border-red-500 text-red-600"
-                    : "bg-white border-gray-300 text-gray-600 hover:border-red-300 hover:bg-gray-50"
-                }`}
-              >
-                {removeFavoriteMutation.isPending ||
-                addFavoriteMutation.isPending ? (
-                  <Spinner />
-                ) : (
-                  <>
-                    <div className="relative">
-                      <Heart
-                        size={30}
-                        className={
-                          product.is_favourite
-                            ? "fill-red-500 text-red-500"
-                            : "text-gray-600"
-                        }
-                        strokeWidth={2}
-                      />
-                    </div>
-                  </>
-                )}
-              </button>
+              <div className="flex gap-2 mt-4 sm:mt-0">
+                <Button
+                  variant="outline"
+                  onClick={() => handleFavorite(product.id)}
+                  aria-label={locale === "ar" ? "المفضلة" : "favorite"}
+                  disabled={
+                    removeFavoriteMutation.isPending ||
+                    addFavoriteMutation.isPending
+                  }
+                  className={`p-3 ${
+                    product.is_favourite ? "text-red-600" : ""
+                  }`}
+                >
+                  {removeFavoriteMutation.isPending ||
+                  addFavoriteMutation.isPending ? (
+                    <Spinner />
+                  ) : (
+                    <>
+                      <div className="relative">
+                        <Heart
+                          size={30}
+                          className={
+                            product.is_favourite
+                              ? "fill-red-500 text-red-500"
+                              : "text-gray-600"
+                          }
+                          strokeWidth={2}
+                        />
+                      </div>
+                    </>
+                  )}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={handleShare}
+                  aria-label={locale === "ar" ? "مشاركة" : "share"}
+                  className={`p-3`}
+                >
+                  <Share2 className="text-gray-600" size={30} />
+                </Button>
+              </div>
             </div>
 
             {/* Price */}

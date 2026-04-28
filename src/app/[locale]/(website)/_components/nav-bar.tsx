@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLocale } from "@/hooks/use-locale";
 import { getTranslator } from "@/lib/i18n";
-import logoImg from "@/assets/alkhimah-logo-1.png";
 import {
   Heart,
   Home,
@@ -41,6 +40,7 @@ import NotificationMenu from "./notification-menu";
 import { useUserNotifications } from "@/lib/queries/useUserNotifications";
 import truncateText from "@/helper/truncate-text";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { SettingsType } from "@/lib/types/settings";
 
 const LanguageSelector = dynamic(
   () =>
@@ -50,7 +50,7 @@ const LanguageSelector = dynamic(
   { ssr: false },
 );
 
-export default function NavBar() {
+export default function NavBar({ settings }: { settings: SettingsType }) {
   const locale = useLocale();
   const { t } = getTranslator(locale);
   const Axios = useAxios();
@@ -117,7 +117,7 @@ export default function NavBar() {
               className="logoDisplay relative w-30 h-12.5 items-center"
             >
               <Image
-                src={logoImg.src}
+                src={settings.image}
                 alt="alkimah logo"
                 fill
                 className="object-contain"

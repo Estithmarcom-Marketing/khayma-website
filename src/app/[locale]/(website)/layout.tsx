@@ -40,7 +40,7 @@ export default async function LocaleLayout({
     <ClientLayoutHome>
       <HydrationBoundary state={dehydrate(queryClient)}>
         <div className="min-h-screen flex flex-col">
-          <NavBar />
+          <NavBar settings={settings} />
           <div className="pb-10 flex-1">{children}</div>
           <Footer settings={settings} staticPages={pages} />
         </div>

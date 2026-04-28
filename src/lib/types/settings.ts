@@ -10,4 +10,5 @@ export type SettingsType = {
   whatsapp: string
   telegram: string
   snapchat: string
+  image: string
 }

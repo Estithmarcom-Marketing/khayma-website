@@ -1,6 +1,5 @@
 "use client";
 
-import logoImg from "@/assets/alkhimah-logo-1.png";
 import PaymentMethods from "@/components/payment-methods";
 import { RenderElementLocale } from "@/helper/render-element-locale";
 import { useLocale } from "@/hooks/use-locale";
@@ -99,7 +98,9 @@ export default function Footer({
           {/* Logo & About */}
           <li className="w-full md:max-w-90 space-y-5 lg:w-auto">
             <Link href={`/`}>
-              <Image src={logoImg} alt={t("footer.logoAlt")} width={200} />
+              <div className="relative w-50 h-22">
+                <Image src={settings.image} alt={t("footer.logoAlt")} fill className="object-contain" />
+              </div>
             </Link>
             <FooterSection
               title={locale === "ar" ? "من نحن" : "Who We Are"}

@@ -150,16 +150,6 @@ export default function WishlistClient() {
                             80,
                           )}
                         </Link>
-                        <p className="text-xs mt-2 text-gray-600">
-                          {truncateText(
-                            RenderElementLocale(
-                              "description",
-                              locale,
-                              item.product,
-                            ),
-                            300,
-                          )}
-                        </p>
                       </div>
                     </div>
                     <div>

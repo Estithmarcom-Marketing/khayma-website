@@ -1,44 +1,53 @@
-import { LanguageSelector } from "@/components/language-selector"
-import { getTranslator, Locale } from "@/lib/i18n"
-import logoImg from "@/assets/alkhimah-logo-1.png"
-import Image from "next/image"
-import Link from "next/link"
-import { getStaticPages } from "@/lib/apis/static"
-import { RenderElementLocale } from "@/helper/render-element-locale"
-import React from "react"
+import { LanguageSelector } from "@/components/language-selector";
+import { getTranslator, Locale } from "@/lib/i18n";
+import logoImg from "@/assets/alkhimah-logo-1.png";
+import Image from "next/image";
+import Link from "next/link";
+import { getStaticPages } from "@/lib/apis/static";
+import { RenderElementLocale } from "@/helper/render-element-locale";
+import React from "react";
 
 interface LocaleLayoutProps {
-  children: React.ReactNode
-  params: Promise<{ locale: string }>
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 }
 
 function isValidLocale(locale: string): locale is Locale {
-  return locale === "ar" || locale === "en"
+  return locale === "ar" || locale === "en";
 }
 
-export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
-  const { locale: rawLocale } = await params
-  const locale: Locale = isValidLocale(rawLocale) ? rawLocale : "ar"
-  const { t } = getTranslator(locale)
-  const pages = await getStaticPages()
+export default async function LocaleLayout({
+  children,
+  params,
+}: LocaleLayoutProps) {
+  const { locale: rawLocale } = await params;
+  const locale: Locale = isValidLocale(rawLocale) ? rawLocale : "ar";
+  const { t } = getTranslator(locale);
+  const pages = await getStaticPages();
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-8 p-4">
       <div className="flex flex-col w-80 items-center gap-4">
-        <Image src={logoImg.src} loading="eager" alt="alkimah logo" width={110} height={100} />
+        <Image
+          src={logoImg.src}
+          loading="eager"
+          alt="alkimah logo"
+          width={110}
+          height={100}
+        />
         <div className="p-2 bg-[#767575]">
-          <h1 className="font-bold bg-white py-2 px-20">{t('login.title')}</h1>
+          <h1 className="font-bold bg-white py-2 px-20">{t("login.title")}</h1>
         </div>
-        
+
         {children}
-        
+
         <ul className="flex gap-2 justify-center items-center flex-wrap">
           {pages.map((page, index) => (
             <React.Fragment key={page.id}>
               {index > 0 && <li className="text-[10px] text-[#666]">|</li>}
               <li>
-                <Link 
-                  className="text-[10px] text-[#666] hover:underline" 
+                <Link
+                  className="text-[10px] text-[#666] hover:underline"
                   href={`/pages/${RenderElementLocale("slug", locale, page)}`}
                 >
                   {RenderElementLocale("title", locale, page)}
@@ -46,9 +55,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
               </li>
             </React.Fragment>
           ))}
-          {pages.length > 0 && (
-            <li className="text-[10px] text-[#666]">|</li>
-          )}
+          {pages.length > 0 && <li className="text-[10px] text-[#666]">|</li>}
           <li>
             <Link
               className="text-[10px] text-[#666] hover:underline"
@@ -57,9 +64,18 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
               {t("contact-us.title")}
             </Link>
           </li>
+          <li className="text-[10px] text-[#666]">|</li>
+          <li>
+            <Link
+              className="text-[10px] text-[#666] hover:underline"
+              href="/help"
+            >
+              {t("footer.help")}
+            </Link>
+          </li>
         </ul>
         <LanguageSelector />
       </div>
     </div>
-  )
+  );
 }

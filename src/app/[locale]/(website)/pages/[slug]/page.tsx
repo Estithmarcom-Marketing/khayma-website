@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { getStaticPage } from "@/lib/apis/static";
 import StaticPageClient from "./_components/static-page-client";
+import { notFound } from "next/navigation";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -15,6 +16,10 @@ export default async function StaticPage({ params }: Props) {
     queryKey: ["static", slug],
     queryFn: () => getStaticPage(slug),
   });
+
+  if(!page){
+    notFound()
+  }
 
   return (
     <>

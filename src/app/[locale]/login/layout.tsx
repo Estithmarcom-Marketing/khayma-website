@@ -3,6 +3,9 @@ import { getTranslator, Locale } from "@/lib/i18n"
 import logoImg from "@/assets/alkhimah-logo-1.png"
 import Image from "next/image"
 import Link from "next/link"
+import { getStaticPages } from "@/lib/apis/static"
+import { RenderElementLocale } from "@/helper/render-element-locale"
+import React from "react"
 
 interface LocaleLayoutProps {
   children: React.ReactNode
@@ -17,6 +20,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   const { locale: rawLocale } = await params
   const locale: Locale = isValidLocale(rawLocale) ? rawLocale : "ar"
   const { t } = getTranslator(locale)
+  const pages = await getStaticPages()
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-8 p-4">
@@ -28,31 +32,29 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         
         {children}
         
-        <ul className="flex gap-2 justify-between items-center">
+        <ul className="flex gap-2 justify-center items-center flex-wrap">
+          {pages.map((page, index) => (
+            <React.Fragment key={page.id}>
+              {index > 0 && <li className="text-[10px] text-[#666]">|</li>}
+              <li>
+                <Link 
+                  className="text-[10px] text-[#666] hover:underline" 
+                  href={`/pages/${RenderElementLocale("slug", locale, page)}`}
+                >
+                  {RenderElementLocale("title", locale, page)}
+                </Link>
+              </li>
+            </React.Fragment>
+          ))}
+          {pages.length > 0 && (
+            <li className="text-[10px] text-[#666]">|</li>
+          )}
           <li>
-            <Link 
-              className="text-[10px] text-[#666] hover:underline" 
-              href={`/privacy`}
+            <Link
+              className="text-[10px] text-[#666] hover:underline"
+              href="/contact-us"
             >
-              {t('footer.privacy')}
-            </Link>
-          </li>
-          <li className="text-[10px] text-[#666]">|</li>
-          <li>
-            <Link 
-              className="text-[10px] text-[#666] hover:underline" 
-              href={`/terms`}
-            >
-              {t('footer.terms')}
-            </Link>
-          </li>
-          <li className="text-[10px] text-[#666]">|</li>
-          <li>
-            <Link 
-              className="text-[10px] text-[#666] hover:underline" 
-              href={`/help`}
-            >
-              {t('footer.help')}
+              {t("contact-us.title")}
             </Link>
           </li>
         </ul>

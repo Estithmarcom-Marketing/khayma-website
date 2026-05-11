@@ -12,6 +12,7 @@ import DeliveryBanner from "./_components/delivery-banner";
 import HomeReviews from "./_components/home-reviews";
 import FAQ from "./_components/faq";
 import { getFAQ } from "@/lib/apis/faq";
+import { getHomeReviews } from "@/lib/apis/reviews";
 import { Metadata } from "next";
 import { getCategories } from "@/lib/apis/category";
 import {
@@ -89,6 +90,10 @@ export default async function HomePage({ params }: HomePageProps) {
     queryClient.prefetchQuery({
       queryKey: ["suggested-products"],
       queryFn: () => getSuggestedProducts(),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: ["home-reviews"],
+      queryFn: () => getHomeReviews(),
     }),
   ]);
 

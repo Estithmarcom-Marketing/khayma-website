@@ -10,29 +10,21 @@ import {
 import { useLocale } from "@/hooks/use-locale"
 import { getTranslator } from "@/lib/i18n"
 import { Quote } from "lucide-react"
+import { useQuery } from "@tanstack/react-query"
+import { getHomeReviewsClient } from "@/lib/apis/reviewsClient"
+import useAxios from "@/hooks/use-axios"
 
 export default function HomeReviews() {
   const locale = useLocale()
   const { t } = getTranslator(locale)
+  const Axios = useAxios()
 
-  const reviews = [
-    {
-      comment: "المنتجات مميزة و جميلة و تعامل راقي",
-      username: "محمود محمد",
-    },
-    {
-      comment: "المنتجات مميزة و جميلة و تعامل راقي",
-      username: "محمود محمد",
-    },
-    {
-      comment: "المنتجات مميزة و جميلة و تعامل راقي",
-      username: "محمود محمد",
-    },
-    {
-      comment: "المنتجات مميزة و جميلة و تعامل راقي",
-      username: "محمود محمد",
-    },
-  ]
+  const { data: reviews } = useQuery({
+    queryKey: ["home-reviews"],
+    queryFn: () => getHomeReviewsClient(Axios),
+  })
+
+  if (!reviews || reviews.length === 0) return null
 
   return (
     <div>
@@ -58,7 +50,7 @@ export default function HomeReviews() {
             >
               <p className="mb-2">{el.comment}</p>
               <span className="text-sm font-bold text-[#666]">
-                {el.username}
+                {el.user?.name || t("reviews.anonymous")}
               </span>
               <Quote
                 className="text-(--main-color) absolute start-5 top-5 fill-(--main-color)"

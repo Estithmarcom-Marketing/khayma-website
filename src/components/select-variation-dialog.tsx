@@ -336,19 +336,34 @@ export default function SelectVariationDialog({
               <div className="flex flex-wrap gap-2">
                 {availableSizes.map((size) => {
                   const isSelected = selectedVariation?.size.id === size.id;
+                  const sizeLabel = RenderElementLocale("name", locale, size);
+                  const isTruncated = sizeLabel?.length > 20;
 
                   return (
-                    <button
-                      key={size.id}
-                      onClick={() => handleSizeSelect(size.id)}
-                      className={`px-4 py-1.5 border rounded-lg text-[12px] font-medium transition-all cursor-pointer ${
-                        isSelected
-                          ? "border-gray-900 bg-gray-900 text-white"
-                          : "border-gray-300 text-gray-700 hover:border-gray-900"
-                      }`}
-                    >
-                      {RenderElementLocale("name", locale, size)}
-                    </button>
+                    <div key={size.id} className="relative group">
+                      <button
+                        onClick={() => handleSizeSelect(size.id)}
+                        className={`px-4 py-1.5 border rounded-lg text-[12px] font-medium transition-all cursor-pointer max-w-[115px] ${
+                          isSelected
+                            ? "border-gray-900 bg-gray-900 text-white"
+                            : "border-gray-300 text-gray-700 hover:border-gray-900"
+                        }`}
+                      >
+                        <span className="block truncate">
+                          {isTruncated
+                            ? `${sizeLabel.slice(0, 20)}…`
+                            : sizeLabel}
+                        </span>
+                      </button>
+
+                      {/* Tooltip */}
+                      {isTruncated && (
+                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-[11px] rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
+                          {sizeLabel}
+                          <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900" />
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>
@@ -516,9 +531,7 @@ export default function SelectVariationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="sm:max-w-lg max-h-[90vh] overflow-y-auto"
-      >
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader className="sr-only">
           <DialogTitle></DialogTitle>
           <DialogDescription></DialogDescription>

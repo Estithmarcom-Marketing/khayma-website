@@ -541,19 +541,33 @@ export default function ProductDetailsClient({
               <ul className="flex flex-wrap gap-2">
                 {availableSizes.map((size) => {
                   const isSelected = selectedVariation?.size.id === size.id;
+                  const sizeLabel = RenderElementLocale("name", locale, size);
+                  const isTruncated = sizeLabel?.length > 20;
 
                   return (
-                    <li key={size.id}>
+                    <li key={size.id} className="relative group">
                       <button
                         onClick={() => handleSizeSelect(size.id)}
-                        className={`p-1 px-3 border rounded-sm text-[12px] transition-all cursor-pointer ${
+                        className={`p-1 px-3 border rounded-sm text-[12px] transition-all cursor-pointer max-w-[115px] ${
                           isSelected
                             ? "border-gray-900 bg-gray-900 text-white"
                             : "border-gray-300 text-[#666] hover:border-gray-900"
                         }`}
                       >
-                        {RenderElementLocale("name", locale, size)}
+                        <span className="block truncate">
+                          {isTruncated
+                            ? `${sizeLabel.slice(0, 20)}…`
+                            : sizeLabel}
+                        </span>
                       </button>
+
+                      {/* Tooltip */}
+                      {isTruncated && (
+                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-[11px] rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
+                          {sizeLabel}
+                          <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900" />
+                        </div>
+                      )}
                     </li>
                   );
                 })}

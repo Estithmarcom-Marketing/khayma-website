@@ -39,6 +39,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useIsMobile } from "@/hooks/use-mobile";
 import CurrencySVG from "./currencySVG";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 
 interface SelectVariationDialogProps {
   product: ProductType;
@@ -328,47 +329,34 @@ export default function SelectVariationDialog({
           )}
 
           {/* Sizes */}
-          {availableSizes.length > 0 && (
-            <div>
-              <h4 className="text-sm font-semibold text-gray-900 mb-3">
-                {t("product.sizes")}
-              </h4>
-              <div className="flex flex-wrap gap-2">
+          <div className="py-2">
+            <h4 className="text-sm text-[#666] mb-2">{t("product.sizes")}</h4>
+            <Select
+              value={selectedVariation?.size.id?.toString() ?? ""}
+              onValueChange={(value) => handleSizeSelect(Number(value))}
+            >
+              <SelectTrigger
+                dir={locale === "ar" ? "rtl" : "ltr"}
+                className="w-full text-[12px] whitespace-normal"
+              >
+                <SelectValue placeholder={t("product.selectSize")} />
+              </SelectTrigger>
+              <SelectContent className="whitespace-normal" dir={locale === "ar" ? "rtl" : "ltr"}>
                 {availableSizes.map((size) => {
-                  const isSelected = selectedVariation?.size.id === size.id;
                   const sizeLabel = RenderElementLocale("name", locale, size);
-                  const isTruncated = sizeLabel?.length > 20;
-
                   return (
-                    <div key={size.id} className="relative group">
-                      <button
-                        onClick={() => handleSizeSelect(size.id)}
-                        className={`px-4 py-1.5 border rounded-lg text-[12px] font-medium transition-all cursor-pointer max-w-[115px] ${
-                          isSelected
-                            ? "border-gray-900 bg-gray-900 text-white"
-                            : "border-gray-300 text-gray-700 hover:border-gray-900"
-                        }`}
-                      >
-                        <span className="block truncate">
-                          {isTruncated
-                            ? `${sizeLabel.slice(0, 20)}…`
-                            : sizeLabel}
-                        </span>
-                      </button>
-
-                      {/* Tooltip */}
-                      {isTruncated && (
-                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-[11px] rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
-                          {sizeLabel}
-                          <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900" />
-                        </div>
-                      )}
-                    </div>
+                    <SelectItem
+                      key={size.id}
+                      value={size.id.toString()}
+                      className="text-[12px] whitespace-normal"
+                    >
+                      {sizeLabel}
+                    </SelectItem>
                   );
                 })}
-              </div>
-            </div>
-          )}
+              </SelectContent>
+            </Select>
+          </div>
 
           {/* Colors */}
           {availableColors.length > 0 && (

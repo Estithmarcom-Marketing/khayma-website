@@ -1,5 +1,5 @@
 import { fetcher } from "../fetch-server";
-import { ProductRes, ProductType } from "../types/product";
+import { ProductRes, ProductSiteMap, ProductType } from "../types/product";
 
 export async function getFilteredProductsServer(
   filterParams: string | null,
@@ -37,5 +37,15 @@ export async function getFeaturedProducts(): Promise<ProductType[]> {
 
 export async function getMostOrderedProducts(): Promise<ProductType[]> {
   const res = await fetcher<any>("/home/products/most-orderd");
+  return res.data.products;
+}
+
+export async function getProductsSiteMap(): Promise<ProductSiteMap[]> {
+  const res = await fetcher<any>(`/products/site-map`, {
+    next: {
+      revalidate: 60,
+      tags: ["products-site-map"],
+    },
+  });
   return res.data.products;
 }

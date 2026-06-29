@@ -130,19 +130,25 @@ export default function SingleOrderClient({
                               )}
                             </h3>
                             <div className="gap-2 flex items-center text-center">
-                              <span
-                                className="font-medium inline-block w-4 h-4 rounded-full"
-                                aria-label={RenderElementLocale(
-                                  "name",
-                                  locale,
-                                  item.color,
-                                )}
-                                style={{ backgroundColor: item.color.code }}
-                              ></span>
-                              <span className="text-gray-400">|</span>
-                              <span className="text-gray-400 text-[12px]">
-                                {RenderElementLocale("name", locale, item.size)}
-                              </span>
+                              {item.color && (
+                                <span
+                                  className="font-medium inline-block w-4 h-4 rounded-full"
+                                  aria-label={RenderElementLocale(
+                                    "name",
+                                    locale,
+                                    item.color,
+                                  )}
+                                  style={{ backgroundColor: item.color.code }}
+                                ></span>
+                              )}
+                              {item.color && item.size && (
+                                <span className="text-gray-400">|</span>
+                              )}
+                              {item.size && (
+                                <span className="text-gray-400 text-[12px]">
+                                  {RenderElementLocale("name", locale, item.size)}
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>

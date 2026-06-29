@@ -1,6 +1,7 @@
 "use client";
 
 import { ProductType } from "@/lib/types/product";
+import { ProductVariationType } from "@/lib/types/product-variation";
 import Image from "next/image";
 import { useState, useMemo, useEffect } from "react";
 import ImageGallery from "react-image-gallery";
@@ -257,12 +258,17 @@ export default function ProductDetailsClient({
     }
   }, [variations, selectedVariationId]);
 
+  const sameColor = (a: ProductVariationType, b: ProductVariationType) =>
+    (a.color?.id ?? null) === (b.color?.id ?? null);
+  const sameSize = (a: ProductVariationType, b: ProductVariationType) =>
+    (a.size?.id ?? null) === (b.size?.id ?? null);
+
   const isColorAvailable = (colorId: number) => {
     if (!selectedVariation) return false;
     return variations?.some(
       (v) =>
-        v.color.id === colorId &&
-        v.size.id === selectedVariation.size.id &&
+        v.color?.id === colorId &&
+        sameSize(v, selectedVariation) &&
         v.is_active,
     );
   };
@@ -272,8 +278,8 @@ export default function ProductDetailsClient({
 
     const newVariation = variations?.find(
       (v) =>
-        v.color.id === colorId &&
-        v.size.id === selectedVariation.size.id &&
+        v.color?.id === colorId &&
+        sameSize(v, selectedVariation) &&
         v.is_active,
     );
 
@@ -283,8 +289,13 @@ export default function ProductDetailsClient({
   };
 
   const handleSizeSelect = (sizeId: number) => {
+    if (!selectedVariation) return;
+
     const newVariation = variations?.find(
-      (v) => v.size.id === sizeId && v.is_active,
+      (v) =>
+        v.size?.id === sizeId &&
+        sameColor(v, selectedVariation) &&
+        v.is_active,
     );
 
     if (newVariation) {
@@ -537,33 +548,36 @@ export default function ProductDetailsClient({
             )}
 
             {/* Sizes */}
-            <div className="py-2">
-              <h4 className="text-sm text-[#666] mb-2">{t("product.sizes")}</h4>
-              <Select
-                value={selectedVariation?.size.id?.toString() ?? ""}
-                onValueChange={(value) => handleSizeSelect(Number(value))}
-              >
-                <SelectTrigger dir={locale === "ar" ? "rtl" : "ltr"} className="w-full xl:w-150 text-[12px]">
-                  <SelectValue placeholder={t("product.selectSize")} />
-                </SelectTrigger>
-                <SelectContent dir={locale === "ar" ? "rtl" : "ltr"}>
-                  {availableSizes.map((size) => {
-                    const sizeLabel = RenderElementLocale("name", locale, size);
-                    return (
-                      <SelectItem
-                        key={size.id}
-                        value={size.id.toString()}
-                        className="text-[12px]"
-                      >
-                        {sizeLabel}
-                      </SelectItem>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
-            </div>
+            {availableSizes.length > 0 && (
+              <div className="py-2">
+                <h4 className="text-sm text-[#666] mb-2">{t("product.sizes")}</h4>
+                <Select
+                  value={selectedVariation?.size?.id?.toString() ?? ""}
+                  onValueChange={(value) => handleSizeSelect(Number(value))}
+                >
+                  <SelectTrigger dir={locale === "ar" ? "rtl" : "ltr"} className="w-full xl:w-150 text-[12px]">
+                    <SelectValue placeholder={t("product.selectSize")} />
+                  </SelectTrigger>
+                  <SelectContent dir={locale === "ar" ? "rtl" : "ltr"}>
+                    {availableSizes.map((size) => {
+                      const sizeLabel = RenderElementLocale("name", locale, size);
+                      return (
+                        <SelectItem
+                          key={size.id}
+                          value={size.id.toString()}
+                          className="text-[12px]"
+                        >
+                          {sizeLabel}
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             {/* Colors */}
+            {availableColors.length > 0 && (
             <div className="py-2">
               <h4 className="text-sm mb-2 text-[#666]">
                 {t("product.colors")}
@@ -571,7 +585,7 @@ export default function ProductDetailsClient({
               <ul className="flex flex-wrap gap-4">
                 {availableColors.map((color) => {
                   const isAvailable = isColorAvailable(color.id);
-                  const isSelected = selectedVariation?.color.id === color.id;
+                  const isSelected = selectedVariation?.color?.id === color.id;
 
                   return (
                     <li key={color.id}>
@@ -608,6 +622,7 @@ export default function ProductDetailsClient({
                 })}
               </ul>
             </div>
+            )}
 
             <div className="md:max-w-150 space-y-4">
               {isOutOfStock ? (

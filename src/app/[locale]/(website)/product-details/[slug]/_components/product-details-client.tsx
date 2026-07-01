@@ -261,8 +261,8 @@ export default function ProductDetailsClient({
     if (!selectedVariation) return false;
     return variations?.some(
       (v) =>
-        v.color.id === colorId &&
-        v.size.id === selectedVariation.size.id &&
+        v.color?.id === colorId &&
+        (selectedVariation.size ? v.size?.id === selectedVariation.size.id : true) &&
         v.is_active,
     );
   };
@@ -272,8 +272,8 @@ export default function ProductDetailsClient({
 
     const newVariation = variations?.find(
       (v) =>
-        v.color.id === colorId &&
-        v.size.id === selectedVariation.size.id &&
+        v.color?.id === colorId &&
+        (selectedVariation.size ? v.size?.id === selectedVariation.size.id : true) &&
         v.is_active,
     );
 
@@ -284,7 +284,7 @@ export default function ProductDetailsClient({
 
   const handleSizeSelect = (sizeId: number) => {
     const newVariation = variations?.find(
-      (v) => v.size.id === sizeId && v.is_active,
+      (v) => v.size?.id === sizeId && v.is_active,
     );
 
     if (newVariation) {
@@ -398,6 +398,8 @@ export default function ProductDetailsClient({
   const cleanContent = productRichDescription
     .replace(/&nbsp;/g, " ")
     .replace(/\u00A0/g, " ");
+
+  console.log(product);
 
   return (
     <div className="space-y-10">
@@ -537,77 +539,81 @@ export default function ProductDetailsClient({
             )}
 
             {/* Sizes */}
-            <div className="py-2">
-              <h4 className="text-sm text-[#666] mb-2">{t("product.sizes")}</h4>
-              <Select
-                value={selectedVariation?.size.id?.toString() ?? ""}
-                onValueChange={(value) => handleSizeSelect(Number(value))}
-              >
-                <SelectTrigger dir={locale === "ar" ? "rtl" : "ltr"} className="w-full xl:w-150 text-[12px]">
-                  <SelectValue placeholder={t("product.selectSize")} />
-                </SelectTrigger>
-                <SelectContent dir={locale === "ar" ? "rtl" : "ltr"}>
-                  {availableSizes.map((size) => {
-                    const sizeLabel = RenderElementLocale("name", locale, size);
-                    return (
-                      <SelectItem
-                        key={size.id}
-                        value={size.id.toString()}
-                        className="text-[12px]"
-                      >
-                        {sizeLabel}
-                      </SelectItem>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
-            </div>
+            {availableSizes.length > 0 && (
+              <div className="py-2">
+                <h4 className="text-sm text-[#666] mb-2">{t("product.sizes")}</h4>
+                <Select
+                  value={selectedVariation?.size?.id?.toString() ?? ""}
+                  onValueChange={(value) => handleSizeSelect(Number(value))}
+                >
+                  <SelectTrigger dir={locale === "ar" ? "rtl" : "ltr"} className="w-full xl:w-150 text-[12px]">
+                    <SelectValue placeholder={t("product.selectSize")} />
+                  </SelectTrigger>
+                  <SelectContent dir={locale === "ar" ? "rtl" : "ltr"}>
+                    {availableSizes.map((size) => {
+                      const sizeLabel = RenderElementLocale("name", locale, size);
+                      return (
+                        <SelectItem
+                          key={size.id}
+                          value={size.id.toString()}
+                          className="text-[12px]"
+                        >
+                          {sizeLabel}
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             {/* Colors */}
-            <div className="py-2">
-              <h4 className="text-sm mb-2 text-[#666]">
-                {t("product.colors")}
-              </h4>
-              <ul className="flex flex-wrap gap-4">
-                {availableColors.map((color) => {
-                  const isAvailable = isColorAvailable(color.id);
-                  const isSelected = selectedVariation?.color.id === color.id;
+            {availableColors.length > 0 && (
+              <div className="py-2">
+                <h4 className="text-sm mb-2 text-[#666]">
+                  {t("product.colors")}
+                </h4>
+                <ul className="flex flex-wrap gap-4">
+                  {availableColors.map((color) => {
+                    const isAvailable = isColorAvailable(color.id);
+                    const isSelected = selectedVariation?.color?.id === color.id;
 
-                  return (
-                    <li key={color.id}>
-                      <button
-                        onClick={() => handleColorSelect(color.id)}
-                        aria-label={RenderElementLocale("name", locale, color)}
-                        disabled={!isAvailable}
-                        className={`w-8 h-8 rounded-full border-2 transition-all ${
-                          isSelected
-                            ? "border-gray-900 ring-2 ring-gray-400 ring-offset-2"
-                            : isAvailable
-                              ? "border-gray-200 hover:border-gray-400 cursor-pointer"
-                              : "border-gray-200 opacity-50 cursor-not-allowed"
-                        }`}
-                        style={{ backgroundColor: color.code }}
-                        title={RenderElementLocale("name", locale, color)}
-                      >
-                        {isSelected && (
-                          <svg
-                            className="w-4 h-4 text-white mx-auto drop-shadow-lg"
-                            fill="none"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="3"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path d="M5 13l4 4L19 7"></path>
-                          </svg>
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+                    return (
+                      <li key={color.id}>
+                        <button
+                          onClick={() => handleColorSelect(color.id)}
+                          aria-label={RenderElementLocale("name", locale, color)}
+                          disabled={!isAvailable}
+                          className={`w-8 h-8 rounded-full border-2 transition-all ${
+                            isSelected
+                              ? "border-gray-900 ring-2 ring-gray-400 ring-offset-2"
+                              : isAvailable
+                                ? "border-gray-200 hover:border-gray-400 cursor-pointer"
+                                : "border-gray-200 opacity-50 cursor-not-allowed"
+                          }`}
+                          style={{ backgroundColor: color.code }}
+                          title={RenderElementLocale("name", locale, color)}
+                        >
+                          {isSelected && (
+                            <svg
+                              className="w-4 h-4 text-white mx-auto drop-shadow-lg"
+                              fill="none"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="3"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path d="M5 13l4 4L19 7"></path>
+                            </svg>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
 
             <div className="md:max-w-150 space-y-4">
               {isOutOfStock ? (

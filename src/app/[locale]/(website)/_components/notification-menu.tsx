@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ShoppingBag, RefreshCw, PackageCheck } from "lucide-react";
+import { Bell, ShoppingBag, RefreshCw, PackageCheck, DollarSign } from "lucide-react";
 import { useLocale } from "@/hooks/use-locale";
 import { getTranslator } from "@/lib/i18n";
 import {
@@ -43,6 +43,16 @@ const typeConfig: Record<
     bg: "bg-emerald-100",
     color: "text-emerald-600",
   },
+  order_paid: {
+    icon: <DollarSign size={14} />,
+    bg: "bg-emerald-100",
+    color: "text-emerald-600",
+  },
+  product_reminder_placed: {
+    icon: <Bell size={14} />,
+    bg: "bg-blue-100",
+    color: "text-blue-600",
+  },
 };
 
 function NotificationIcon({ type }: { type: NotificationType }) {
@@ -73,7 +83,8 @@ function NotificationRow({
 }) {
   const href =
     notification.type === "order_placed" ||
-    notification.type === "order_status_updated"
+    notification.type === "order_status_updated" ||
+    notification.type === "order_paid"
       ? `/orders/${notification.notifiable_id}`
       : `/product-details/${notification.notifiable_id}`;
 

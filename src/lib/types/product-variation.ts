@@ -18,11 +18,11 @@ export interface ProductVariationType {
   is_in_reminder: boolean
   offer: number
   offer_expired_date: null
-  color: ColorType
+  color: ColorType | null
   size: {
     id: number
     name_en: string
     name_ar: string
-  }
+  } | null
   properties: ProductPropertiesType[]
 }

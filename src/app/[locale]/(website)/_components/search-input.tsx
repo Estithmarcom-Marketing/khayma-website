@@ -141,10 +141,9 @@ export default function SearchInput() {
                           <ul className="flex flex-wrap gap-1">
                             {Array.from(
                               new Map(
-                                product.variations.map((v) => [
-                                  v.color.id,
-                                  v.color,
-                                ]),
+                                product.variations
+                                  .filter((v) => v.color)
+                                  .map((v) => [v.color!.id, v.color!]),
                               ).values(),
                             ).map((color, index) => (
                               <li
@@ -168,10 +167,9 @@ export default function SearchInput() {
                           <ul className="flex flex-wrap gap-1">
                             {Array.from(
                               new Map(
-                                product.variations.map((v) => [
-                                  v.size.id,
-                                  v.size,
-                                ]),
+                                product.variations
+                                  .filter((v) => v.size)
+                                  .map((v) => [v.size!.id, v.size!]),
                               ).values(),
                             ).map((size, index) => (
                               <li

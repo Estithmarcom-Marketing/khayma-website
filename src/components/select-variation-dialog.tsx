@@ -1,6 +1,7 @@
 "use client";
 
 import { ProductType } from "@/lib/types/product";
+import { ProductVariationType } from "@/lib/types/product-variation";
 import { useState, useMemo, useEffect } from "react";
 import { useLocale } from "@/hooks/use-locale";
 import { getTranslator } from "@/lib/i18n";
@@ -149,12 +150,17 @@ export default function SelectVariationDialog({
     }
   }, [variations, selectedVariationId]);
 
+  const sameColor = (a: ProductVariationType, b: ProductVariationType) =>
+    (a.color?.id ?? null) === (b.color?.id ?? null);
+  const sameSize = (a: ProductVariationType, b: ProductVariationType) =>
+    (a.size?.id ?? null) === (b.size?.id ?? null);
+
   const isColorAvailable = (colorId: number) => {
     if (!selectedVariation) return false;
     return variations?.some(
       (v) =>
-        v.color.id === colorId &&
-        v.size.id === selectedVariation.size.id &&
+        v.color?.id === colorId &&
+        sameSize(v, selectedVariation) &&
         v.is_active,
     );
   };
@@ -164,8 +170,8 @@ export default function SelectVariationDialog({
 
     const newVariation = variations?.find(
       (v) =>
-        v.color.id === colorId &&
-        v.size.id === selectedVariation.size.id &&
+        v.color?.id === colorId &&
+        sameSize(v, selectedVariation) &&
         v.is_active,
     );
 
@@ -175,8 +181,13 @@ export default function SelectVariationDialog({
   };
 
   const handleSizeSelect = (sizeId: number) => {
+    if (!selectedVariation) return;
+
     const newVariation = variations?.find(
-      (v) => v.size.id === sizeId && v.is_active,
+      (v) =>
+        v.size?.id === sizeId &&
+        sameColor(v, selectedVariation) &&
+        v.is_active,
     );
 
     if (newVariation) {
@@ -329,10 +340,11 @@ export default function SelectVariationDialog({
           )}
 
           {/* Sizes */}
+          {availableSizes.length > 0 && (
           <div className="py-2">
             <h4 className="text-sm text-[#666] mb-2">{t("product.sizes")}</h4>
             <Select
-              value={selectedVariation?.size.id?.toString() ?? ""}
+              value={selectedVariation?.size?.id?.toString() ?? ""}
               onValueChange={(value) => handleSizeSelect(Number(value))}
             >
               <SelectTrigger
@@ -357,6 +369,7 @@ export default function SelectVariationDialog({
               </SelectContent>
             </Select>
           </div>
+          )}
 
           {/* Colors */}
           {availableColors.length > 0 && (
@@ -367,7 +380,7 @@ export default function SelectVariationDialog({
               <div className="flex flex-wrap gap-3">
                 {availableColors.map((color) => {
                   const isAvailable = isColorAvailable(color.id);
-                  const isSelected = selectedVariation?.color.id === color.id;
+                  const isSelected = selectedVariation?.color?.id === color.id;
 
                   return (
                     <button

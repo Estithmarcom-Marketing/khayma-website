@@ -283,6 +283,8 @@ export default function ProductDetailsClient({
   };
 
   const handleSizeSelect = (sizeId: number) => {
+    if (!selectedVariation) return;
+
     const newVariation = variations?.find(
       (v) => v.size?.id === sizeId && v.is_active,
     );
@@ -398,8 +400,6 @@ export default function ProductDetailsClient({
   const cleanContent = productRichDescription
     .replace(/&nbsp;/g, " ")
     .replace(/\u00A0/g, " ");
-
-  console.log(product);
 
   return (
     <div className="space-y-10">

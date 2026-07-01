@@ -6,11 +6,11 @@ import { imagesType } from "./product"
 export interface OrderCartItems {
   quantity: number
   price: string
-  color: ColorType
+  color: ColorType | null
   size: {
     name_ar: string
     name_en: string
-  }
+  } | null
   offer: string | null
   total: string
   product_variation_id: number

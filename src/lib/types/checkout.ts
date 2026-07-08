@@ -7,6 +7,7 @@ export interface DeliveryMethodType {
 
 export interface PaymentGatewayType {
   id: number;
+  image: string;
   name_ar: string;
   name_en: string;
   gateway: string;
@@ -14,6 +15,7 @@ export interface PaymentGatewayType {
 
 export interface PaymentMethodsType {
   id: number;
+  image: string;
   name_ar: string;
   name_en: string;
   payment_gateway: PaymentGatewayType[]

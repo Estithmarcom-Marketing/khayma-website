@@ -407,13 +407,6 @@ export default function CheckoutClient() {
                         {RenderElementLocale("name", locale, el)}
                       </span>
                     </div>
-                    {selectedDeliveryMethodId === el.id && (
-                      <CheckCircle2
-                        size={16}
-                        className="shrink-0"
-                        style={{ color: "var(--main-color)" }}
-                      />
-                    )}
                   </SelectCard>
                 ))}
               </div>
@@ -458,13 +451,6 @@ export default function CheckoutClient() {
                           </p>
                         </div>
                       </div>
-                      {selectedAddressId === el.id && (
-                        <CheckCircle2
-                          size={16}
-                          className="shrink-0"
-                          style={{ color: "var(--main-color)" }}
-                        />
-                      )}
                     </SelectCard>
                   ))}
 

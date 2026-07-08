@@ -6,6 +6,7 @@ import { RenderElementLocale } from "@/helper/render-element-locale";
 import { useLocale } from "@/hooks/use-locale";
 import { PaymentMethodsType } from "@/lib/types/checkout";
 import SelectCard from "@/app/[locale]/(website)/checkout/_components/select-card";
+import Image from "next/image";
 
 interface PaymentMethodSelectorProps {
   paymentMethods: PaymentMethodsType[];
@@ -23,7 +24,7 @@ export default function PaymentMethodSelector({
   selectedGateway: externalGateway,
 }: PaymentMethodSelectorProps) {
   const locale = useLocale();
-
+  console.log(paymentMethods);
   const [internalGateway, setInternalGateway] = useState<string>(
     externalGateway ?? "",
   );
@@ -73,13 +74,12 @@ export default function PaymentMethodSelector({
                 {RenderElementLocale("name", locale, method)}
               </span>
             </div>
-            {selectedPaymentMethodId === method.id && (
-              <CheckCircle2
-                size={16}
-                className="shrink-0"
-                style={{ color: "var(--main-color)" }}
-              />
-            )}
+            <img
+              src={method.image}
+              alt={RenderElementLocale("name", locale, method)}
+              width={50 * method.id}
+              className="object-contain"
+            />
           </SelectCard>
 
           {selectedPaymentMethodId === method.id &&
@@ -105,13 +105,12 @@ export default function PaymentMethodSelector({
                         {RenderElementLocale("name", locale, gw)}
                       </span>
                     </div>
-                    {selectedGateway === gw.gateway && (
-                      <CheckCircle2
-                        size={16}
-                        className="shrink-0"
-                        style={{ color: "var(--main-color)" }}
-                      />
-                    )}
+                    <img
+                      src={gw.image}
+                      alt={RenderElementLocale("name", locale, gw)}
+                      width={80}
+                      className="object-contain"
+                    />
                   </SelectCard>
                 ))}
               </div>

@@ -19,6 +19,7 @@ import SpecialHeader from "@/components/special-header";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
 import { useCartStore } from "@/store/cart";
 import CurrencySVG from "@/components/currencySVG";
+import formatPrice from "@/helper/format-price";
 
 export default function CartClient() {
   const locale = useLocale();
@@ -254,7 +255,7 @@ export default function CartClient() {
 
                       <div className="flex items-center gap-2">
                         <span className="text-sm flex gap-1 items-end font-bold text-gray-800">
-                          <span>{effectivePrice}</span>{" "}
+                          <span>{formatPrice(effectivePrice)}</span>{" "}
                           <CurrencySVG size={18} color="black" />
                         </span>
                         {item.product_variation.offer !== 0 && (
@@ -341,7 +342,7 @@ export default function CartClient() {
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">{t("cart.subtotal")}</span>
                   <span className="font-semibold text-black flex gap-1 items-end">
-                    <span>{subtotal}</span>{" "}
+                    <span>{formatPrice(subtotal)}</span>{" "}
                     <CurrencySVG size={18} color="black" />
                   </span>
                 </div>
@@ -359,7 +360,7 @@ export default function CartClient() {
                       {t("cart.total")}
                     </span>
                     <span className="text-lg font-bold text-black flex gap-1 items-end">
-                      <span>{subtotal}</span>{" "}
+                    <span>{formatPrice(subtotal)}</span>{" "}
                       <CurrencySVG size={24} color="black" />
                     </span>
                   </div>

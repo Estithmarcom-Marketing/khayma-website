@@ -39,6 +39,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import CurrencySVG from "@/components/currencySVG";
+import formatPrice from "@/helper/format-price";
 import { useRouter } from "next/navigation";
 import CheckoutSkeleton from "./checkout-skeleton";
 import SelectCard from "./select-card";
@@ -570,7 +571,7 @@ export default function CheckoutClient() {
                     label={t("checkout.summary.priceBefore")}
                     isPending={calculationsMutation.isPending}
                   >
-                    <span>{calculatedPriceBefore}</span>
+                    <span>{formatPrice(calculatedPriceBefore)}</span>
                     <CurrencySVG size={13} color="main" />
                   </SummaryRow>
 
@@ -581,7 +582,7 @@ export default function CheckoutClient() {
                       isPending={calculationsMutation.isPending}
                       green
                     >
-                      <span>-{calculatedDiscount.toFixed()}</span>
+                      <span>-{formatPrice(calculatedDiscount)}</span>
                       <CurrencySVG size={13} color="main" />
                     </SummaryRow>
                   )}
@@ -593,7 +594,7 @@ export default function CheckoutClient() {
                       isPending={calculationsMutation.isPending}
                       green
                     >
-                      <span>-{calculatedPromocodeDiscount.toFixed()}</span>
+                      <span>-{formatPrice(calculatedPromocodeDiscount)}</span>
                       <CurrencySVG size={13} color="main" />
                     </SummaryRow>
                   )}
@@ -605,7 +606,7 @@ export default function CheckoutClient() {
                       isPending={calculationsMutation.isPending}
                       green
                     >
-                      <span>-{calculatedTotalDiscount.toFixed()}</span>
+                      <span>-{formatPrice(calculatedTotalDiscount)}</span>
                       <CurrencySVG size={13} color="main" />
                     </SummaryRow>
                   )}
@@ -615,7 +616,7 @@ export default function CheckoutClient() {
                     label={t("cart.subtotal")}
                     isPending={calculationsMutation.isPending}
                   >
-                    <span>{calculatedSubtotal}</span>
+                    <span>{formatPrice(calculatedSubtotal)}</span>
                     <CurrencySVG size={13} color="main" />
                   </SummaryRow>
 
@@ -624,7 +625,7 @@ export default function CheckoutClient() {
                     label={t("cart.shipping")}
                     isPending={calculationsMutation.isPending}
                   >
-                    <span>{calculatedShipping}</span>
+                    <span>{formatPrice(calculatedShipping)}</span>
                     <CurrencySVG size={13} color="main" />
                   </SummaryRow>
 
@@ -633,7 +634,7 @@ export default function CheckoutClient() {
                     label={t("checkout.summary.tax")}
                     isPending={calculationsMutation.isPending}
                   >
-                    <span>{calculatedTax}</span>
+                    <span>{formatPrice(calculatedTax)}</span>
                     <CurrencySVG size={13} color="main" />
                   </SummaryRow>
 
@@ -648,7 +649,7 @@ export default function CheckoutClient() {
                           <Spinner size={20} />
                         ) : (
                           <>
-                            <span>{calculatedTotal?.toFixed()}</span>
+                            <span>{formatPrice(calculatedTotal)}</span>
                             <CurrencySVG size={18} color="main" />
                           </>
                         )}

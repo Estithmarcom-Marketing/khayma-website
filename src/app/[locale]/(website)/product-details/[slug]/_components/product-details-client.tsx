@@ -48,6 +48,7 @@ import { useUserFavorites } from "@/lib/queries/useUserFavorite";
 import { useProductReminders } from "@/lib/queries/useUserReminder";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import CurrencySVG from "@/components/currencySVG";
+import formatPrice from "@/helper/format-price";
 import SpecialHeader from "@/components/special-header";
 import truncateText from "@/helper/truncate-text";
 import { ReviewType } from "@/lib/types/review";
@@ -519,7 +520,7 @@ export default function ProductDetailsClient({
                     <>
                       <span className="text-2xl font-bold text-(--main-color) flex gap-1 items-end">
                         <span>
-                          {selectedVariation.price - selectedVariation.offer}
+                          {formatPrice(selectedVariation.price - selectedVariation.offer)}
                         </span>{" "}
                         <CurrencySVG size={24} color="main" />
                       </span>

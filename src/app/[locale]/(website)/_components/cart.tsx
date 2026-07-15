@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import { useCartOperations } from "@/hooks/use-cart-operations";
 import CurrencySVG from "@/components/currencySVG";
+import formatPrice from "@/helper/format-price";
 
 type CartProps = {
   isCartOpen: boolean;
@@ -201,7 +202,7 @@ export default function Cart({
 
                     <div className="flex items-center gap-2 mt-1">
                       <span className="flex text-(--main-color) gap-1 items-end font-semibold">
-                        <span>{effectivePrice}</span>{" "}
+                        <span>{formatPrice(effectivePrice)}</span>{" "}
                         <CurrencySVG size={22} color="main" />
                       </span>
                       {item.product_variation.offer !== 0 && (
@@ -290,7 +291,7 @@ export default function Cart({
               {locale === "ar" ? "المجموع الفرعي" : "Subtotal"}
             </span>
             <span className="text-lg font-semibold text-black flex gap-1 items-end">
-              <span>{subtotal}</span>
+              <span>{formatPrice(subtotal)}</span>
               <CurrencySVG size={24} color="black" />
             </span>
           </div>

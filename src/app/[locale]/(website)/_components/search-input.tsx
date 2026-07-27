@@ -15,6 +15,7 @@ import useAxios from "@/hooks/use-axios";
 import { useQuery } from "@tanstack/react-query";
 import CurrencySVG from "@/components/currencySVG";
 import truncateText from "@/helper/truncate-text";
+import formatPrice from "@/helper/format-price";
 
 export default function SearchInput() {
   const locale = useLocale();
@@ -183,7 +184,7 @@ export default function SearchInput() {
                         </div>
                         <div className="flex items-end gap-2">
                           <p className="text-sm text-(--main-color) flex gap-1 items-end font-semibold mt-1">
-                            <span>{product.price - (product.offer || 0)}</span>{" "}
+                            <span>{formatPrice(product.price - (product.offer || 0))}</span>{" "}
                             <CurrencySVG size={20} color="main" />
                           </p>
                           {product.offer && (

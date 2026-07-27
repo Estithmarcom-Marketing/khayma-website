@@ -22,6 +22,7 @@ import Spinner from "./spinner";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
 import CurrencySVG from "./currencySVG";
 import truncateText from "@/helper/truncate-text";
+import formatPrice from "@/helper/format-price";
 
 export default function SingleProduct({
   product,
@@ -193,7 +194,7 @@ export default function SingleProduct({
           {/* Price Section */}
           <div className="flex items-baseline gap-2">
             <p className="text-2xl flex gap-1 items-end font-bold text-(--main-color) bg-clip-text">
-              <span>{finalPrice}</span>
+              <span>{formatPrice(finalPrice)}</span>
               <CurrencySVG size={24} color="main" />
             </p>
             {product.offer > 0 && (

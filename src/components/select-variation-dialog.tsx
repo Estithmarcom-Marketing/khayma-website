@@ -40,6 +40,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useIsMobile } from "@/hooks/use-mobile";
 import CurrencySVG from "./currencySVG";
+import formatPrice from "@/helper/format-price";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 
 interface SelectVariationDialogProps {
@@ -310,7 +311,7 @@ export default function SelectVariationDialog({
                       <>
                         <span className="text-xl font-bold text-(--main-color) flex gap-1 items-end">
                           <span>
-                            {selectedVariation.price - selectedVariation.offer}
+                            {formatPrice(selectedVariation.price - selectedVariation.offer)}
                           </span>{" "}
                           <CurrencySVG size={24} color="black" />
                         </span>

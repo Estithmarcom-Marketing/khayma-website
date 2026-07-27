@@ -105,8 +105,8 @@ export default function NavBar({ settings }: { settings: SettingsType }) {
     <>
       <nav className={`bg-white sticky top-0 border-b py-1 z-30`}>
         <div className="container mx-auto px-4">
-          <div className="flex sticky top-0 bg-white items-center py-2 flex-wrap gap-x-5 justify-between min-h-16">
-            <div className="sm:hidden w-fit">
+          <div className="flex sticky top-0 bg-white items-center py-2 flex-wrap gap-x-2 justify-between min-h-16">
+            <div className="sm:hidden min-w-[101.44px]">
               <WebsiteSideBar
                 handleLogout={handleLogout}
                 navigation={navigation}
@@ -114,13 +114,13 @@ export default function NavBar({ settings }: { settings: SettingsType }) {
             </div>
             <Link
               href={`/`}
-              className="logoDisplay relative w-30 h-12.5 items-center"
+              className="relative w-30 h-12.5 items-center"
             >
               <Image
                 src={settings.image}
                 alt="alkimah logo"
                 fill
-                className="object-contain"
+                className="object-contain shrink-0"
               />
             </Link>
 
@@ -128,7 +128,7 @@ export default function NavBar({ settings }: { settings: SettingsType }) {
               <SearchInput />
             </div>
 
-            <div className="flex min-h-12.5 items-center gap-3">
+            <div className="flex min-h-12.5 items-center gap-[10px] justify-end min-w-[101.44px]">
               {user ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger

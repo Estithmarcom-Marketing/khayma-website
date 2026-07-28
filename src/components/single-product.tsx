@@ -129,8 +129,8 @@ export default function SingleProduct({
           {discountPercentage > 0 && hasStock && (
             <div className="absolute top-4 end-4 z-10">
               <div className="relative">
-                <div className="relative bg-(--main-color) text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">
-                  -{discountPercentage}%
+                <div className="relative bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">
+                  {discountPercentage}%
                 </div>
               </div>
             </div>

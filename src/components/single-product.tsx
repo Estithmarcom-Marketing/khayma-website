@@ -127,7 +127,7 @@ export default function SingleProduct({
 
           {/* Discount Badge */}
           {discountPercentage > 0 && hasStock && (
-            <div className="absolute top-4 end-4 z-10">
+            <div className="absolute top-4 start-4 z-10">
               <div className="relative">
                 <div className="relative bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">
                   {discountPercentage}%
@@ -136,19 +136,11 @@ export default function SingleProduct({
             </div>
           )}
 
-          {/* Out of Stock Badge */}
-          {!hasStock && (
-            <div className="absolute top-4 end-4 z-10">
-              <div className="bg-(--main-color) text-white text-[10px] font-bold px-3 py-1.5 rounded-full">
-                {t("product.outofstock")}
-              </div>
-            </div>
-          )}
         </Link>
 
         {/* Wishlist Button */}
         <button
-          className="absolute cursor-pointer top-4 start-4 z-10 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-(--main-light-color) hover:scale-110 group/heart"
+          className="absolute cursor-pointer top-4 end-4 z-10 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg transition-all duration-300 hover:bg-(--main-light-color) hover:scale-110 group/heart"
           aria-label={t("product.addToWishlist")}
           onClick={() => handleFavorite(product?.id)}
           disabled={

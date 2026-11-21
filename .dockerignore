@@ -1,0 +1,14 @@
+.git
+.github
+node_modules
+.next
+out
+coverage
+.env
+.env.*
+!.env.production
+npm-debug.log*
+.idea
+.vscode
+.claude
+*.md

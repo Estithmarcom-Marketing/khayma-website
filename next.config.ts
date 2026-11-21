@@ -1,7 +1,15 @@
 import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 
+// Extra image hosts per environment, injected at build time (comma-separated hostnames)
+// e.g. NEXT_PUBLIC_IMAGE_HOSTS=test-khayma-api.estithmarcom.com
+const extraImageHosts = (process.env.NEXT_PUBLIC_IMAGE_HOSTS || "")
+  .split(",")
+  .map((h) => h.trim())
+  .filter(Boolean);
+
 const nextConfig: NextConfig = {
+  output: "standalone",
   reactCompiler: true,
   images: {
     remotePatterns: [
@@ -15,6 +23,11 @@ const nextConfig: NextConfig = {
         hostname: "api.alkhimah.com",
         pathname: "/storage/**",
       },
+      ...extraImageHosts.map((hostname) => ({
+        protocol: "https" as const,
+        hostname,
+        pathname: "/storage/**",
+      })),
     ],
   },
 };

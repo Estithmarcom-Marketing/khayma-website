@@ -24,7 +24,6 @@ export default function PaymentMethodSelector({
   selectedGateway: externalGateway,
 }: PaymentMethodSelectorProps) {
   const locale = useLocale();
-  console.log(paymentMethods);
   const [internalGateway, setInternalGateway] = useState<string>(
     externalGateway ?? "",
   );

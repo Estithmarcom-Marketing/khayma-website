@@ -53,6 +53,7 @@ export default function AccountClient() {
     formState: { errors },
     reset,
   } = useForm<ProfileFormValues>({
+    mode: "onChange",
     resolver: zodResolver(profileSchema),
     defaultValues: { name: "", email: "" },
   });
@@ -160,6 +161,7 @@ export default function AccountClient() {
                   <Input
                     id="name"
                     type="text"
+                    maxLength={30}
                     className="w-full bg-white border-gray-200 h-11 focus:ring-2 focus:ring-(--main-color)/20 focus:border-(--main-color) transition-all"
                     placeholder={t("account.info.name.placeholder")}
                     {...register("name")}

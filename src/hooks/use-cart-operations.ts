@@ -100,8 +100,6 @@ export function useCartOperations(
       const segments = pathname.split("/").filter(Boolean);
       const pathWithoutLocale = segments.slice(1).join("/");
       const cart = queryClient.getQueryData<any[]>(queryKeys.cart());
-      console.log(cart?.length);
-      console.log(pathWithoutLocale);
       if (cart?.length === 0 && pathWithoutLocale === "checkout") {
         window.location.href = `/`;
       }

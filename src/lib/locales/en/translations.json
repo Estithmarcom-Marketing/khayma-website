@@ -178,7 +178,7 @@
   "account.info.editPhoto": "Edit Photo",
   "account.info.zoom": "Zoom",
   "account.info.rotate": "Rotate 90°",
-  "account.info.maxName": "Name must not exceed 15 characters",
+  "account.info.maxName": "Name must not exceed 30 characters",
   "account.info.minName": "Name must be at least 2 characters",
   "account.info.emailValidation": "Please enter a valid email address",
   "account.phone.dialog.title": "Update Phone Number",

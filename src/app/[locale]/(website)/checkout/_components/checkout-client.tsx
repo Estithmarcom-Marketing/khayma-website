@@ -97,6 +97,7 @@ export default function CheckoutClient() {
     reset,
     formState: { errors },
   } = useForm<CheckoutFormData>({
+    mode: "onChange",
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
       name: user?.name ?? "",
@@ -350,6 +351,7 @@ export default function CheckoutClient() {
                   <Input
                     id="name"
                     type="text"
+                    maxLength={30}
                     {...register("name")}
                     className={`w-full ${inputCls}`}
                     placeholder={t("account.info.name.placeholder")}

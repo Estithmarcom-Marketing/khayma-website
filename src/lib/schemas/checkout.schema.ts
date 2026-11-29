@@ -1,7 +1,11 @@
 import z from "zod";
 
 export const checkoutSchema = z.object({
-  name: z.string().min(2, "account.info.minName").max(15, "account.info.maxName"),
+  name: z
+    .string()
+    .trim()
+    .min(2, "account.info.minName")
+    .max(30, "account.info.maxName"),
   email: z.string().email("account.info.emailValidation").optional().or(z.literal("")),
   address_id: z.number(),
   delivery_method_id: z.number(),

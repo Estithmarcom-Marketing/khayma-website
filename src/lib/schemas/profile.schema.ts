@@ -3,8 +3,9 @@ import { z } from "zod";
 export const profileSchema = z.object({
   name: z
     .string()
+    .trim()
     .min(2, "account.info.minName")
-    .max(25, "account.info.maxName"),
+    .max(30, "account.info.maxName"),
   email: z
     .string()
     .email("account.info.emailValidation")

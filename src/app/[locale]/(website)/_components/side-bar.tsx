@@ -23,14 +23,16 @@ import { NavigationType } from "@/lib/types/navigation";
 import { useCurrentUser } from "@/lib/queries/useCurrentUser";
 import { LogOut, Package, User } from "lucide-react";
 import Image from "next/image";
-import logoImg from "@/assets/alkhimah-logo-1.png";
+import { SettingsType } from "@/lib/types/settings";
 
 export default function WebsiteSideBar({
   navigation,
   handleLogout,
+  settings,
 }: {
   navigation: NavigationType[];
   handleLogout: any;
+  settings: SettingsType;
 }) {
   const locale = useLocale();
   const { t } = getTranslator(locale);
@@ -54,7 +56,7 @@ export default function WebsiteSideBar({
             className="sidebarLogoDisplay justify-between relative w-full h-20 items-center"
           >
             <Image
-              src={logoImg.src}
+              src={settings.image}
               alt="alkimah logo"
               fill
               className="object-contain"

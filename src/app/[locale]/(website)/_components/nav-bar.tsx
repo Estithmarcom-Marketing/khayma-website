@@ -110,6 +110,7 @@ export default function NavBar({ settings }: { settings: SettingsType }) {
               <WebsiteSideBar
                 handleLogout={handleLogout}
                 navigation={navigation}
+                settings={settings}
               />
             </div>
             <Link

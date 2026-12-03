@@ -1,9 +1,9 @@
 import { LanguageSelector } from "@/components/language-selector";
 import { getTranslator, Locale } from "@/lib/i18n";
-import logoImg from "@/assets/alkhimah-logo-1.png";
 import Image from "next/image";
 import Link from "next/link";
 import { getStaticPages } from "@/lib/apis/static";
+import { getSettings } from "@/lib/apis/settings";
 import { RenderElementLocale } from "@/helper/render-element-locale";
 import React from "react";
 
@@ -23,13 +23,16 @@ export default async function LocaleLayout({
   const { locale: rawLocale } = await params;
   const locale: Locale = isValidLocale(rawLocale) ? rawLocale : "ar";
   const { t } = getTranslator(locale);
-  const pages = await getStaticPages();
+  const [pages, settings] = await Promise.all([
+    getStaticPages(),
+    getSettings(),
+  ]);
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-8 p-4">
       <div className="flex flex-col w-80 items-center gap-4">
         <Image
-          src={logoImg.src}
+          src={settings.image}
           loading="eager"
           alt="alkimah logo"
           width={110}

@@ -9,7 +9,9 @@ const extraImageHosts = (process.env.NEXT_PUBLIC_IMAGE_HOSTS || "")
   .filter(Boolean);
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // standalone only for the test-server Docker build (NEXT_OUTPUT set in Dockerfile);
+  // Hostinger (production) uses the default Next.js output
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   reactCompiler: true,
   images: {
     remotePatterns: [
